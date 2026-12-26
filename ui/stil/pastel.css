@@ -1,0 +1,356 @@
+/* ---------- the night's colours: sage, powder blue and butter over a soft green slate. Last in order ---------- */
+html:root.night {
+  --sage: #a9d6bc;
+  --blue: #b1c8f4;
+  --butter: #ecd59d;
+  --blush: #f6b797;
+  --dark: #17302a; /* what is written on a pastel */
+  --ink: #e8eee9;
+  --muted: #c3cfc9;
+  --soon: var(--blush);
+  --bad: #f7a59c;
+  --hero: radial-gradient(120% 260px at 20% 0, rgba(176, 222, 196, 0.13), transparent), linear-gradient(170deg, #416d5a, #305547);
+  --face: radial-gradient(130% 90px at 32% 0, rgba(200, 232, 214, 0.1), transparent), linear-gradient(180deg, #3e4e49, #364541);
+  --rim: linear-gradient(158deg, #9db8ac 0%, #5b706a 16%, #45564f 42%, #40504b 70%, #6a8078 100%);
+  --drop: 0 1px 0 rgba(0, 0, 0, 0.2), 0 14px 28px rgba(8, 18, 15, 0.3);
+}
+/* the top of a page is sage, as it is green by day */
+html.night :is(.over, .sub) {
+  isolation: isolate;
+  background: #2b3936;
+}
+html.night :is(.over, .sub)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: var(--h2);
+  border-radius: 0 0 38px 38px;
+  background: var(--hero);
+  box-shadow: 0 14px 30px rgba(8, 18, 15, 0.26);
+}
+html.night .over {
+  --h2: calc(var(--st, 0px) + 330px);
+}
+html.night .sub {
+  --h2: calc(var(--st, 0px) + 158px);
+}
+html.night .sub:has(.grand) {
+  --h2: calc(var(--st, 0px) + 190px);
+}
+html:root.night .page {
+  background-image: none;
+}
+html.night :is(.over, .sub) > .bar .id :is(strong, span),
+html.night .over.over .dial :is(.what, .unit, .when, .val),
+html.night .grand :is(p, p b, small),
+html.night .page > .none {
+  color: #f3f8f4;
+}
+html.night .over.over .dial.alert .val {
+  color: #ffc3a3;
+}
+html.night .bar [data-back] {
+  color: var(--dark);
+  background: linear-gradient(160deg, #eef5ef, #cfe3d6);
+  box-shadow: 0 5px 14px rgba(8, 18, 15, 0.28);
+}
+html.night .bar [data-wipe] {
+  color: #f3f8f4;
+  background: rgba(255, 255, 255, 0.14);
+}
+/* the calendar */
+html.night .almanac::before {
+  display: none;
+}
+html.night .sheet0 em {
+  color: #3a2d0c;
+  background: linear-gradient(#f0dcab, #dfc588);
+}
+html.night .almanac .side .span0 {
+  background: rgba(255, 255, 255, 0.2);
+}
+html.night .dial:not(.alert) .span0 i {
+  background: var(--butter);
+}
+/* the car on the first page */
+html.night .car.car {
+  border-color: #6f9c87;
+  background: var(--hero);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    var(--drop);
+}
+html.night .car .who :is(strong, small) {
+  color: #f3f8f4;
+}
+html.night .car .go {
+  color: #3a2d0c;
+  background: var(--butter);
+  box-shadow: none;
+}
+html.night .car .due:not(.soon, .bad) {
+  color: #f3f8f4;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+html.night .car .due:not(.soon, .bad) em {
+  color: #f3f8f4;
+}
+html.night .car .due:not(.soon, .bad) u {
+  background: rgba(255, 255, 255, 0.24);
+}
+html.night .car .due:not(.soon, .bad) u.lit {
+  background: var(--butter);
+}
+html.night .car .later {
+  background: rgba(24, 44, 37, 0.5);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+/* what expires: peach and rose, with dark writing */
+html.night :is(.car .due.soon, .slab .due.soon) {
+  color: #45200c;
+  border-color: #f8c6aa;
+  background: linear-gradient(160deg, #fac5a8, #ee9f79);
+  box-shadow: 0 8px 20px rgba(8, 18, 15, 0.22);
+}
+html.night :is(.car .due.bad, .slab .due.bad) {
+  color: #fff;
+  border-color: #dd8b81;
+  background: linear-gradient(160deg, #b85a50, #9f463d);
+  box-shadow: 0 8px 20px rgba(8, 18, 15, 0.22);
+}
+html.night :is(.due.soon, .due.bad)::before {
+  display: none;
+}
+/* bars and thin lines */
+html.night .spans > span:not(.soon, .bad) {
+  background: #3f514c;
+}
+html.night .spans > span:not(.soon, .bad)::before {
+  background: #4c7061;
+}
+html.night .over .spans > .soon {
+  color: #45200c;
+  background: linear-gradient(160deg, #fac5a8, #ee9f79);
+  box-shadow: none;
+}
+html.night .over .spans > .bad {
+  background: #ad5047;
+}
+html.night .mini em {
+  background: #5d7b6e;
+}
+html.night .mini .hi em {
+  background: linear-gradient(180deg, #f3e0b2, #dcbf7e);
+  box-shadow: none;
+}
+html.night :is(.line9 > u, .yrow i, .line9.open9 > u) {
+  background: #475853;
+}
+html.night :is(.line9:not(.soon, .bad) > u em, .yrow u) {
+  background: linear-gradient(90deg, #7fb398, #bfe3cd);
+  box-shadow: none;
+}
+html.night .line9.soon > u em {
+  background: linear-gradient(90deg, #e59069, #fac5a8);
+  box-shadow: none;
+}
+html.night .line9:not(.soon, .bad) .d9 b {
+  color: #c3e4d0;
+}
+html.night .line9.soon .d9 b {
+  color: var(--blush);
+  text-shadow: none;
+}
+html.night .line9::before {
+  background: #314039;
+  box-shadow: inset 0 0 0 1px #5d766d;
+}
+/* the service: sage for what comes back, powder blue for repairs */
+html.night .slab.rev {
+  background: linear-gradient(180deg, #3d574d, #2f423c);
+  border-color: #668a79;
+}
+html.night .slab.fix {
+  background: linear-gradient(180deg, #3d4b69, #303b53);
+  border-color: #6b7fae;
+}
+html.night .slab :is(header b, h2, h3) {
+  text-shadow: none;
+}
+html.night .rev {
+  --c: #b9e2ca;
+  --c2: #8fc6a9;
+  --deep: #3b5349;
+  --edge: #5f8071;
+}
+html.night .fix {
+  --c: #c0d2f8;
+  --c2: #97b3ea;
+  --deep: #3c4a68;
+  --edge: #6176a4;
+}
+html.night .slab.rev .due:not(.soon, .bad) {
+  color: #f3f8f4;
+  background: linear-gradient(155deg, #4a7c65, #376350);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+html.night .slab.fix .due.year0 {
+  background: linear-gradient(155deg, #5771ab, #405789);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+html.night .slab.fix .due.year0:has(.heap) {
+  background:
+    radial-gradient(circle 92px at calc(100% - 62px) 50%, rgba(222, 232, 255, 0.6), rgba(180, 202, 246, 0.34) 48%, transparent),
+    linear-gradient(155deg, #5771ab, #405789);
+}
+html.night :is(.slab.rev .did:not(.plain), form.rev .btn, form.rev .picks :checked + span) {
+  color: var(--dark);
+  background: linear-gradient(170deg, #bde4cd, #97caae);
+  box-shadow: 0 6px 16px rgba(8, 18, 15, 0.24);
+}
+html.night :is(.slab.fix .did.soft, form.fix .btn, form.fix .kinds :checked + span) {
+  color: #18264a;
+  background: linear-gradient(170deg, #c5d7fa, #9db8ee);
+  box-shadow: 0 6px 16px rgba(8, 14, 28, 0.24);
+}
+html.night .slab.rev .did.plain {
+  color: #c9e9d6;
+  background: #33483f;
+  border-color: #5f8071;
+}
+html.night .slab.fix .did.plain {
+  color: #cfdcfa;
+  background: #36425c;
+  border-color: #6176a4;
+}
+html.night .slab.rev .bell9 {
+  color: #c9e9d6;
+}
+/* the other main buttons and what is chosen */
+html.night
+  :is(
+    .btn:not(.ghost, .red9),
+    .duo9 .did:not(.plain),
+    .do9 .code9,
+    .line9 .do9 button.net9,
+    .hist.acte .yb,
+    .set9:not(.rev) i,
+    form[data-form="doc"] .seg i,
+    #hole9 .go9
+  ):not(form.rev *, form.fix *) {
+  color: var(--dark);
+  background: linear-gradient(170deg, #bde4cd, #97caae);
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(8, 18, 15, 0.24);
+}
+html.night form[data-form="doc"] .seg label:has(:checked) {
+  color: var(--dark);
+}
+html.night .btn.ghost {
+  background: #3b4b46;
+}
+/* the history */
+html.night :is(.hist, .years4) {
+  --t: #a6bff2;
+  --t2: #6f8dcb;
+  --soft: #37435e;
+  --edge4: #6176a4;
+  --ink4: #c5d6fa;
+}
+html.night :is(.hist, .years4):is(.rev, .acte) {
+  --t: #a3d1b7;
+  --t2: #5f927a;
+  --soft: #344a42;
+  --edge4: #5f8071;
+  --ink4: #c3e4d0;
+}
+html.night .years4.acte [aria-pressed="true"] {
+  background: none;
+  border-color: transparent;
+}
+html.night .cols4 .hi em {
+  background: linear-gradient(180deg, var(--t), var(--t2));
+  box-shadow: none;
+}
+html.night .chart4 {
+  background:
+    var(--face) padding-box,
+    var(--rim) border-box;
+}
+/* the panels, and the bench in a warmer light */
+html.night #sheet,
+html.night .pop9 {
+  background: radial-gradient(110% 170px at 50% 0, rgba(190, 226, 206, 0.12), transparent), #33423e;
+}
+html.night .years4 .card4 {
+  background: radial-gradient(110% 130px at 50% 0, rgba(190, 226, 206, 0.12), transparent), #3a4a46;
+}
+html.night .card4:has(:nth-child(19))::after {
+  background: linear-gradient(transparent, #3a4a46 80%);
+}
+html.night .film .floor {
+  filter: brightness(0.74) contrast(1.02);
+}
+html.night .film :is(.tool, .nb-front) {
+  filter: brightness(0.88) contrast(1.03);
+}
+html.night .film .lens::after {
+  background: radial-gradient(
+    circle calc(var(--fh) * 0.82) at 36% calc(var(--fh) * 0.42),
+    rgba(255, 224, 176, 0.24),
+    rgba(200, 226, 206, 0.1) 40%,
+    transparent 58%,
+    rgba(37, 60, 52, 0.4) 80%,
+    rgba(37, 60, 52, 0.6)
+  );
+}
+html.night .film .dusk {
+  background: linear-gradient(
+    rgba(26, 38, 35, 0.84),
+    rgba(26, 38, 35, 0.4) 13%,
+    transparent 28%,
+    transparent calc(var(--fh) * 0.62),
+    rgba(43, 57, 54, 0.7) calc(var(--fh) * 0.86),
+    #2b3936 calc(var(--fh) * 0.975)
+  );
+}
+html.night .cine > :is(img, canvas) {
+  filter: brightness(0.92) contrast(1.02);
+}
+html.night .c-aparat > :is(img, canvas) {
+  filter: brightness(0.78) contrast(1.03);
+}
+html.night::view-transition-group(panel) {
+  background: var(--vb, #2b3936);
+}
+/* each page has a colour of its own: butter for costs, blue for repairs */
+html.night .years .yrow.yrow u {
+  background: linear-gradient(90deg, #cfb06e, #f3e0b2);
+}
+html.night .hist.fix .photo {
+  background: linear-gradient(160deg, #8ea6d8, #5a71a6);
+  box-shadow: 0 0 0 1px #6b82b8;
+}
+html.night form.fix .seg i {
+  background: #4d6396;
+}
+html.night .over .spans > span:not(.soon, .bad) em {
+  color: #f3f8f4;
+}
+html.night :is(#shade, .dim4) {
+  background: rgba(14, 24, 21, 0.56);
+}
+html.night #site {
+  background: rgba(14, 24, 21, 0.6);
+}
+html.night .with9 {
+  color: var(--dark);
+  border-color: transparent;
+  background: linear-gradient(170deg, #bde4cd, #97caae);
+  box-shadow: 0 6px 16px rgba(8, 18, 15, 0.24);
+}
+html.night .finder {
+  background: #22302c;
+}

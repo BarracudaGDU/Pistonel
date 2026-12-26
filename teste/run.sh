@@ -1,0 +1,2 @@
+cd /home/claude/rt; CP=$(cat cp.txt); O=""; for p in lang util io net nio; do O="$O --add-opens=java.base/java.$p=ALL-UNNAMED"; done
+timeout 100 java -Drobolectric.usePreinstrumentedJars=false -Drobolectric.offline=true -Drobolectric.dependency.dir=dep $O -cp "cls:cfg:$CP:/home/claude/libs/android-all.jar" org.junit.runner.JUnitCore ro.pistonel.app.T 2>&1 | grep -vE "^\s+at (org.junit|java|jdk|org.robolectric)|Picked up" | cut -c1-300 | head -${1:-70}

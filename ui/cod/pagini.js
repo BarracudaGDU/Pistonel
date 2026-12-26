@@ -1,0 +1,120 @@
+const PAGES = {
+  // Two separate parts: the periodic service that comes back, and the repairs done when something needed them.
+  Service: (c) => {
+    const rev = c.work.filter(isRev),
+      fix = c.work.filter((w) => !isRev(w)),
+      last = rev[0],
+      left = last && due(c).left,
+      hot = last && left <= 30;
+    return `<section class="slab rev" style="--i:0"><header><b>Revizie periodică</b></header>${last ? `<div class="due ${hot ? "soon" : ""}" style="--i:0"><span class="n"><b>${num(Math.abs(left))}</b> ${zile(Math.abs(left))}</span><em>${left < 0 ? `de când trebuia făcută, la ${nr(c.next)} km` : `până la următoarea, sau la ${nr(c.next)} km`}</em><i>${Array.from({ length: 10 }, (_, q) => `<u class="${(left / 365) * 10 > q ? "lit" : ""}" style="--q:${q}"></u>`).join("")}</i></div>${bellRow(c, "rev")}` : `<p class="empty">Spune-mi când ai făcut ultima revizie și îți arăt când vine următoarea.</p>`}
+        <button class="did press" data-add="rev">${ic("check")}Am făcut revizia</button>${rev.length ? `<button class="did plain press" data-log>Istoric</button>` : ""}</section>
+      <section class="slab fix" style="--i:1"><header><b>Serviceul mașinii</b></header>${spentNow(fix)}<button class="did soft press" data-add="fix">${ic("plus")}Adaugă o reparație</button>${fix.length ? `<button class="did plain press" data-fixlog>Istoric</button>` : ""}</section>`;
+  },
+  Acte: (c) => papersHtml(c),
+  Costuri: (c) => {
+    const sum = total(paid(c)),
+      g = byWhat(c);
+    return sum
+      ? `<div class="grand" style="--i:0"><p><b>${num(sum)}</b> lei</p><small>de când ții evidența</small></div>${years(c)}<button class="whatfor press" data-whatfor style="--i:3"><span class="trio">${g
+          .filter((x) => x.group !== "Acte")
+          .slice(0, 3)
+          .map(photo3)
+          .join("")}</span><b>Pe ce s-au dus</b>${ic("next")}</button>`
+      : `<p class="none">Aici apare tot ce ai plătit pentru mașină.</p>`;
+  },
+  // One card for each kind of document that has a photo; the kinds still missing are short rows under them.
+  Date: (c) => {
+    const of = (t) => c.photos.filter((p) => p.cat === t),
+      have = CATS.filter((t) => of(t).length),
+      gaps = CATS.filter((t) => !of(t).length);
+    return `${
+      have.length
+        ? `<div class="shelf">${have
+            .map((t, i) => {
+              const l = of(t);
+              return `<button class="cat press ${l.some((p) => p.fresh) ? "new" : ""}" data-cats="${CATS.indexOf(t)}" style="--i:${i}"><span><b>${t}</b>${l.length > 1 ? `<small>${l.length}</small>` : ""}</span><span class="papers n${Math.min(3, l.length)}">${l.slice(-3).map(thumb).join("")}</span></button>`;
+            })
+            .join("")}</div>`
+        : ""
+    }
+    ${gaps.length ? `<div class="gaps" style="--i:3">${gaps.map((t) => `<label class="press"><input type="file" accept="image/*,application/pdf" data-cat="${t}" aria-label="Fotografiază: ${t}"><span>${t}</span>${ic("cam")}</label>`).join("")}</div>` : ""}
+    ${c.facts.length ? `<h2 class="mon"><span>Date din talon</span></h2><div class="box">${c.facts.map((f) => `<div class="fact"><span>${f[0]}</span><b>${esc(f[1])}</b></div>`).join("")}</div>` : ""}<button class="did plain press" data-editcar>${c.facts.length ? "Modifică datele mașinii" : "Scrie datele mașinii"}</button><div class="foot"><button class="btn press" data-shoot>${ic("cam")}Fotografiază un document</button></div>`;
+  },
+};
+const dayWord = (s) => {
+  const n = daysTo(s);
+  return n === 0 ? "azi" : n === -1 ? "ieri" : `pe ${full(dayOf(s))}`;
+};
+const seen = (d, i) => (d.left == null ? "" : d.seen ? `verificat la ${SITE[i]} ${dayWord(d.seen)}` : "neverificat pe site");
+const steps = (c) => {
+  const y = span(c);
+  return `<div class="hop"><button class="round press" data-hop="-1" aria-label="Anul dinainte" ${an <= y[0] ? "disabled" : ""}>${ic("back")}</button><button class="round press" data-hop="1" aria-label="Anul următor" ${an >= y[y.length - 1] ? "disabled" : ""}>${ic("next")}</button></div>`;
+};
+const pageHtml = (c) =>
+  an && view === "Costuri"
+    ? `<div class="sub" data-name="An">${bar(String(an), "Costuri, " + c.name, "Înapoi la costuri").replace("</header>", steps(c) + "</header>")}<div class="page in">${yearHtml(c)}</div></div>`
+    : `<div class="sub" data-name="${view}">${bar(view, c.name, "Înapoi la mașină")}<div class="page in">${PAGES[view](c)}</div></div>`;
+const WHO = { RCA: "RCA", ITP: "ITP", Rovinietă: "Rovinieta" };
+const dialTo = (c) => {
+  const j = nearest(c),
+    d = c.docs[j],
+    n = d.left;
+  return n == null
+    ? { f: 0, n: null, unit: "Adaugă primul act", what: "Niciun act încă" }
+    : {
+        f: Math.max(0, Math.min(1, n / d.len)),
+        n: Math.abs(n),
+        unit: zile(Math.abs(n)),
+        what: WHO[DOCS[j]] + (n < 0 ? " a expirat de" : " expiră în"),
+        hot: n <= 30,
+      };
+};
+// The page of a car as it stays: every number, bar and date is in its place before anyone sees it.
+function sheetOf(c) {
+  const d = document.createElement("div");
+  d.innerHTML = overview(c);
+  const e = d.firstElementChild,
+    to = dialTo(c);
+  e.classList.add("laid");
+  point($(".dial", e), to);
+  if (to.n != null) $(".val", e).textContent = nr(to.n);
+  return e;
+}
+// The car's page is set aside when one of its pages opens. On the way back the same one is put in place, already drawn, so nothing on it starts over.
+let aside = null,
+  door = ".panel"; // door: what was pressed, the card or the calendar, so the page closes back into it
+const leaveCar = () => {
+  const e = $("#app > .over");
+  aside = e && { e, html: overview(cars[k]) };
+};
+function backToCar(c) {
+  const html = overview(c),
+    old = aside;
+  aside = null;
+  if (!old || old.html !== html) return sheetOf(c);
+  const e = old.e;
+  e.classList.add("laid");
+  point($(".dial", e), dialTo(c));
+  return e;
+}
+function draw(quiet, face) {
+  persist();
+  if (guide.on) quiet = true;
+  const c = cars[k];
+  const same = c && !view ? (quiet === true ? backToCar(c) : sheetOf(c)) : null;
+  if (!c) aside = null;
+  $("#app").innerHTML = !c ? home() : view ? pageHtml(c) : "";
+  if (same) $("#app").append(same);
+  if (!c) {
+    film.start($(".film"), face);
+    setTimeout(warm, 300);
+  }
+  if (view !== "Acte") front = -1;
+  $(".page")?.classList.add("quiet"); // a page opens with everything already in its place
+}
+function refresh() {
+  persist();
+  const y = $(".page")?.scrollTop || 0;
+  draw(true);
+  if ($(".page")) $(".page").scrollTop = y;
+}

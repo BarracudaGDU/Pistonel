@@ -1,0 +1,8 @@
+# Cheia de semnare nu ajunge niciodată aici.
+cheie/
+*.p12
+*.jks
+*.keystore
+parola*
+__pycache__/
+*.apk

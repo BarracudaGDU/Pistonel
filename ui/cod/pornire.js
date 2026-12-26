@@ -1,0 +1,79 @@
+window.pistonel = {
+  top: window.cut, // the height of the camera cutout
+  // The phone's back button: closes what is on top, one thing at a time.
+  back() {
+    if (guide.on) guide.stop();
+    else if (site.c) siteEnd();
+    else if (pool) shutYears();
+    else if (!sh.inert) shut();
+    else if (k >= 0) acts.back();
+    else return false;
+    return true;
+  },
+  resume() {
+    if (example) return;
+    newDay();
+    bellAllowed(); // back from the phone's settings
+  },
+  site: siteEvent,
+  night(on) {
+    let s;
+    try {
+      s = localStorage.getItem("tema");
+    } catch {
+      /* storage is off */
+    }
+    if (!s) skinTo(on);
+  },
+  copied(q) {
+    if (q.act === "export" && q.ok && me) {
+      me.last = new Date();
+      dirty = false;
+      persist();
+    }
+    if (q.act === "import" && q.ok) {
+      try {
+        readBack();
+        broken = false;
+      } catch (e) {
+        console.error("copy", e); // it is a copy, but what is in it cannot be used: nothing is written over it
+        broken = true;
+        cars = [];
+        q.ok = false;
+      }
+      me = { last: new Date() };
+      dirty = false;
+      k = -1;
+      view = "";
+      an = 0;
+      shut();
+      draw(true);
+      persist();
+      buzz(14);
+    }
+    setTimeout(
+      () =>
+        sheet(
+          q.ok ? (q.act === "import" ? "Copia e pusă" : "Copia e salvată") : "Nu a mers",
+          `<p class="hint">${q.ok ? (q.act === "import" ? `Ai din nou ${count2(cars.length, "mașină", "mașini")}, cu tot cu documente.` : "Ține fișierul într-un loc sigur. Cu „Adu o copie” îți pui datele înapoi.") : q.act === "import" ? "Fișierul ales nu e o copie făcută de Pistonel." : "Fișierul nu a putut fi scris. Alege alt loc."}</p>`,
+        ),
+      350,
+    );
+  },
+};
+try {
+  readBack();
+} catch (e) {
+  console.error("data", e);
+  broken = true;
+  cars = [];
+  me = { last: null };
+}
+if (cars.length) sweep();
+window.Telefon.bars(night());
+draw();
+if (broken)
+  sheet(
+    "Nu am putut citi datele",
+    `<p class="hint">Fișierul cu datele tale e pe telefon, dar nu s-a deschis. Nu scriu nimic peste el. Închide aplicația și deschide-o din nou.</p>`,
+  );

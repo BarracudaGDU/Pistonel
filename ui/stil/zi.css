@@ -1,0 +1,242 @@
+/* ---------- day light: a darker room, so the white faces and the colours can shine ---------- */
+:root:not(.night) .over {
+  background-image: radial-gradient(130% 430px at 50% -110px, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.28) 52%, transparent 80%);
+}
+:root:not(.night) .page {
+  background-image: radial-gradient(130% 330px at 50% -110px, rgba(255, 255, 255, 0.85), transparent 78%);
+}
+:root:not(.night) .film :is(.nb-page, .nb-text) {
+  background: #d9dee7;
+}
+/* the lamp above the bench */
+:root:not(.night) .film .dusk {
+  z-index: 2;
+  background: linear-gradient(
+    transparent calc(var(--fh) * 0.7),
+    rgba(217, 222, 231, 0.6) calc(var(--fh) * 0.87),
+    #d9dee7 calc(var(--fh) * 0.97)
+  );
+}
+:root:not(.night) .film .lens::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.45s;
+  background: radial-gradient(
+    circle calc(var(--fh) * 0.85) at 36% calc(var(--fh) * 0.4),
+    rgba(255, 250, 238, 0.3),
+    rgba(255, 248, 232, 0.08) 40%,
+    transparent 55%,
+    rgba(52, 64, 90, 0.24) 84%,
+    rgba(52, 64, 90, 0.34)
+  );
+}
+:root:not(.night) .film.deep .lens::after {
+  opacity: 0;
+}
+/* white faces: bright where the light falls, a soft shade below */
+:root:not(.night) {
+  --face: radial-gradient(130% 100px at 30% 0, #fff, rgba(255, 255, 255, 0)), linear-gradient(180deg, #fdfdfe, #eff2f6);
+  --muted: #505764;
+  --drop: 0 1px 2px rgba(38, 48, 70, 0.12), 0 16px 32px rgba(38, 48, 70, 0.17);
+}
+:root:not(.night) :is(.car, .panel, .cat, .lines9, .years, .diary section, .page > .box, .whatfor, .chart4) {
+  border: 1.5px solid transparent;
+  background:
+    var(--face) padding-box,
+    var(--rim) border-box;
+  box-shadow: var(--drop);
+}
+:root:not(.night) .slab {
+  box-shadow:
+    inset 0 1.5px 0 #fff,
+    0 1px 2px rgba(38, 48, 70, 0.12),
+    0 18px 34px rgba(38, 48, 70, 0.16);
+}
+:root:not(.night) .slab.rev {
+  background: radial-gradient(120% 120px at 40% 0, #fff, rgba(255, 255, 255, 0)), linear-gradient(180deg, #eef7f2, #dcece4);
+}
+:root:not(.night) .slab.fix {
+  background: radial-gradient(120% 120px at 40% 0, #fff, rgba(255, 255, 255, 0)), linear-gradient(180deg, #edf2fd, #dae4f7);
+}
+/* colour gives off its own light */
+:root:not(.night) .car .due.soon {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 236, 218, 0.85),
+    0 10px 26px rgba(255, 106, 36, 0.42);
+}
+:root:not(.night) .car .due.bad {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 220, 215, 0.6),
+    0 10px 26px rgba(200, 50, 36, 0.4);
+}
+:root:not(.night) .over .spans > .soon {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 218, 0.7),
+    0 4px 12px rgba(255, 106, 36, 0.42);
+}
+:root:not(.night) .slab.rev .due {
+  box-shadow:
+    inset 0 1.5px 0 rgba(200, 255, 230, 0.5),
+    0 12px 28px rgba(28, 118, 84, 0.42);
+}
+:root:not(.night) .slab.fix .due {
+  box-shadow:
+    inset 0 1.5px 0 rgba(205, 224, 255, 0.55),
+    0 12px 28px rgba(28, 76, 176, 0.42);
+}
+:root:not(.night) .almanac {
+  position: relative;
+}
+:root:not(.night) .over {
+  isolation: isolate;
+}
+:root:not(.night) .almanac::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -46px -30px -50px;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.9), transparent);
+}
+:root:not(.night) .almanac:is(.alert *)::before,
+:root:not(.night) .almanac.alert::before {
+  background: radial-gradient(closest-side, rgba(255, 176, 124, 0.5), transparent);
+}
+:root:not(.night) .over .alert .side .val {
+  text-shadow: 0 0 30px rgba(255, 120, 50, 0.4);
+}
+/* thin lines shine at their end, the tallest column as well */
+:root:not(.night) :is(.line9 > u, .yrow i) {
+  overflow: visible;
+  background: #dce1e9;
+}
+:root:not(.night) .line9.open9 > u {
+  background: #b3bcc9;
+}
+:root:not(.night) :is(.line9 > u em, .yrow u) {
+  background: linear-gradient(90deg, #93a0b4, #1f2734);
+  box-shadow: 0 2px 7px rgba(44, 62, 102, 0.34);
+}
+:root:not(.night) .line9.soon > u em {
+  background: linear-gradient(90deg, #ffa671, #f25a16);
+  box-shadow: 0 0 10px rgba(255, 106, 36, 0.6);
+}
+:root:not(.night) .mini .hi em {
+  box-shadow: 0 4px 12px rgba(44, 62, 102, 0.38);
+}
+:root:not(.night) .cols4 .hi em {
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--t) 50%, transparent);
+}
+/* buttons are polished */
+:root:not(.night) :is(.btn:not(.ghost), .duo9 .did:not(.plain), .do9 .code9, .yb):where(:not(form.rev *, form.fix *, .rev *, .fix *)) {
+  box-shadow:
+    inset 0 1.5px 0 rgba(214, 226, 248, 0.42),
+    0 10px 22px rgba(32, 38, 47, 0.28);
+}
+:root:not(.night) .slab.rev .did:not(.plain),
+:root:not(.night) form.rev .btn {
+  box-shadow:
+    inset 0 1.5px 0 rgba(200, 255, 230, 0.45),
+    0 10px 22px rgba(28, 118, 84, 0.34);
+}
+:root:not(.night) .slab.fix .did.soft,
+:root:not(.night) form.fix .btn {
+  box-shadow:
+    inset 0 1.5px 0 rgba(205, 224, 255, 0.5),
+    0 10px 22px rgba(28, 76, 176, 0.34);
+}
+:root:not(.night) #sheet {
+  box-shadow:
+    inset 0 1.5px 0 #fff,
+    0 -16px 44px rgba(38, 48, 70, 0.2);
+}
+:root:not(.night) .hello9 .logo9 {
+  box-shadow:
+    0 0 46px rgba(255, 255, 255, 0.95),
+    0 12px 24px rgba(38, 48, 70, 0.18);
+}
+/* a glint crosses the coloured faces once, when they appear; in both looks */
+:is(.car .due.soon, .slab .due) {
+  position: relative;
+  isolation: isolate;
+}
+:is(.car .due.soon, .slab .due)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.36) 49%, rgba(255, 255, 255, 0.1) 55%, transparent 62%)
+    no-repeat 0 0 / 300% 100%;
+  background-position: 130% 0;
+  animation: glint 1.1s 0.55s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+@keyframes glint {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -30% 0;
+  }
+}
+:is(.car .due.soon, .slab .due)::before {
+  animation-fill-mode: both;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.car .due.soon, .slab .due)::before {
+    display: none;
+  }
+}
+
+:root:not(.night) .almanac .side .span0 {
+  background: #bcc5d2;
+}
+:root:not(.night) :is(.note, .hello9 .note, .hello9 > p:not(.note), .side .what, .side .unit, .side .when) {
+  color: #4b5261;
+}
+:root:not(.night) .gaps > * {
+  background: rgba(255, 255, 255, 0.42);
+  border-color: #b4bdcb;
+}
+:root:not(.night):not(.lit5) .film .lens::after {
+  animation: pool6 1.2s 0.3s backwards;
+}
+@keyframes pool6 {
+  from {
+    opacity: 0;
+  }
+}
+/* by day the cards have one plain dark grey line, no metal */
+:root:not(.night) {
+  --line9: #565e6a;
+  --rim: linear-gradient(var(--line9), var(--line9));
+}
+:root:not(.night) :is(.car, .another, .with9, .over .panel, .cat, .lines9, .years, .diary section, .page > .box, .whatfor, .chart4) {
+  border: 1.5px solid var(--line9);
+}
+:root:not(.night) :is(.another, .with9) {
+  background: #fff;
+}
+:root:not(.night) .over .shot0:has(.c-aparat) {
+  background: linear-gradient(#fff, #f3f4f5) padding-box;
+}
+:root:not(.night) .car .due:not(.soon, .bad) {
+  background: linear-gradient(165deg, #f6f7f9, #e9ecf1) padding-box;
+  border-color: #a9b1bd;
+}
+:root:not(.night) .car .later {
+  background: #fff;
+  border-color: #a9b1bd;
+}
+:root:not(.night) .car .due.soon {
+  background: linear-gradient(160deg, #ff9258, #ff6f2c) padding-box;
+  border-color: #d9581a;
+}
+:root:not(.night) .car .due.bad {
+  background: var(--bad);
+  border-color: #8e1a12;
+}

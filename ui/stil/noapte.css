@@ -1,0 +1,299 @@
+/* ---------- night: the named colours and the few places the twins cannot decide ---------- */
+.skin {
+  position: absolute;
+  z-index: 4;
+  top: 8px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #15171c;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 0 0 1px rgba(38, 48, 70, 0.1),
+    0 4px 12px rgba(38, 48, 70, 0.14);
+}
+.skin svg {
+  width: 19px;
+  height: 19px;
+}
+:root.night {
+  color-scheme: dark;
+  --ink: #dcece7;
+  --muted: #95c3b7;
+  --line: #455b55;
+  --bad: #ff8f84;
+  --soon: #ff9c66;
+  --card: #33433f;
+  --bg: #3c504a;
+  --rest: #526c65;
+}
+.night .skin {
+  color: #e4f0ed;
+  background: rgba(51, 67, 63, 0.82);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 4px 12px rgba(0, 0, 0, 0.3);
+}
+.night .rev {
+  --c: #8fcfb2;
+  --c2: #6fb898;
+  --deep: #26382f;
+  --edge: #3d594d;
+  --shade: 0, 0, 0;
+}
+.night .fix {
+  --c: #a3bff5;
+  --c2: #7f9fe0;
+  --deep: #27324a;
+  --edge: #41517a;
+  --shade: 0, 0, 0;
+}
+.night :is(.hist, .years4) {
+  --t: #6f97ea;
+  --t2: #35579f;
+  --soft: #2b3346;
+  --edge4: #44557f;
+  --ink4: #adc6f8;
+}
+.night :is(.hist, .years4).rev {
+  --t: #63b592;
+  --t2: #2c6a50;
+  --soft: #28352f;
+  --edge4: #3f5c4f;
+  --ink4: #9ad6bb;
+}
+.night :is(.hist, .years4).acte {
+  --t: #a2cbc0;
+  --t2: #618179;
+  --soft: #3d514c;
+  --edge4: #526c65;
+  --ink4: #d2e6e1;
+}
+/* solid fills keep their colour, the text on them stays white */
+.night .due.bad,
+.night .spans .bad,
+.night .line9.bad > u {
+  background: #b8362b;
+}
+.night .car .due.bad {
+  background:
+    linear-gradient(#b8362b, #b8362b) padding-box,
+    linear-gradient(140deg, #8e1a12, #d9736a 40%, #7a120b) border-box;
+}
+.night .slab.rev .did:not(.plain) {
+  color: #fff;
+  background: linear-gradient(180deg, #2b7758, #1d5c44);
+}
+.night .slab.fix .did.soft {
+  color: #fff;
+  background: linear-gradient(180deg, #2f61bd, #22489a);
+}
+.night form.rev .btn,
+.night form.rev .picks :checked + span {
+  color: #fff;
+  background: linear-gradient(145deg, #2f8060, #1d5c44);
+}
+.night form.fix .btn,
+.night form.fix .kinds :checked + span {
+  color: #fff;
+  background: linear-gradient(145deg, #3565c4, #22489a);
+}
+.night form.rev .ticks :checked + span i {
+  color: #12261d;
+}
+.night .mini .hi em {
+  background: linear-gradient(180deg, #d2e6e1, #87a59d);
+}
+.night .slab.fix .due.year0 {
+  background:
+    radial-gradient(circle 92px at calc(100% - 62px) 50%, rgba(190, 210, 250, 0.62), rgba(120, 155, 225, 0.36) 48%, transparent),
+    linear-gradient(155deg, #2f61bd, #1c3f8b);
+}
+.night .slab.fix .due.year0:has(.n2, .n3) {
+  background:
+    radial-gradient(ellipse 120px 84px at calc(100% - 78px) 50%, rgba(190, 210, 250, 0.62), rgba(120, 155, 225, 0.36) 48%, transparent),
+    linear-gradient(155deg, #2f61bd, #1c3f8b);
+}
+.night .slab.fix .due.year0:not(:has(.heap)) {
+  background: linear-gradient(155deg, #2f61bd, #1c3f8b);
+}
+.night .did.plain,
+.night .duo9 .did.plain {
+  color: var(--ink);
+  background: #3c504a;
+  border-color: #526c65;
+}
+.night .slab.rev .did.plain {
+  color: #a5dcc4;
+  background: #28352f;
+  border-color: #3f5c4f;
+}
+.night .slab.fix .did.plain {
+  color: #b6ccf9;
+  background: #2b3346;
+  border-color: #44557f;
+}
+.night .go {
+  box-shadow: 0 0 0 1px #6b8e84;
+}
+.night .seg i,
+.night .prev + i {
+  background: #526c65;
+}
+/* pictures: a step darker, parts on a lighter plate so the black ones stay visible */
+.night .film :is(.floor, .tool, .nb-front) {
+  filter: brightness(0.6) contrast(1.06);
+}
+.night .film .nb-page {
+  background: #2b3936;
+}
+
+.night :is(.slab .tile, .log.hist .photo) {
+  background: linear-gradient(160deg, #6b8d84, #4e6761);
+  box-shadow: 0 0 0 1px #607f76;
+}
+.night .over .shot0::after {
+  background: linear-gradient(180deg, rgba(51, 67, 63, 0.86), rgba(51, 67, 63, 0.45) 26%, transparent 52%);
+}
+.night .shot0 .ph svg {
+  color: #c5dfd8;
+}
+.night #shade,
+.night .dim4 {
+  background: rgba(21, 28, 26, 0.6);
+}
+.night .sheetlet {
+  background: linear-gradient(160deg, #c9cdd5, #a0a6b1);
+}
+.night .finder em {
+  color: #2f343e;
+}
+.home > .skin {
+  transition:
+    opacity 0.24s,
+    visibility 0.24s;
+}
+.home:has(.film.deep) > .skin {
+  visibility: hidden;
+  opacity: 0;
+}
+.night .lane h1 {
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+}
+/* the change itself: the new look opens from the button */
+.skinning::view-transition-old(root) {
+  animation: none;
+}
+.skinning::view-transition-new(root) {
+  animation: none;
+}
+.skinning::view-transition-group(root) {
+  animation: none;
+}
+.night .pdf9 {
+  background: linear-gradient(160deg, #dfe3e9, #bfc5cf);
+  box-shadow: none;
+}
+.night .pdf9 b {
+  color: #20262f;
+}
+.night .pdf9 i {
+  background: #8b94a3;
+}
+
+.logo9 {
+  background: linear-gradient(165deg, #fff, #e6eaf0);
+}
+.night .logo9 {
+  border-color: transparent;
+}
+
+.night .line9.open9 > u {
+  background: #465c56;
+}
+.night .line9.open9 :is(small, .d9, .more9 p small) {
+  color: #98c5b9;
+}
+.night .line9.open9.soon .d9 b {
+  color: #ff9a63;
+}
+.night .line9.open9.bad .d9 b {
+  color: #ff9086;
+}
+.night .line9 .do9 button:not(.code9) {
+  background: #425751;
+  box-shadow: inset 0 0 0 1px #526c65;
+}
+.night form[data-form="doc"] .seg {
+  background: #425751;
+}
+.night form[data-form="doc"] .seg i {
+  background: #212b28;
+  box-shadow: inset 0 0 0 1px #5d7c74;
+}
+.night .hist.acte .yb,
+.night .years4.acte [aria-pressed="true"] {
+  color: #dcece7;
+  background: #212b28;
+  border-color: #5d7c74;
+}
+
+.night .slab.rev .bell9 {
+  color: #a5dcc4;
+}
+.night .set9 button + button {
+  border-color: #516c65;
+}
+.night .set9 i {
+  color: #25312e;
+  background: #d0e4df;
+}
+.night .set9.rev button + button {
+  border-color: #3b5349;
+}
+.night .set9.rev i {
+  color: #0e2019;
+  background: #6fc39f;
+}
+.night #site {
+  background: rgba(23, 31, 29, 0.62);
+}
+.night .pop9 {
+  background: #30403b;
+  box-shadow:
+    inset 0 1px 0 rgba(210, 230, 225, 0.34),
+    0 -18px 50px rgba(0, 0, 0, 0.4);
+}
+.night .line9 .do9 button.net9:not(.code9) {
+  color: #25312e;
+  background: #d0e4df;
+  box-shadow: none;
+}
+.night #hole9 .go9 {
+  color: #25312e;
+  background: #d0e4df;
+}
+.night .bar [data-wipe] {
+  color: #c5dfd8;
+  background: rgba(255, 255, 255, 0.07);
+}
+html.night::view-transition-group(panel) {
+  background: var(--vb, #2e3d39);
+}
+.night .c-aparat u {
+  background: radial-gradient(70% 70% at 47% 34%, #fff 6%, rgba(255, 255, 255, 0.5) 40%, rgba(255, 255, 255, 0.12));
+}
+.night .btn.ghost {
+  background: #344541;
+}
+.night .card4:has(:nth-child(19))::after {
+  background: linear-gradient(transparent, #364742 80%);
+}
+/* the two round buttons come back together with the cards, not after them */
+.home:has(.film.near9) > .skin {
+  visibility: visible;
+  opacity: 1;
+}

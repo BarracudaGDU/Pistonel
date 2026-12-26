@@ -1,0 +1,245 @@
+/* ---------- screens ---------- */
+const bar = (title, sub, back) =>
+  `<header class="bar"><button class="round press" data-back aria-label="${back}">${ic("back")}</button><div class="id"><strong>${esc(title)}</strong><span>${esc(sub)}</span></div></header>`;
+const thumb = (p) =>
+  p.pdf
+    ? `<span class="pdf9"><b>PDF</b><i></i><i></i><i></i><i></i></span>`
+    : p.src
+      ? `<img src="${esc(p.src)}" alt="">`
+      : p.cat
+        ? `<img class="paper" src="${PIC[PAPER[p.cat]] || PIC.altele}" alt="">`
+        : `<span class="sheetlet"><i></i><i></i><i></i><i></i></span>`;
+// One card per car: the document that runs out first gets the large tile, the others stay as short lines.
+const card = (c, i) => {
+  const j = nearest(c),
+    d = c.docs[j].left,
+    l = level(d);
+  const main =
+    d == null
+      ? `<span class="due"><em>Acte</em><span class="n">Adaugă datele</span></span>`
+      : `<span class="due ${l}"><em>${DOCS[j]}</em>${d > 0 ? `<span class="n"><b>${nr(d)}</b> ${zile(d)}</span>` : `<span class="n">${d < 0 ? "A expirat" : "Expiră azi"}</span>`}<i>${Array.from({ length: 12 }, (_, q) => `<u class="${d > q * 30.4 ? "lit" : ""}" style="--q:${q}"></u>`).join("")}</i></span>`;
+  const rest = c.docs
+    .map((x, q) => ({ x, q }))
+    .filter((o) => o.q !== j)
+    .sort((m, n) => (m.x.left ?? 1e6) - (n.x.left ?? 1e6));
+  return `<button class="car" data-car="${i}" style="--i:${i}"><span class="head"><span class="who"><strong>${esc(c.name)}</strong><small>${esc(c.plate)}</small></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L16 8M9.500 8H16V14.500"/></svg></span></span><span class="split">${main}<span class="later">${rest.map((o) => `<span class="${level(o.x.left)}"><small>${DOCS[o.q]}</small><b>${o.x.left == null ? "–" : full(at(o.x.left)).replace(/ \d{4}$/, "")}</b></span>`).join("")}</span></span></button>`;
+};
+// The deleted car is still in the list when the view comes back; then its card leaves and the ones below move up.
+function cardLeaves(c, i) {
+  const list = $(".garage"),
+    after = [...list.children].slice(i);
+  list.style.position = "relative";
+  after[0].insertAdjacentHTML("beforebegin", card(c, i));
+  const old = list.children[i],
+    top = old.offsetTop,
+    step = after[0].offsetTop - top;
+  old.inert = true;
+  Object.assign(old.style, {
+    position: "absolute",
+    top: top + "px",
+    left: old.offsetLeft + "px",
+    width: old.offsetWidth + "px",
+    animation: "none",
+  });
+  const o = { delay: 1150, fill: "both" };
+  old.animate([{}, { opacity: 0, transform: "scale(.92)" }], { ...o, duration: 300, easing: "ease-in" }).onfinish = () => old.remove();
+  for (const e of after)
+    e.animate([{ transform: `translateY(${step}px)` }, { transform: "none" }], {
+      ...o,
+      delay: 1330,
+      duration: 460,
+      fill: "backwards",
+      easing: "cubic-bezier(.3, 0, .15, 1)",
+    });
+}
+// Light or dark: it follows the phone until the person picks one with the button on the first page.
+const night = () => document.documentElement.classList.contains("night");
+const skinTo = (on) => {
+  document.documentElement.classList.toggle("night", on);
+  window.Telefon.bars(on);
+  const b = $("[data-skin]");
+  if (b) {
+    b.innerHTML = ic(on ? "sun" : "moon");
+    b.setAttribute("aria-label", on ? "Tema deschisă" : "Tema închisă");
+  }
+};
+// Null until the welcome page is left; after that it holds when the last copy was made.
+let me = null;
+const clock9 = (d) =>
+  `${full(d) === full(new Date()) ? "azi" : full(d)}, la ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+setTimeout(() => document.documentElement.classList.add("lit5"), 2400); // the lamp is switched on once
+const LOGO = `<svg class="logo9" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(-1 3) rotate(38 50 50) translate(50 46) scale(1.180) translate(-50 -46)"><g class="pump"><path d="M44.500 50H55.500L57.500 66H42.500z" fill="#232a35"/><circle cx="50" cy="72" r="7.800" fill="none" stroke="#232a35" stroke-width="6.200"/><rect x="28" y="19" width="44" height="35" rx="6.500" fill="#232a35"/><rect x="27" y="25.700" width="46" height="2.800" fill="#f1f4f8"/><rect x="27" y="32" width="46" height="2.800" fill="#f1f4f8"/><circle cx="50" cy="44" r="4.400" fill="#f1f4f8"/></g></g></svg>`;
+const hello = () =>
+  `<section class="hello9"><h2>${LOGO}Pistonel</h2><p>Actele, reviziile și facturile mașinii tale, la un loc.</p><button class="with9 press" data-start>Începe</button><button class="alone9 press" data-import>Adu o copie</button><p class="note">Datele stau doar pe telefonul tău. Poți salva oricând o copie, și în Google Drive.</p></section>`;
+const face9 = () => `<button class="skin who9 press" data-me aria-label="Copie de siguranță">${ic("copy")}</button>`;
+const garage = () =>
+  `<div class="garage">${cars.length ? cars.map(card).join("") : `<div class="first9"><b>Nicio mașină încă</b><p>Fotografiezi talonul, iar aplicația citește datele de pe el.</p></div>`}<button class="another press" data-newcar>${ic("plus")}Adaugă o mașină</button>${example ? `<p class="note">Date de exemplu, doar pentru ghid</p>` : ""}</div>`;
+// After the choice only the lower part changes: the bench stays, the welcome leaves and the cars come in.
+function comeIn() {
+  const lane = $(".lane"),
+    old = $(".hello9", lane),
+    go = () => {
+      lane.innerHTML = `<h1>Mașini</h1>${garage()}`;
+      $(".who9")?.remove();
+      $("[data-skin]").insertAdjacentHTML("beforebegin", face9());
+      persist();
+      guide.first();
+    };
+  if (calm.matches) return go();
+  old.inert = true;
+  old.animate([{}, { opacity: 0, transform: "translateY(26px)" }], { duration: 260, easing: "ease-in", fill: "forwards" }).onfinish = go;
+}
+// A copy is one file with everything in it. The phone's own file picker decides where it goes: Drive, the phone, a card.
+const FINDDRIVE = "Pentru Google Drive, deschide meniul din stânga sus și alege Drive.";
+function account() {
+  const docs = cars.reduce((a, c) => a + c.photos.length, 0);
+  sheet(
+    "Copie de siguranță",
+    `<p class="hint">Un singur fișier cu tot ce ai aici, inclusiv pozele și PDF-urile. ${FINDDRIVE}</p><div class="box"><div class="fact"><span>Ultima copie</span><b data-last>${me.last ? clock9(me.last) : "încă nu"}</b></div>${me.last ? `<div class="fact"><span>De atunci</span><b>${dirty ? "ai schimbat date" : "nimic nou"}</b></div>` : ""}<div class="fact"><span>Cuprinde</span><b>${count2(cars.length, "mașină", "mașini")}, ${count2(docs, "document", "documente")}</b></div></div>
+    <div class="keep9"><button class="btn press" data-export>Salvează o copie</button><button class="btn ghost press" data-import>Adu o copie</button></div><button class="btn ghost press" data-guide>Arată-mi cum funcționează</button><p class="brand9">${LOGO}Pistonel</p>`,
+  );
+}
+const home = () =>
+  `<div class="home">${me ? face9() : ""}<i class="film"></i><button class="skin press" data-skin aria-label="${night() ? "Tema deschisă" : "Tema închisă"}">${ic(night() ? "sun" : "moon")}</button><div class="lane">${me ? `<h1>Mașini</h1>${garage()}` : hello()}</div></div>`;
+const count2 = (n, one, few) => `${n} ${n === 1 ? one : (n >= 20 ? "de " : "") + few}`;
+/* The two short films on the car's page: the wrench that tightens, the camera that comes into focus.
+   Their first frame is on the page from the moment the page is seen, and the film goes on from exactly there, so it never jumps. */
+const FILMS = IMAGES.films,
+  REELS = {};
+const still = (n) =>
+  `<span class="cine c-${n}" data-film="${n}" aria-hidden="true"><img src="${FILMS[n].at(-1)}" alt="" decoding="sync"><canvas width="480" height="387" hidden></canvas><u></u></span>`;
+// The frames are made ready while the list of cars is on the screen, the first ones before all the others.
+function warm() {
+  if (REELS.cheie || calm.matches) return;
+  const names = Object.keys(FILMS),
+    frame = (u) => {
+      const i = new Image();
+      i.src = u;
+      return i.decode().then(() => createImageBitmap(i));
+    };
+  for (const n of names) REELS[n] = { frames: [], all: null };
+  const first = Promise.all(names.map(async (n) => (REELS[n].frames[0] = await frame(FILMS[n][0]))));
+  for (const n of names)
+    REELS[n].all = first.then(async () => {
+      for (let i = 1; i < FILMS[n].length; i++) REELS[n].frames[i] = await frame(FILMS[n][i]);
+    });
+  for (const n of names) REELS[n].all.catch(() => {});
+}
+const ZOOM = "scale(1.14)";
+// Before the page is seen: each film stands on its first frame. Without that frame the picture simply stays still.
+function poise(face) {
+  if (calm.matches || guide.on) return;
+  for (const el of $$(".cine", face)) {
+    const first = REELS[el.dataset.film]?.frames[0],
+      cv = $("canvas", el);
+    if (!first) continue;
+    cv.getContext("2d").drawImage(first, 0, 0, cv.width, cv.height);
+    cv.hidden = false;
+    el.style.transform = ZOOM;
+  }
+}
+// After the page has arrived.
+function roll(face) {
+  for (const el of $$(".cine", face)) if (!$("canvas", el).hidden) rollOne(el, el.dataset.film === "cheie" ? 2100 : 1900);
+}
+async function rollOne(el, ms) {
+  const n = el.dataset.film,
+    cv = $("canvas", el),
+    g = cv.getContext("2d"),
+    f = REELS[n].frames,
+    rest = () => {
+      // the picture is the last frame, so taking the film away changes nothing
+      cv.hidden = true;
+      el.style.transform = "";
+    };
+  try {
+    await REELS[n].all;
+  } catch {
+    return rest();
+  }
+  // The frames are evenly spaced; the clock eases and two neighbours are blended, so the movement has no steps.
+  const paint = (x) => {
+    const p = x * (f.length - 1),
+      i = Math.min(f.length - 2, Math.floor(p));
+    g.globalAlpha = 1;
+    g.drawImage(f[i], 0, 0, cv.width, cv.height);
+    g.globalAlpha = p - i;
+    g.drawImage(f[i + 1], 0, 0, cv.width, cv.height);
+  };
+  if (!el.isConnected) return rest();
+  const zoom = el.animate([{ transform: ZOOM }, { transform: "none" }], {
+    duration: ms + 500,
+    easing: "cubic-bezier(.45, 0, .25, 1)",
+    fill: "forwards",
+  });
+  zoom.finished.then(
+    () => {
+      el.style.transform = "";
+      zoom.cancel();
+    },
+    () => {},
+  );
+  let t0;
+  const step = (t) => {
+    t0 ??= t;
+    const x = Math.min(1, (t - t0) / ms);
+    if (!el.isConnected) {
+      zoom.cancel(); // another page is open: when this one comes back it is already at rest
+      return rest();
+    }
+    paint(x < 0.5 ? 4 * x * x * x : 1 - Math.pow(2 - 2 * x, 3) / 2);
+    if (x < 1) return requestAnimationFrame(step);
+    cv.hidden = true;
+    $("u", el).animate(
+      n === "aparat"
+        ? [{ opacity: 0 }, { opacity: 0.42, offset: 0.3 }, { opacity: 0 }]
+        : [
+            { transform: "translateX(-140%)", opacity: 1 },
+            { transform: "translateX(260%)", opacity: 1 },
+          ],
+      { duration: n === "aparat" ? 900 : 1300, easing: "ease-out" },
+    );
+  };
+  requestAnimationFrame(step);
+}
+const overview = (c) => {
+  const all = paid(c);
+  return `<div class="over">${bar(c.name, c.plate, "Înapoi la mașini").replace("</header>", () => `<button class="round press" data-wipe aria-label="Șterge mașina">${ic("bin")}</button></header>`)}${dial(c)}<div class="tiles">
+  <button class="panel shot0" data-go="Service">${still("cheie")}<span class="ph"><b>Service</b>${ic("next")}</span></button>
+  <button class="panel" data-go="Acte"><span class="ph"><b>Acte</b>${ic("next")}</span><span class="spans">${c.docs
+    .map((x, j) => ({ d: x.left, j }))
+    .sort((p, q) => (p.d ?? 1e6) - (q.d ?? 1e6))
+    .map(
+      ({ d, j }, q) =>
+        `<span class="${level(d)}" style="--w:${d == null ? 0 : Math.max(0, Math.min(1, d / 365))};--q:${q}"><em>${DOCS[j]}</em><b>${d == null ? "adaugă" : d < 0 ? "expirat" : d === 0 ? "azi" : d <= 30 ? `${d} ${zile(d)}` : full(at(d)).replace(/ \d{4}$/, "")}</b></span>`,
+    )
+    .join("")}</span></button>
+  <button class="panel" data-go="Costuri"><span class="ph"><b>Costuri</b>${ic("next")}</span>${months12(last12(all))}<small><b>${nr(total(all))} lei</b> în total</small></button>
+  <button class="panel shot0" data-go="Date">${still("aparat")}<span class="ph"><b>Date</b>${ic("next")}</span></button></div></div>`;
+};
+
+const isRev = (w) => w.kind === "Revizie";
+// When the next periodic service is due, counted from the last one.
+// The app knows dates for sure, but not today's mileage: so it counts the days, a year from the last one, and only names the mileage.
+const due = (c) => {
+  const l = c.work.find(isRev);
+  return l && { left: 365 - l.ago };
+};
+// The mileage is the highest one written down; the next service comes a fixed distance after the last one.
+const plan = (c) => {
+  const l = c.work.find(isRev);
+  c.km = Math.max(0, ...c.work.map((w) => w.km));
+  if (!l) {
+    c.step = c.next = 0;
+    return;
+  }
+  c.step = c.step || 10000;
+  c.next = (l.km || c.km) + c.step;
+};
+// What the repairs cost this year, with the parts themselves next to the sum.
+const spentNow = (fix) => {
+  const y = today.getFullYear(),
+    l = fix.filter((w) => yearOf(w) === y),
+    kinds = [...new Set(l.map((w) => w.kind))].slice(0, total(l) >= 1e4 ? 1 : 3);
+  return `<div class="due year0"><span class="n"><b>${num(total(l))}</b> lei</span><em>${l.length ? `${count2(l.length, "reparație", "reparații")} în ${y}` : `nicio reparație în ${y}`}</em>${kinds.length ? `<span class="heap n${kinds.length}">${kinds.map(pic).join("")}</span>` : ""}</div>`;
+};
