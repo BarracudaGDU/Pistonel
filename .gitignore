@@ -6,3 +6,4 @@ cheie/
 parola*
 __pycache__/
 *.apk
+!descarca/*.apk

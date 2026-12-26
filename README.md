@@ -3,7 +3,7 @@
 <p align="center">Actele mașinii, cu expirare, și istoricul de service. Pentru Android, în română, fără cont.</p>
 
 <p align="center">
-  <a href="https://github.com/BarracudaGDU/Pistonel/releases/latest"><b>Descarcă ultima versiune</b></a>
+  <a href="https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-1.19.apk"><b>Descarcă Pistonel 1.19</b></a>
 </p>
 
 <p align="center">
@@ -27,9 +27,15 @@
 
 Merge pe Android 8 sau mai nou.
 
-1. Pe telefon, deschide [ultima versiune](https://github.com/BarracudaGDU/Pistonel/releases/latest) și descarcă fișierul `.apk`.
+1. Pe telefon, descarcă [Pistonel-1.19.apk](https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-1.19.apk) (4 MB).
 2. Deschide fișierul. Dacă telefonul întreabă, permite instalarea din browser.
 3. La o versiune nouă faci la fel; se instalează peste cea veche și datele rămân.
+
+SHA-256 al fișierului `Pistonel-1.19.apk`:
+
+```
+144ed4de089595fc8882531f4532e7bd2b96d67a1eafcbb63742cc77bc8169b0
+```
 
 Semnătura certificatului cu care e semnată aplicația (SHA-256):
 

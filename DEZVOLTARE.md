@@ -6,7 +6,7 @@
 - `android/` e partea de telefon: Java și WebView, fără biblioteci Google.
 - `android/build.sh` compilează, semnează și verifică. Rezultatul e în `/tmp/pistonel-out/Pistonel.apk`. Are nevoie de aapt, zipalign, apksigner, dalvik-exchange, android-framework-res, un JDK și `android-all.jar` (org.robolectric 14).
 - Cheia de semnare nu e în depozit. Pentru o compilare proprie, faci una și îi dai folderul în `KEY_DIR` (`pistonel.p12`, cu aliasul `pistonel`, și `parola.txt`). O aplicație semnată cu altă cheie nu se instalează peste cea publicată.
-- La fiecare versiune cresc `versionCode` și `versionName` în `android/AndroidManifest.xml`.
+- La fiecare versiune cresc `versionCode` și `versionName` în `android/AndroidManifest.xml`. APK-ul nou îl înlocuiește pe cel din `descarca/`, iar linkul și suma SHA-256 se schimbă în README.
 
 ## Teste
 
