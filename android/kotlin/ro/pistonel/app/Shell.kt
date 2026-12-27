@@ -67,7 +67,6 @@ class Shell(val host: MainActivity, val garage: Garage) : Pile() {
     /** The car whose page is open. */
     val car: Car? get() = garage.cars.firstOrNull { it.id == carId }
     val view: String get() = layers.lastOrNull()?.id ?: ""
-    val inSettings: Boolean get() = layers.any { it.id == SETUP }
     fun top(): Page? = layers.lastOrNull()?.page
     fun save(): Boolean {
         if (garage.persist()) return true

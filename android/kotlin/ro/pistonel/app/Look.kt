@@ -85,9 +85,6 @@ object Look {
         30, 30, 0, 0,
         s("bg ffffff; in 1.5 ffffff; sh 0 -16 44 263046/.2", "bg 33423e; rad 110% 170 50% 0 bee2ce/.12 bee2ce/0; in 1 d2e6e1/.34; sh 0 -18 50 000/.4"),
     )
-
-    /** What is close to its end, and what is past it. */
-    fun soon(radius: Number, day: String = "", dark: String = "") = Face(radius, s("lin 160 ff9258 ff6f2c$day", "lin 160 fac5a8 ee9f79$dark"))
 }
 
 /** The pictures that come with the app. */
@@ -144,9 +141,6 @@ object Photos {
     }
 
     fun small(file: File): Bitmap? = small.get(file.name) ?: read(file, 420)?.also { small.put(file.name, it) }
-
-    /** Reads them before they are needed, so that a page opens with everything on it. */
-    fun warm(files: List<File>) = files.filter { small.get(it.name) == null }.forEach { line.execute { small(it) } }
 
     fun large(file: File, view: ImageView) {
         view.setImageBitmap(small(file))
@@ -219,13 +213,6 @@ class Logo(private val radius: Number) : View(Kit.context) {
         close()
     }
 
-    /** How far the piston is pushed down, in its own units. */
-    var push = 0f
-        set(value) {
-            field = value
-            invalidate()
-        }
-
     fun shadow(): Logo = apply { background = Face(radius, "lin 165 ffffff e6eaf0; sh 0 0 46 fff/.95; sh 0 12 24 263046/.18${Look.s("; line 1 d5dae2", "")}") }
 
     init {
@@ -239,7 +226,7 @@ class Logo(private val radius: Number) : View(Kit.context) {
         canvas.rotate(38f, 50f, 50f)
         canvas.translate(50f, 46f)
         canvas.scale(1.18f, 1.18f)
-        canvas.translate(-50f, -46f + push)
+        canvas.translate(-50f, -46f)
         canvas.drawPath(rod, dark)
         canvas.drawCircle(50f, 72f, 7.8f, ring)
         canvas.drawRoundRect(RectF(28f, 19f, 72f, 54f), 6.5f, 6.5f, dark)

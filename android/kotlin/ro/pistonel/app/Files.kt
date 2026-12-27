@@ -83,8 +83,6 @@ class Files : ContentProvider() {
             return File(shots(context), "${UUID.randomUUID()}.jpg")
         }
 
-        fun shot(context: Context, name: String) = File(shots(context), name)
-
         fun forgetShots(context: Context) {
             shots(context).listFiles()?.forEach { it.delete() }
         }

@@ -85,6 +85,8 @@ class Field(name: String, value: String, private val ground: String, keys: Keys 
     }
 }
 
+private val DIGITS = "0123456789".toCharArray()
+
 /** A number written large, with its unit. */
 class Huge(name: String, value: Long, unit: String, most: Int, private val service: Boolean) : Stack(false) {
     private val input = object : Input(if (value > 0) Say.nr(value) else "", Look.t(40, 500, gap = -.045f), Keys.NUMBER, most, "0") {}
@@ -112,8 +114,12 @@ class Huge(name: String, value: Long, unit: String, most: Int, private val servi
                 val n = digits(s.toString())
                 val now = if (n > 0) Say.nr(n) else ""
                 if (now != s.toString()) {
+                    // The cursor stays after the same digit, also when one is changed in the middle.
+                    val after = s.drop(input.selectionEnd.coerceAtLeast(0)).count(Char::isDigit)
                     input.setText(now)
-                    input.setSelection(input.text.length)
+                    var at = input.text.length
+                    repeat(after) { at = maxOf(0, now.lastIndexOfAny(DIGITS, at - 1)) }
+                    input.setSelection(minOf(at, input.text.length))
                 }
                 busy = false
             }

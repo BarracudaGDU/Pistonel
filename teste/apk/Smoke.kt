@@ -47,6 +47,13 @@ class Smoke {
         assertTrue(shadowOf(m).getViewFor(id).findViewById<View>(android.R.id.background).contentDescription.startsWith("Volkswagen Golf Variant"))
         val receiver = Class.forName("ro.pistonel.app.ReminderReceiver").newInstance() as android.content.BroadcastReceiver; for (q in listOf("CHECK", "PROBE")) receiver.onReceive(c, android.content.Intent("ro.pistonel.app.$q"))
         assertNotNull(shadowOf(c.getSystemService(android.app.NotificationManager::class.java)).getNotification("proba", 1))
+        // The certificate, with the shrunk classes of the reader too.
+        a.onBackPressed(); settle(); tap("Settings"); tap("Română"); back(); tap("Adaugă o mașină"); tap("Alege o poză"); val sa = shadowOf(a)
+        var asked = sa.nextStartedActivityForResult; while (asked == null || asked.intent.action != android.content.Intent.ACTION_GET_CONTENT) asked = sa.nextStartedActivityForResult
+        sa.receiveResult(asked.intent, Activity.RESULT_OK, android.content.Intent().setData(android.net.Uri.fromFile(File("date/talon.jpg").absoluteFile)))
+        fun read() = all(root).filterIsInstance<android.widget.EditText>().map { it.text.toString() }
+        for (i in 0..1500) { settle(20); if (read().size > 10) break; Thread.sleep(20) }; settle(3000); draw("talon")
+        assertEquals("[VN 23 XMY, Ford, Focus, VF1BZ149HHF740353, K322355, 2018, 1.560 cm³, Motorină, 85 kW, Verde, B00678462X]", read().toString())
         println("ecrane $n")
     }
 }

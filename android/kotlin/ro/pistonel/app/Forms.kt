@@ -132,7 +132,7 @@ class Forms(private val app: Shell) {
         val day = DayField(tr("Data"), Day.today, Look.field)
         val kind = KindPicks("Frâne")
         val cost = Field(tr("Cost, în lei"), "", Look.field, Keys.NUMBER, 12, true, true)
-        val km = Field(tr("Kilometri"), if (c.km > 0) "${c.km}" else "", Look.field, Keys.NUMBER, 9, true)
+        val km = Field(tr("Kilometri"), if (c.km > 0) Say.nr(c.km) else "", Look.field, Keys.NUMBER, 9, true)
         val shop = Field(tr("Făcut la"), "", Look.field, most = 50)
         val note = Field(tr("Piese și detalii"), "", Look.field, most = 120)
         var now = true
@@ -315,7 +315,7 @@ class Forms(private val app: Shell) {
     }
 
     /** Reads the chosen files away from the screen; gives back what could be used and the names of the others. */
-    private fun take(pdf: Boolean, camera: Boolean, many: Boolean, cat: String, work: Work? = null, start: () -> Unit = {}, got: (List<Paper>, List<String>) -> Unit) = host.pick(pdf, camera, many) { uris: List<Uri> ->
+    private fun take(camera: Boolean, many: Boolean, cat: String, work: Work? = null, start: () -> Unit = {}, got: (List<Paper>, List<String>) -> Unit) = host.pick(camera, many) { uris: List<Uri> ->
         start()
         host.work.execute {
             val read = uris.map { it to Intake.read(host, it, cat, work) }
@@ -338,7 +338,7 @@ class Forms(private val app: Shell) {
             add(Txt(text, Look.t(14, 550), lines = 1))
             contentDescription = tr(if (camera) "Fă o poză la factură" else "Alege o poză sau un PDF")
         }.press {
-            take(!camera, camera, !camera, INVOICES, start = { bag.busy = true }) { good, bad ->
+            take(camera, !camera, INVOICES, start = { bag.busy = true }) { good, bad ->
                 bag.busy = false
                 bag.papers += good
                 Kit.buzz(app)
@@ -375,7 +375,7 @@ class Forms(private val app: Shell) {
     }
 
     /** Files added to a service from its history. */
-    fun attachTo(c: Car, w: Work, log: History) = take(true, false, true, INVOICES, w) { good, bad ->
+    fun attachTo(c: Car, w: Work, log: History) = take(false, true, INVOICES, w) { good, bad ->
         c.photos += good
         Kit.buzz(app)
         if (good.isNotEmpty()) app.refresh()
@@ -399,7 +399,7 @@ class Forms(private val app: Shell) {
     }
 
     /** New photos or PDFs of a document. */
-    fun shoot(c: Car, t: String) = take(true, false, true, t) { good, bad ->
+    fun shoot(c: Car, t: String) = take(false, true, t) { good, bad ->
         if (good.isEmpty()) return@take panel.show(tr("Nu am putut deschide fișierul")) { add(hint(tr("Merg poze și PDF-uri. Încearcă alt fișier.")), left = 2, right = 2) }
         panel.shut()
         (if (t in OWN) garage.driver else c.photos).addAll(good)
@@ -460,21 +460,69 @@ class Forms(private val app: Shell) {
     fun facts(c: Car) {
         val name = Field(tr("Nume"), c.name, Look.sage, needed = true)
         val plate = Field(tr("Număr"), c.plate, Look.sage, Keys.CAPS, 12)
-        val all = FACTS.map { Field(tr(it), c.fact(it), Look.sage) }
+        val was = FACTS.map { Say.fact(c.fact(it)) }
+        val all = FACTS.zip(was) { name, value -> Field(tr(name), value, Look.sage) }
+        val stored = c.photos.lastOrNull { it.cat == "Talon" && !it.pdf }?.let { Files.photo(host, it.file) }
         panel.show(tr("Datele mașinii")) {
+            fromTalon(stored) { v ->
+                val found = Talon.facts(v).toMap()
+                if (v[0].isNotEmpty()) plate.write(v[0])
+                FACTS.forEachIndexed { i, x -> found[x]?.let { all[i].write(Say.fact(it)) } }
+                (listOf("Număr" to v[0]) + FACTS.map { it to found[it].orEmpty() }).filter { it.second.isEmpty() }.map { tr(it.first) }
+            }
             (listOf(name, plate) + all).forEach { add(it, bottom = 12) }
             saver(tr("Salvează")) { b ->
                 if (!name.check()) return@saver
                 done(b) {
                     c.name = name.text
                     c.plate = plate.text.uppercase()
-                    c.facts = FACTS.zip(all.map { it.text }).filter { it.second.isNotEmpty() }
+                    // What was not touched stays exactly as it is in the data.
+                    c.facts = FACTS.mapIndexed { i, x -> x to if (all[i].text == was[i]) c.fact(x) else Say.kept(all[i].text, Say.lang) }.filter { it.second.isNotEmpty() }
                     app.refresh()
                 }
             }
             add(ghostButton(tr("Șterge mașina"), bad = true) { wipe(c) }, FILL, 52, top = 10)
         }
     }
+
+    /**
+     * The certificate fills the fields of a car that is already here: from the photo kept with it, or from another one. Nothing is saved until the person does.
+     * [fill] answers with the names of the fields that stayed as they were.
+     */
+    private fun Stack.fromTalon(stored: File?, fill: (List<String>) -> List<String>) {
+        val said = add(hint(""), left = 2, right = 2, bottom = 12).apply { visibility = View.GONE }
+        val warn = add(Pile(), FILL, WRAP)
+        val ways = ArrayList<View>()
+        fun read(uri: Uri) {
+            if (!said.isAttachedToWindow || !panel.isOpen) return
+            panel.glide {
+                said.say(tr("Citesc talonul. Durează câteva secunde."))
+                said.visibility = View.VISIBLE
+                warn.removeAllViews()
+                ways.forEach { it.visibility = View.GONE }
+            }
+            host.reader.fields(uri) { r ->
+                if (!said.isAttachedToWindow || !panel.isOpen) return@fields
+                val left = fill(r.values)
+                panel.glide {
+                    if (r.got > 0) said.say(tr("Am pus în câmpuri ce am citit. Compară cu talonul, apoi salvează.")) else said.visibility = View.GONE
+                    if (left.isNotEmpty()) warn.add(warning(r, left), FILL, bottom = 12)
+                    ways.last().visibility = View.VISIBLE
+                }
+            }
+        }
+        if (stored != null) ways += add(ghostButton(tr("Citește din poza talonului"), "doc") { read(Uri.fromFile(stored)) }, FILL, 52, bottom = 16)
+        ways += add(ghostButton(tr("Citește talonul dintr-o poză"), "photo") { host.choose { uris -> read(uris[0]) } }, FILL, 52, bottom = 16).apply { if (stored != null) visibility = View.GONE }
+    }
+
+    /** What could not be read, and why. */
+    private fun warning(r: Reading, missing: List<String>) = col {
+        pad(15, 12)
+        background = Face(18, Look.s("bg fdf1e4; line 1 f0d3b0", "bg 4a4438; line 1 6d624c"))
+        add(Txt(if (r.got == 0) tr("Nu am putut citi talonul") else tr("Nu am putut citi: {0}", missing.joinToString(", ")), Look.t(14, 600, Look.c("7a3d0c", "f4cfa2"))))
+        add(Txt(tr(r.trouble?.text ?: "Poza e bună, dar datele acestea nu se disting. Scrie-le tu de pe talon."), Look.t(13, tone = Look.c("6b4a2c", "e3d3bd"))), top = 4)
+        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+    }.apply { tag = "warning" }
 
     /** What goes away is named before anything is deleted. */
     fun wipe(c: Car) {
@@ -512,7 +560,8 @@ class Forms(private val app: Shell) {
         val finder = add(Finder(), FILL, 196)
         val text = add(hint(tr("Pune talonul drept, pe o masă, la lumină bună. Aplicația citește datele, iar tu le verifici.")), left = 2, top = 14, right = 2, bottom = 14)
         val rest = ArrayList<View>()
-        rest += add(mainButton(tr("Fotografiază talonul"), "cam") { host.pick(false, false, false) { uris -> readTalon(uris[0], finder, text, rest) } }, FILL, 52)
+        rest += add(mainButton(tr("Fotografiază talonul"), "cam") { host.pick(true, false) { uris -> readTalon(uris[0], finder, text, rest) } }, FILL, 52)
+        rest += add(ghostButton(tr("Alege o poză din telefon"), "photo") { host.choose { uris -> readTalon(uris[0], finder, text, rest) } }, FILL, 52, top = 10)
         rest += add(ghostButton(tr("Completez eu")) { talon(null, null) }, FILL, 52, top = 10)
         rest += add(note(tr("Poza se citește pe telefon și nu pleacă nicăieri.")).pad(10), FILL)
     }
@@ -537,18 +586,40 @@ class Forms(private val app: Shell) {
             host.runOnUiThread {
                 if (host.isDestroyed || !finder.isAttachedToWindow || !panel.isOpen) return@runOnUiThread
                 finder.scan(picture)
-                if (!good) return@runOnUiThread talon(List(Talon.FIELDS.size) { "" }, null)
-                host.reader.fields(file) { v -> if (finder.isAttachedToWindow && panel.isOpen) talon(v ?: List(Talon.FIELDS.size) { "" }, file) }
+                if (!good) return@runOnUiThread unread(Reading.none(Trouble.BROKEN), null)
+                host.reader.fields(uri) { r ->
+                    if (!finder.isAttachedToWindow || !panel.isOpen) return@fields
+                    if (r.got == 0) unread(r, file) else talon(r, file)
+                }
             }
         }
     }
 
+    /** Nothing could be read: the cause, and the ways on. */
+    private fun unread(r: Reading, photo: File?) = panel.show(tr("Mașină nouă")) {
+        add(warning(r, emptyList()), FILL, bottom = 16)
+        add(mainButton(tr("Încearcă altă poză"), "cam") { again(photo) }, FILL, 52)
+        add(ghostButton(tr("Completez eu")) { talon(null, photo) }, FILL, 52, top = 10)
+    }
+
+    private fun again(photo: File?) {
+        photo?.delete()
+        scan()
+    }
+
     /** The data of the certificate, to be compared with it, or to be written by hand. */
-    private fun talon(v: List<String>?, photo: File?) {
-        val got = v.orEmpty().count { it.isNotEmpty() }
+    private fun talon(r: Reading?, photo: File?) {
+        val v = r?.values
         val inputs = ArrayList<Input>()
         panel.show(if (v != null) tr("Verifică datele") else tr("Mașină nouă")) {
-            if (v != null) add(hint(if (got > 0) tr("Am citit {0} din {1}. Compară cu talonul și completează ce lipsește.", got, Talon.FIELDS.size) else tr("Nu am putut citi poza. Scrie tu datele sau încearcă o poză mai clară.")), bottom = 14, left = 2, right = 2)
+            if (r != null) {
+                val missing = Talon.FIELDS.filterIndexed { i, _ -> r.values[i].isEmpty() }.map { tr(it.name) }
+                add(hint(if (missing.isEmpty()) tr("Am citit tot. Compară cu talonul înainte să adaugi mașina.") else tr("Am citit {0} din {1}. Compară cu talonul și completează ce lipsește.", r.got, Talon.FIELDS.size)), bottom = 14, left = 2, right = 2)
+                if (missing.isNotEmpty()) {
+                    add(warning(r, missing), FILL, bottom = 10)
+                    add(ghostButton(tr("Încearcă altă poză"), "cam") { again(photo) }, FILL, 48, bottom = 8)
+                }
+            }
             Talon.FIELDS.forEachIndexed { i, f ->
                 if (i > 0) add(View(context).apply { setBackgroundColor(Look.c("f1f4f9", "455b55")) }, FILL, 1)
                 add(row {
@@ -556,7 +627,7 @@ class Forms(private val app: Shell) {
                     val narrow = Kit.wide <= 380
                     add(Txt(f.code, Look.t(12, 600, Look.muted), lines = 1).apply { typeface = android.graphics.Typeface.create(Kit.font(600), android.graphics.Typeface.ITALIC) }, if (narrow) 32 else 34)
                     add(Txt(tr(f.name), Look.t(13, tone = Look.muted)), if (narrow) 84 else 112)
-                    val input = Input(v?.get(i) ?: "", Look.t(16, 500), if (i in listOf(0, 3, 4, 10)) Keys.CAPS else Keys.TEXT, 40, if (v != null) tr("lipsește") else tr(f.hint))
+                    val input = Input((v?.get(i) ?: "").let { if (i in Talon.SAID) Say.fact(it) else it }, Look.t(16, 500), if (i in listOf(0, 3, 4, 10)) Keys.CAPS else Keys.TEXT, 40, if (v != null) tr("lipsește") else tr(f.hint))
                     input.gravity = Gravity.CENTER_VERTICAL or Gravity.END
                     input.contentDescription = tr(f.name)
                     inputs += input
@@ -565,7 +636,7 @@ class Forms(private val app: Shell) {
             }
             saver(tr("Adaugă mașina"), top = 16) { b ->
                 if (inputs[2].words.isEmpty()) return@saver inputs[2].ask()
-                val w = inputs.map { it.words }
+                val w = inputs.mapIndexed { i, x -> if (i in Talon.SAID) Say.kept(x.words, Say.lang) else x.words }
                 done(b) { addCar(w, photo) }
             }
         }

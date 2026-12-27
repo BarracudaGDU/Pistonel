@@ -48,10 +48,8 @@ class Bench(private val top: () -> Int, private val clear: () -> Float) : Pile()
     private var shade = .4f // The shadow of the cover on the page.
     private var haze = 1f // The light over the bench and the way it goes into the ground.
     private var lift = 0f // The bench moves slower than the cards.
-    private var lamp = 1f
     private var runs = ArrayList<ValueAnimator>()
-    var waiting = true // The pictures are not there yet.
-        private set
+    private var waiting = true // The pictures are not there yet.
     private var sheet: View? = null // The car's page, while it is seen in the notebook.
     private val floorPaint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val toolPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)

@@ -24,6 +24,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 import java.io.*
 import java.net.InetSocketAddress
@@ -159,14 +160,15 @@ class Real {
 
     @Test fun severalPhotosOrTheCamera() {
         val act = app(); val sa = shadowOf(act); val got = ArrayList<List<Uri>>()
-        act.pick(true, false, true) { got += it }; var e = sa.nextStartedActivityForResult.intent; val g = e.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+        act.pick(false, true) { got += it }; var e = sa.nextStartedActivityForResult.intent; val g = e.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
         assertEquals(Intent.ACTION_CHOOSER, e.action); assertTrue(g.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false))
         val two = ClipData.newRawUri("", Uri.parse("content://x/1")); two.addItem(ClipData.Item(Uri.parse("content://x/2")))
         sa.receiveResult(e, Activity.RESULT_OK, Intent().apply { clipData = two }); assertEquals(2, got[0].size)
-        act.pick(true, false, true) { got += it }; e = sa.nextStartedActivityForResult.intent
+        act.pick(false, true) { got += it }; e = sa.nextStartedActivityForResult.intent
         val camera = e.getParcelableArrayExtra(Intent.EXTRA_INITIAL_INTENTS)!![0] as Intent; assertEquals(MediaStore.ACTION_IMAGE_CAPTURE, camera.action); val place = camera.getParcelableExtra<Uri>(MediaStore.EXTRA_OUTPUT)!!
         File(File(c.cacheDir, "camera"), place.lastPathSegment!!).writeText("poza"); sa.receiveResult(e, Activity.RESULT_OK, null); assertEquals(listOf(place), got[1])
-        act.pick(false, true, false) { got += it }; assertEquals(MediaStore.ACTION_IMAGE_CAPTURE, sa.nextStartedActivityForResult.intent.action)
+        act.pick(true, false) { got += it }; assertEquals(MediaStore.ACTION_IMAGE_CAPTURE, sa.nextStartedActivityForResult.intent.action)
+        act.choose { got += it }; e = sa.nextStartedActivityForResult.intent; assertEquals(Intent.ACTION_GET_CONTENT, e.action); sa.receiveResult(e, Activity.RESULT_OK, Intent().setData(Uri.parse("content://x/3"))); assertEquals("content://x/3", got[2][0].toString())
     }
 
     @Test fun testNotification() {
@@ -198,6 +200,19 @@ class Real {
         for (u in listOf("http://www.aida.info.ro/", "https://aida.info.ro.rau.com/", "https://rauaida.info.ro/", "https://google.com/", "javascript:1", "file:///a")) assertFalse(u, SiteLayer.isOfficial(Uri.parse(u)))
     }
 
+    /** The dots come by themselves, and a digit changed in the middle leaves the cursor beside it. */
+    @Test fun numberChangedInTheMiddle() {
+        app(); val h = Huge("km", 207700, "km", 9, true); val box = h.getChildAt(0) as android.widget.EditText; assertEquals("207.700", box.text.toString())
+        box.setSelection(2); box.text.delete(1, 2); assertEquals("27.700", box.text.toString()); assertEquals(1, box.selectionEnd)
+        box.text.insert(1, "1"); assertEquals("217.700", box.text.toString()); assertEquals(2, box.selectionEnd)
+        box.setSelection(7); box.text.append("5"); assertEquals("2.177.005", box.text.toString()); assertEquals(9, box.selectionEnd); assertEquals(2177005L, h.number)
+    }
+
+    @Test fun expiresToday() {
+        Store.save(c, full); val s = app().shell; val car = s.garage.cars[0]; car.docs[car.nearest].end = Day.today; s.openCar(0, null); idle()
+        val said = s.top()!!.words(); println(said.take(160)); assertTrue(said, "expiră Azi" in said.replace("\n", " "))
+    }
+
     private fun webs(v: View): List<WebView> = if (v is WebView) listOf(v) else if (v is ViewGroup) (0 until v.childCount).flatMap { webs(v.getChildAt(it)) } else emptyList()
 
     @Test fun sitePanel() {
@@ -219,5 +234,35 @@ class Real {
     @Test fun damagedFileIsNotWrittenOver() {
         File(c.filesDir, "date.json").writeText("{\"version\":1,\"cars\":[{\"id\":\"a\",\"docs\":\"x\",\"work\":[{\"date\":\"rău\"}]}]}"); val was = File(c.filesDir, "date.json").readText(); val p = Files.newPhoto(c, "jpg").apply { writeText("x") }
         val act = app(); assertTrue(act.shell.garage.broken); assertTrue(act.shell.panel.isOpen); act.shell.save(); assertEquals(was, File(c.filesDir, "date.json").readText()); assertTrue(p.exists())
+    }
+
+    @Test fun factsFollowTheLanguage() {
+        fun shown(lang: String, facts: String): List<Pair<String, String>> { Say.lang = lang; return JSONObject(facts).getJSONArray("cars").getJSONObject(0).getJSONArray("facts").let { a -> (0 until a.length()).map { a.getJSONArray(it).let { f -> f.getString(0) to f.getString(1) } } } }
+        // Added in Hungarian or in English until version 2.3, then looked at in another language.
+        for ((motor, colour) in listOf("1\u00a0461 cm³, dízel" to "Szürke", "1,461 cm³, diesel" to "Grey", "1.461 cm³, motorină" to "Gri")) {
+            val o = JSONObject(full); o.getJSONArray("cars").getJSONObject(0).put("facts", org.json.JSONArray("[[\"Motor\",\"$motor\"],[\"Culoare\",\"$colour\"],[\"Serie CIV\",\"K123456\"]]"))
+            Store.save(c, o.toString()); val g = Garage(c); g.readBack()
+            assertEquals(listOf("Motor" to "1.461 cm³, motorină", "Culoare" to "Gri"), shown("ro", Store.load(c)).filter { it.first != CIV })
+            for ((lang, a, b) in listOf(Triple("ro", "1.461 cm³, motorină", "Gri"), Triple("hu", "1\u00a0461 cm³, dízel", "Szürke"), Triple("en", "1,461 cm³, diesel", "Grey"))) { Say.lang = lang; assertEquals(a, Say.fact(g.cars[0].fact("Motor"))); assertEquals(b, Say.fact(g.cars[0].fact("Culoare"))); assertEquals("1.461 cm³, motorină", Say.kept(a, lang)) }
+        }
+        Say.lang = "en"; assertEquals("1,598 cm³, LPG", Say.fact("1.598 cm³, GPL")); assertEquals("1.598 cm³, GPL", Say.kept("1,598 cm³, LPG", "en")); assertEquals("Roșu metalizat", Say.fact("Roșu metalizat")); assertEquals("Diesel", Say.kept("Diesel", "ro")); Say.lang = "ro"
+    }
+
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) @Test fun talonAddedInHungarian() {
+        Lang.set(c, "hu"); val a = app(); val s = a.shell
+        fun all(v: View): List<View> = listOf(v) + if (v is ViewGroup) (0 until v.childCount).flatMap { all(v.getChildAt(it)) } else emptyList()
+        fun press(text: String) = all(s).last { it.isClickable && all(it).size < 6 && all(it).any { q -> q is android.widget.TextView && q.text.toString() == tr(text) } }.performClick()
+        s.forms.scan(); idle(); press("Alege o poză din telefon"); idle()
+        val sa = shadowOf(a); sa.receiveResult(sa.nextStartedActivityForResult.intent, Activity.RESULT_OK, Intent().setData(Uri.fromFile(File("date/talon.jpg").absoluteFile)))
+        fun words() = all(s).filterIsInstance<android.widget.EditText>().map { it.text.toString() }
+        for (i in 0..1500) { idle(); if (words().size > 10) break; Thread.sleep(20) }
+        assertEquals(listOf("VN 23 XMY", "Ford", "Focus", "VF1BZ149HHF740353", "K322355", "2018", "1\u00a0560 cm³", "Dízel", "85 kW", "Zöld", "B00678462X"), words())
+        press("Adaugă mașina"); until("mașina e salvată") { s.garage.cars.size == 1 }
+        val car = s.garage.cars[0]; assertEquals("1.560 cm³, motorină", car.fact("Motor")); assertEquals("Verde", car.fact("Culoare")); a.shell.speak("ro"); assertEquals("1.560 cm³, motorină", Say.fact(car.fact("Motor")))
+        // A car with wrong data, mended from the photo that is kept with it.
+        car.plate = "X"; car.facts = listOf(CIV to "K822355"); s.forms.facts(car); idle(); press("Citește din poza talonului")
+        for (i in 0..1500) { idle(); if ("K322355" in words()) break; Thread.sleep(20) }
+        assertEquals(listOf("Ford Focus", "VN 23 XMY", "VF1BZ149HHF740353", "K322355", "B00678462X", "2018", "1.560 cm³, motorină", "85 kW", "Verde"), words()); assertEquals("K822355", car.fact(CIV))
+        press("Salvează"); until("datele sunt salvate") { car.fact(CIV) == "K322355" }
     }
 }

@@ -1,6 +1,5 @@
 package ro.pistonel.app
 
-import android.view.View
 
 /** The language, the theme, the notifications, the widget, the copy and the version, each in its card. */
 class SettingsPage(app: Shell) : SubPage(app, tr("Setări"), "Pistonel", tr("Înapoi la mașini"), right = Pile()) {

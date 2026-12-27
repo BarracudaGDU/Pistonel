@@ -14,7 +14,8 @@ object Day {
 
 /**
  * The words on the screen. The Romanian ones stand in the code and are also the keys of the other languages, see Maghiara.kt and Engleza.kt.
- * What is kept in the data (kinds of work, documents, names of facts) stays Romanian and is translated only when it is shown.
+ * What is kept in the data (kinds of work, documents, names of facts) stays Romanian and is translated only when it is shown;
+ * see [fact] and [kept].
  */
 object Say {
     private class Calendar(val short: List<String>, val long: List<String>, val days: List<String>)
@@ -103,19 +104,35 @@ object Say {
         return tr("{0}, la {1}", day, "%02d:%02d".format(at.hour, at.minute))
     }
 
-    private val cc = Regex("\\d\\.\\d{3} cm³")
+    /** A number as it is written in the data: with the Romanian point, in any language. */
+    fun kept(n: Int): String = n.toString().replace(Regex("\\B(?=(\\d{3})+$)"), ".")
 
-    /** Fuel and colour, as the app writes them from the certificate; what the person wrote otherwise stays as it is. */
-    fun fact(value: String): String = value.split(", ").joinToString(", ") { word ->
-        val big = word.replaceFirstChar { it.uppercaseChar() }
-        val said = tr(big)
-        when {
-            lang == "en" && cc.matches(word) -> word.replace('.', ',') // 1.461 cm³ would read as one and a half in English
-            said == big -> word
-            word == big -> said
-            else -> said.lowercase()
-        }
+    private val cc = Regex("(\\d{1,2})[.,\\u00a0\\u202f ]?(\\d{3}) ?(?:cm³|cm3|cc|ccm)", RegexOption.IGNORE_CASE)
+
+    /** The words that the app itself writes among the facts of a car, from the certificate. */
+    private val known = listOf(
+        "Motorină", "Benzină", "Hibrid", "Electric", "GPL", "Alb", "Negru", "Gri", "Argintiu", "Albastru", "Roșu", "Verde", "Maro", "Bej", "Galben", "Portocaliu", "Auriu", "Vișiniu",
+    )
+
+    /** Every part of a fact through [act]; one written with a small letter stays so, but for the shortened names. */
+    private fun each(value: String, act: (String) -> String?): String = value.split(", ").joinToString(", ") { word ->
+        val new = act(word) ?: return@joinToString word
+        if (word.firstOrNull()?.isLowerCase() == true && new != new.uppercase()) new.replaceFirstChar { it.lowercaseChar() } else new
     }
+
+    /** A fact in the language of the screen: engine, fuel and colour, as the app writes them; what the person wrote otherwise stays as it is. */
+    fun fact(value: String): String = each(value) { word -> cc.matchEntire(word)?.let { "${nr(size(it))} cm³" } ?: known.firstOrNull { it.equals(word, true) }?.let { tr(it) } }
+
+    /**
+     * The way back, for the data: what was written in one of the languages [from] is kept in Romanian, so that it follows the language later.
+     * Until version 2.3 the words stayed in the language in which the car was added; those are mended without knowing which one it was.
+     */
+    fun kept(value: String, vararg from: String): String = each(value) { word ->
+        cc.matchEntire(word)?.let { "${kept(size(it))} cm³" }
+            ?: known.firstOrNull { ro -> from.any { (if (it == "hu") HU[ro] else if (it == "en") EN[ro] else null).equals(word, true) } }
+    }
+
+    private fun size(cc: MatchResult) = (cc.groupValues[1] + cc.groupValues[2]).toInt()
 }
 
 fun tr(text: String, vararg values: Any): String = Say.tr(text, *values)

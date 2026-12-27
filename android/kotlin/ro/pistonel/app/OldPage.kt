@@ -33,7 +33,7 @@ class OldPage(private val activity: MainActivity) {
                 settings.domStorageEnabled = true
                 settings.allowFileAccess = false
                 webViewClient = Client()
-                loadUrl("https://${TalonReader.HOST}/index.html")
+                loadUrl("https://$HOST/index.html")
             }
         } catch (e: RuntimeException) {
             Log.w("Pistonel", "Fără WebView", e)
@@ -67,6 +67,7 @@ class OldPage(private val activity: MainActivity) {
 
     companion object {
         private const val MOVED = "mutat"
+        private const val HOST = "appassets.androidplatform.net" // Reserved by Google for content that an app serves to itself.
 
         /** Only where version 1 has been used. */
         fun isLeft(activity: MainActivity): Boolean = !activity.store.getBoolean(MOVED, false) && File(activity.dataDir, "app_webview").exists()

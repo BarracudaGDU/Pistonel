@@ -7,6 +7,8 @@
 -keep class ro.pistonel.app.Files { public *; }
 -keep class ro.pistonel.app.ReminderReceiver { public *; }
 -keep class ro.pistonel.app.WidgetProvider { public *; }
+-keep class ai.onnxruntime.** { *; } # Called by name from its native library.
+-dontwarn ai.onnxruntime.**
 -keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
 -keepclassmembers enum * { public static **[] values(); public static ** valueOf(java.lang.String); }
 -dontwarn org.jetbrains.annotations.**

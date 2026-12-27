@@ -5,10 +5,12 @@
 - `Shell.kt` ține paginile una peste alta. `Home.kt` și `Bench.kt` sunt prima pagină, `CarPage.kt` pagina mașinii, `Pages.kt` Acte, Service, Costuri și Date, `Forms.kt` formularele, `Guide.kt` ghidul.
 - `Garage.kt` are datele și calculele, `Store.kt` fișierul `date.json`, `Backup.kt` copia zip, `Reminders.kt` notificările.
 - `Widget.kt` desenează widgetul cu aceleași cutii ca prima pagină și îl trimite ca imagine, fiindcă fereastra altei aplicații nu poate arăta cutiile noastre. Se redesenează când ieși din aplicație, la miezul nopții și la schimbarea mărimii.
-- `Sites.kt` și `assets/site/completare.js` deschid site-urile oficiale și completează formularele. `TalonReader.kt` și `assets/ocr/` citesc talonul.
+- `Sites.kt` și `assets/site/completare.js` deschid site-urile oficiale și completează formularele.
+- `Eye.kt` găsește și citește textul dintr-o poză, cu cele două rețele din `assets/ocr/`, `Talon.kt` alege din el datele mașinii, iar `Trouble.kt` spune de ce nu s-a putut citi o poză. `android/modele.py` face rețelele din cele publicate de PaddleOCR.
+- Motorul și culoarea se păstrează în română în `date.json` și se arată în limba aleasă, cu `Say.fact`.
 - `Maghiara.kt` și `Engleza.kt` au textele în maghiară și engleză. Cheia e textul românesc din cod; un text nou primește un rând în amândouă.
 - `OldPage.kt` ia o singură dată tema, limba și ghidul din versiunile 1.x, care erau o pagină HTML.
-- `android/construire.sh` compilează, micșorează, semnează și verifică. Rezultatul e în `/tmp/pistonel-out/Pistonel.apk`. Are nevoie de aapt, zipalign, apksigner, dalvik-exchange, android-framework-res, un JDK cu `jmods`, compilatorul Kotlin 2.2 și ProGuard din Maven Central (`LIBS`), biblioteca standard Kotlin 2.0.21 în `LIBS/run` și `android-all` 14 (`ANDROID_JAR`).
+- `android/construire.sh` compilează, micșorează, semnează și verifică. Rezultatul e în `/tmp/pistonel-out/Pistonel.apk`. Are nevoie de aapt, zipalign, apksigner, dalvik-exchange, android-framework-res, un JDK cu `jmods`, compilatorul Kotlin 2.2 și ProGuard din Maven Central (`LIBS`), biblioteca standard Kotlin 2.0.21 și `onnxruntime-android-1.20.0.aar` în `LIBS/run` și `android-all` 14 (`ANDROID_JAR`).
 - Android nu are `LambdaMetafactory`, iar dalvik-exchange nu o înlocuiește. De aceea lambdele se compilează ca clase, iar scriptul se oprește dacă mai rămâne vreuna.
 - O cutie care apare treptat folosește `seen`, `fade` sau `slideIn`, nu `alpha`: `alpha` taie umbrele la marginea ei.
 - Cheia de semnare nu e în depozit. Pentru o compilare proprie, faci una și îi dai folderul în `KEY_DIR` (`pistonel.p12`, cu aliasul `pistonel`, și `parola.txt`). O aplicație semnată cu altă cheie nu se instalează peste cea publicată.
@@ -19,7 +21,8 @@
 
 Toate datele din teste sunt inventate. Se rulează după `android/construire.sh`, cu Robolectric.
 
-- `teste/ruleaza.sh date`: datele, copia zip, notificările, trecerea de la 1.x, ștergerea unei mașini.
+- În `ROBO/ort` stau bibliotecile Linux din `onnxruntime-1.20.0.jar`, pentru citirea talonului.
+- `teste/ruleaza.sh date`: datele, copia zip, notificările, trecerea de la 1.x, ștergerea unei mașini, citirea unui talon inventat.
 - `teste/ruleaza.sh capturi zi 390 844`: capturi ale tuturor ecranelor, ziua sau noaptea, la lățimea și înălțimea cerute.
 - `teste/ruleaza.sh miscari`: cadre din mijlocul mișcărilor.
 - `teste/ruleaza.sh widget`: widgetul în toate mărimile și actualizarea lui.

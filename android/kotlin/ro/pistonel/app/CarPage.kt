@@ -51,11 +51,11 @@ class CarPage(app: Shell, private val c: Car) : Page(app) {
                 } else {
                     val size = (.092f * tall).coerceIn(54f, 76f).let { if (tall < 700) 54f else it }
                     val days = Math.abs(left)
-                    val unit = if (Say.lang == "hu") (if (left < 0) "napja" else if (left > 0) "nap múlva" else "nap") else Say.days(days)
+                    val unit = if (Say.lang == "hu") (if (left < 0) "napja" else "nap múlva") else Say.days(days)
                     val ink = Look.t(size, 600, if (hot) Look.c("ffab7a", "ffc3a3") else Look.onGreen, -.05f)
                     val glow = if (hot) Look.c("ff7832/.4", "ff7a34/.5") else Look.c("ffffff/0", "cfe4de/.32")
-                    add(Txt(tr(if (left < 0) "{0} a expirat de" else "{0} expiră în", tr(who)), Look.t(14, tone = Look.onGreen)))
-                    add(Txt("", ink, 1f).say("", Say.nr(days) to Ink(size, 600, ink.tone, -.05f, glow), " " to Look.t(30), unit to Look.t(15, tone = Look.onGreen)), top = 4)
+                    add(Txt(tr(if (left < 0) "{0} a expirat de" else if (left > 0) "{0} expiră în" else "{0} expiră", tr(who)), Look.t(14, tone = Look.onGreen)))
+                    if (left == 0) add(Txt(tr("Azi"), Look.t(size * .62f, 600, ink.tone, -.03f), 1.3f, 1), top = 4) else add(Txt("", ink, 1f).say("", Say.nr(days) to Ink(size, 600, ink.tone, -.05f, glow), " " to Look.t(30), unit to Look.t(15, tone = Look.onGreen)), top = 4)
                     add(Gauge(left / d.len.toFloat(), hot), FILL, 8, top = 16).visibility = if (left > 0) View.VISIBLE else View.INVISIBLE
                 }
             }, 0, left = 20, share = 1f)
@@ -151,7 +151,7 @@ class CarPage(app: Shell, private val c: Car) : Page(app) {
             val parts = words.split("<b>", "</b>")
             say(parts[0], parts[1] to Look.t(14, 600), parts[2] to Look.t(12, tone = Look.muted))
         }, FILL, WRAP, 14, bottom = 15, right = 8, at = Gravity.BOTTOM)
-        add(Months(all), FILL, FILL, 12, 14 + 21 * 1 + 9, 12, 13 + 20 + 5)
+        add(Months(all), FILL, FILL, 12, 44, 12, 38)
     }
 }
 

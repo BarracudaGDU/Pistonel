@@ -2,7 +2,6 @@ package ro.pistonel.app
 
 import android.Manifest
 import android.app.Activity
-import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -218,20 +217,30 @@ class MainActivity : Activity() {
 
     // ---------------------------------------------------------------- photos, PDFs, camera
 
-    /** [camera]: straight to the camera. Otherwise the person chooses between it and the files on the phone. */
-    fun pick(pdf: Boolean, camera: Boolean, many: Boolean, got: (List<Uri>) -> Unit) {
+    /** [camera]: straight to the camera, for a photo. Otherwise the person chooses between it and the photos and PDFs on the phone. */
+    fun pick(camera: Boolean, many: Boolean, got: (List<Uri>) -> Unit) {
         val name = Files.newShot(this).also { shot = it }.name
         val place = Files.uri("camera", name)
         val take = Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, place)
             .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
         take.clipData = ClipData.newRawUri("", place)
-        val files = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(if (pdf) "*/*" else "image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, many)
-        if (pdf) files.putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "application/pdf"))
-        val title = if (pdf) Lang.pick(this, "Fă o poză sau alege un fișier", "Készíts fotót, vagy válassz egy fájlt", "Take a photo or choose a file")
-        else Lang.pick(this, "Fă o poză sau alege una", "Készíts fotót, vagy válassz egyet", "Take a photo or choose one")
-        val both = Intent.createChooser(files, title).putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(take))
+        val files = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(if (camera) "image/*" else "*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, many)
+        if (camera) return ask(listOf(take, files), got)
+        files.putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "application/pdf"))
+        val title = Lang.pick(this, "Fă o poză sau alege un fișier", "Készíts fotót, vagy válassz egy fájlt", "Take a photo or choose a file")
+        ask(listOf(Intent.createChooser(files, title).putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(take)), files), got)
+    }
+
+    /** One of the photos that are already on the phone. */
+    fun choose(got: (List<Uri>) -> Unit) {
+        shot = null
+        ask(listOf(Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")), got)
+    }
+
+    /** The first of the [ways] that this phone has an app for. */
+    private fun ask(ways: List<Intent>, got: (List<Uri>) -> Unit) {
         picking = got
-        for (intent in if (camera) listOf(take, files) else listOf(both, files)) {
+        for (intent in ways) {
             try {
                 return startActivityForResult(intent, PICK)
             } catch (e: ActivityNotFoundException) {

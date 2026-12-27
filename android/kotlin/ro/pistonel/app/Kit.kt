@@ -186,9 +186,6 @@ class Txt(text: String, ink: Ink, private val line: Float = 1.4f, lines: Int = 0
         return this
     }
 
-    /** The first piece shines too. */
-    fun glow(blur: Number, y: Number, tone: Int): Txt = apply { if (tone != 0) setShadowLayer(blur.dpf, 0f, y.dpf, tone) }
-
     fun centred(): Txt = apply { gravity = Gravity.CENTER_HORIZONTAL }
 
     fun ended(): Txt = apply { gravity = Gravity.END }
@@ -462,6 +459,7 @@ object Signs {
         "next" to "M9.500 6l6 6-6 6",
         "plus" to "M12 5v14M5 12h14",
         "check" to "M5 12.500l4.500 4.500L19 7.500",
+        "photo" to "M4 5h16v14H4zM4.500 17l4.500-5 3.500 3.500 2.500-2.500 4.500 4.500M15.500 8a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600z",
         "cam" to "M4 8h3.500L9 5.500h6L16.500 8H20v11H4zM12 10a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z",
         "sync" to "M19.500 9.500A8 8 0 0 0 5 8M4.500 4.500V8.500h4M4.500 14.500A8 8 0 0 0 19 16M19.500 19.500V15.500h-4",
         "day" to "M5 6.500h14v13H5zM5 10.500h14M8.500 4v4.500M15.500 4v4.500",

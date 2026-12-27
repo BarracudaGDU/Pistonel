@@ -208,24 +208,21 @@ class SiteLayer(private val app: Shell) : Pile() {
 
     /** The certificate's number, read meanwhile from the saved photo; the form takes it at the next look. */
     private fun certOf(c: Car) {
-        if (c.fact(CERT).isNotEmpty()) return
+        if (reading === c || c.fact(CERT).isNotEmpty()) return
         val p = c.photos.lastOrNull { it.cat == "Talon" && !it.pdf && it.file != null && it.src !in tried }
         val file = Files.photo(host, p?.file)
-        if (p == null || file == null) {
-            if (reading === c) reading = null
-            return
-        }
+        if (p == null || file == null) return
         reading = c
         tried += p.src!!
-        host.reader.certificate(file) { v ->
-            if (v == null) {
+        host.reader.fields(Uri.fromFile(file)) { all ->
+            if (reading === c) reading = null
+            val v = all.values.last()
+            if (all.trouble in listOf(Trouble.MEMORY, Trouble.FAILED)) {
                 tried -= p.src
-                reading = null
-                return@certificate
+                return@fields
             }
-            if (v.isEmpty() || c.fact(CERT).isNotEmpty()) return@certificate certOf(c)
-            reading = null
-            if (c !in app.garage.cars) return@certificate
+            if (v.isEmpty() || c.fact(CERT).isNotEmpty()) return@fields certOf(c)
+            if (c !in app.garage.cars) return@fields
             c.setFact(CERT, v)
             app.save()
             val old = keys

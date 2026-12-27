@@ -240,6 +240,7 @@ private object Shadow {
         val tall = h > 2 * corner + 8
         val pw = if (wide) 2 * corner + 8 else w
         val ph = if (tall) 2 * corner + 8 else h
+        if (stamps.size > 400) stamps.clear() // Shapes that change their size while they move leave one for every step.
         val stamp = stamps.getOrPut("${pw.toInt()} ${ph.toInt()} ${r.toInt()} ${blur.toInt()}") { stamp(pw, ph, r, blur) }
         paint.color = tone
         paint.alpha = alpha

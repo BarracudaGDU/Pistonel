@@ -22,8 +22,6 @@ class Panel(private val top: () -> Int) : Pile() {
         private set
     var isOpen = false
         private set
-    var photo: java.io.File? = null // The photo of the certificate, while its data are being checked.
-    var onShut: (() -> Unit)? = null
     private var startY = 0f
     private var startAt = 0L
 
@@ -31,7 +29,6 @@ class Panel(private val top: () -> Int) : Pile() {
         visibility = INVISIBLE
         add(shade, FILL, FILL)
         shade.setOnClickListener { shut() }
-        shade.contentDescription = "Închide"
         add(sheet, at = Gravity.BOTTOM)
         scroll.isVerticalScrollBarEnabled = false
         scroll.overScrollMode = OVER_SCROLL_NEVER
@@ -54,13 +51,12 @@ class Panel(private val top: () -> Int) : Pile() {
     fun repaint() {
         shade.setBackgroundColor(Look.c("181e2c/.38", "0e1815/.56"))
         sheet.background = Look.sheet()
+        shade.contentDescription = tr("Închide")
     }
 
     /** Shows a title and what is under it, in place of what the panel had. */
     fun show(title: String, build: Stack.() -> Unit) {
         repaint()
-        onShut?.invoke()
-        onShut = null
         val was = if (isOpen) sheet.height else 0
         val now = col {
             pad(20, 0, 20, 24)
@@ -144,9 +140,6 @@ class Panel(private val top: () -> Int) : Pile() {
     fun shut() {
         if (!isOpen) return
         isOpen = false
-        onShut?.invoke()
-        onShut = null
-        photo = null
         context.getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(windowToken, 0)
         if (!Kit.lively) {
             visibility = INVISIBLE

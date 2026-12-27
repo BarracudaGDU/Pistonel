@@ -10,7 +10,6 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
-import android.view.Gravity
 import android.view.View
 import android.view.animation.PathInterpolator
 import android.widget.ScrollView
@@ -423,5 +422,3 @@ fun View.slideIn(dx: Float = 0f, dy: Float = 0f, time: Long = 420, wait: Long = 
     fade(1f, time, wait)
     animate().translationX(0f).translationY(0f).setDuration(time).setStartDelay(wait).setInterpolator(Kit.OUT).withEndAction { animate().startDelay = 0 }.start()
 }
-
-fun Stack.endRow(): Stack = apply { gravity = Gravity.CENTER_VERTICAL or Gravity.END }

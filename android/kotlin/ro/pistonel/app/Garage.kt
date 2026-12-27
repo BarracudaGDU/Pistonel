@@ -8,7 +8,6 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 
 val DOCS = listOf("ITP", "RCA", "Rovinietă")
 val SITES = listOf("RAR", "AIDA", "CNAIR") // Who keeps the public record of each document.
@@ -152,7 +151,7 @@ class Garage(private val context: Context) {
 
     fun pack(): JSONObject {
         val last = lastCopy?.atZone(ZoneId.systemDefault())?.toInstant()?.let { UTC.format(it) }
-        val o = JSONObject().put("version", 1).put("dirty", dirty)
+        val o = JSONObject().put("version", 2).put("dirty", dirty)
         o.put("me", if (met) JSONObject().put("last", last ?: JSONObject.NULL) else JSONObject.NULL)
         o.put("cars", array(cars) { c ->
             JSONObject().put("id", c.id).put("name", c.name).put("plate", c.plate).put("km", c.km).put("step", c.step).put("bell", c.bell).put("from", c.from)
@@ -206,17 +205,19 @@ class Garage(private val context: Context) {
         lastCopy = me?.text("last")?.let { LocalDateTime.ofInstant(Instant.parse(it), ZoneId.systemDefault()) }
         dirty = o.optBoolean("dirty")
         driver = o.optJSONArray("driver").list { a, i -> paper(a.getJSONObject(i), emptyList()) }.toMutableList()
-        cars = o.optJSONArray("cars").list { a, i -> car(a.getJSONObject(i)) }.toMutableList()
+        cars = o.optJSONArray("cars").list { a, i -> car(a.getJSONObject(i), o.optInt("version")) }.toMutableList()
     }
 
-    private fun car(o: JSONObject): Car {
+    private fun car(o: JSONObject, version: Int): Car {
         val work = o.optJSONArray("work").list { a, i ->
             val w = a.getJSONObject(i)
             Work(LocalDate.parse(w.getString("date")), w.getString("kind"), w.optLong("km"), w.optLong("cost"), w.text("shop") ?: "", w.text("note") ?: "")
         }
         val facts = o.optJSONArray("facts").list { a, i ->
             val f = a.getJSONArray(i)
-            (if (f.getString(0) == "Serie certificat") CERT else f.getString(0)) to f.optString(1) // Its name until version 1.13.
+            val name = if (f.getString(0) == "Serie certificat") CERT else f.getString(0) // Its name until version 1.13.
+            // Until version 2.3 the engine and the colour stayed in the language in which the car was added.
+            name to if (version < 2 && name in listOf("Motor", "Culoare")) Say.kept(f.optString(1), "hu", "en") else f.optString(1)
         }
         return Car(
             o.getString("id"), o.text("name") ?: "", o.text("plate") ?: "", facts,
@@ -384,5 +385,3 @@ fun digits(text: String?): Long = text.orEmpty().filter { it in '0'..'9' }.take(
 
 /** "940,50" is 940 lei, "1.240" is 1240. */
 fun money(text: String?): Long = digits(text.orEmpty().trim().replace(Regex("[.,]\\d{1,2}$"), ""))
-
-fun daysBetween(from: LocalDate, to: LocalDate): Long = ChronoUnit.DAYS.between(from, to)

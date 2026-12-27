@@ -80,7 +80,8 @@ class Shots {
         val app = RuntimeEnvironment.getApplication()
         if (lang != "ro") Lang.set(app, lang)
         app.getSharedPreferences("aplicatie", 0).edit().putString("ghid", if (kind == "ghid") "" else "gata").apply()
-        if (kind != "new" && kind != "ghid") File(app.filesDir, "date.json").writeText(File("date/$kind.json").readText())
+        if (kind == "talon") File(app.filesDir, "date.json").writeText(File("date/full.json").readText())
+        else if (kind != "new" && kind != "ghid") File(app.filesDir, "date.json").writeText(File("date/$kind.json").readText())
         if (kind == "odd") app.getSharedPreferences("versiune", 0).edit().putString("found", "{\"version\":\"2.5\",\"size\":5400000,\"url\":\"x\",\"digest\":\"\",\"notes\":\"**Nou în 2.5**\\n- Prima noutate\\n- A doua noutate, ceva mai lungă, ca să treacă pe al doilea rând\"}").apply()
         Update.latest = "http://127.0.0.1:9/"
         if (kind == "odd") org.robolectric.Shadows.shadowOf(app.getSystemService(android.app.NotificationManager::class.java)).setNotificationsEnabled(false)
@@ -92,6 +93,7 @@ class Shots {
         when (kind) {
             "new" -> fresh()
             "ghid" -> guide()
+            "talon" -> certificate()
             else -> cars()
         }
         println("$out $n")
@@ -105,6 +107,21 @@ class Shots {
         tap(said("Completez eu")); shot("scris"); back()
         tap(mark("gear")); shot("setari"); down(); shot("setari-jos")
         tap(said("Adu o copie")); shot("adu")
+    }
+
+    /** The certificate from a photo of the phone: read whole, by half, not at all, and into a car that is already here. */
+    private fun certificate() {
+        val whole = android.graphics.BitmapFactory.decodeFile("date/talon.jpg")
+        fun photo(name: String, b: Bitmap) = File(a.cacheDir, "$name.jpg").also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 85, it) } }
+        fun give(f: File) = Shadows.shadowOf(a).let { it.receiveResult(it.nextStartedActivityForResult.intent, android.app.Activity.RESULT_OK, android.content.Intent().setData(android.net.Uri.fromFile(f))) }
+        fun wait(ok: (View) -> Boolean) { for (q in 0 until 1500) { idle(); if (has(ok)) return; Thread.sleep(20) }; throw AssertionError("nu a apărut") }
+        val gray = Bitmap.createBitmap(1600, 1200, Bitmap.Config.ARGB_8888).apply { eraseColor(0xff8a8a8a.toInt()) }
+        for ((name, b) in listOf("intreg" to whole, "jumatate" to Bitmap.createBitmap(whole, 0, 0, whole.width / 2 - 20, whole.height), "gol" to gray)) {
+            s.forms.scan(); idle(); tap(said("Alege o poză din telefon")); give(photo(name, b))
+            wait { it is android.widget.EditText || it.tag == "warning" }; shot("talon-$name"); back()
+        }
+        s.forms.facts(s.garage.cars[0]); idle(); shot("date-inainte"); tap(said("Citește talonul dintr-o poză")); give(photo("jumatate", Bitmap.createBitmap(whole, 0, 0, whole.width / 2 - 20, whole.height)))
+        shot("date-citesc"); wait(tag("warning")); shot("date-dupa")
     }
 
     private fun guide() {
