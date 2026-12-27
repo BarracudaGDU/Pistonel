@@ -1,6 +1,7 @@
 <p align="center"><img src="docs/logo.svg" width="96" alt=""></p>
 <h1 align="center">Pistonel</h1>
 <p align="center">Actele mașinii, cu expirare, și istoricul de service. Pentru Android, în română, maghiară și engleză, fără cont.</p>
+<p align="center"><b>Aplicație Android nativă, scrisă în Kotlin.</b></p>
 <p align="center" lang="hu">Az autó iratai, lejárattal, és a szerviztörténet. Androidra, magyarul is, fiók nélkül.</p>
 <p align="center" lang="en">Car documents with expiry dates, and the service history. For Android, also in English, no account.</p>
 
