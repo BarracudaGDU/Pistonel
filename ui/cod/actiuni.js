@@ -8,9 +8,9 @@ function otherLang(v) {
     $(".setup").outerHTML = setupHtml();
     $(".page").scrollTop = y;
     $(".lane").innerHTML = laneHtml();
-    $(".lane").classList.add("laid"); // the same cards in other words: they do not come in again
     $("[data-setup]").setAttribute("aria-label", tr("Setări"));
     $(".home > .give")?.setAttribute("aria-label", tr("Susține Pistonel"));
+    showNews();
     persist(); // the notifications carry the names of the documents
     $("[name=limba]:checked").focus({ preventScroll: true });
   };
@@ -60,6 +60,7 @@ const acts = {
         setup = true;
         $("#app").insertAdjacentHTML("beforeend", setupHtml());
         $(".home").inert = true;
+        $(".lane").classList.add("laid"); // the cards are in: under the settings and after them they do not come in again
       },
       () => b,
       () => $(".setup"),
@@ -72,6 +73,31 @@ const acts = {
       tr("Susține Pistonel"),
       `<p class="hint">${tr("Pistonel e gratuit și fără reclame. Dacă ți-e de folos, poți dona cât vrei. Nu e obligatoriu și toate funcțiile rămân la fel.")}</p><a class="btn press" href="${KOFI}" target="_blank" rel="noopener">${ic("give")}${tr("Donează pe Ko-fi")}</a><p class="note">${tr("Se deschide ko-fi.com în browser. Plata se face acolo, nu în aplicație.")}</p>`,
     );
+  },
+  update() {
+    buzz(8);
+    freshSheet();
+  },
+  fetch() {
+    if (!fresh.ready) freshStep("load");
+    tel.fetch();
+  },
+  // Put aside until the version after this one.
+  hush(_, b) {
+    try {
+      localStorage.setItem("fara", fresh.version);
+    } catch {
+      /* it comes back at the next opening */
+    }
+    const e = b.parentNode;
+    if (calm.matches) return e.remove();
+    e.inert = true;
+    e.animate([{}, { opacity: 0, transform: "translateY(24px)" }], { duration: 240, easing: "ease-in", fill: "forwards" }).onfinish = () => e.remove();
+  },
+  look() {
+    asked9 = "busy";
+    showVersion();
+    tel.search(true);
   },
   guide() {
     setup = false;

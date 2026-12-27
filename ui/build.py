@@ -9,10 +9,10 @@ from noapte import pair
 CODE = [
     "maghiara", "limba", "date-si-iconite", "miscare", "film", "calcule", "calendar",
     "ecrane", "istoric", "telefon", "notificari", "acte", "pagini",
-    "panou", "site", "formulare", "actiuni", "ghid", "pornire",
+    "panou", "versiune", "site", "formulare", "actiuni", "ghid", "pornire",
 ]
 STYLES_PAIRED = ["baza", "istoric", "acte", "aplicatie"]  # each colour gets a night twin, see noapte.py
-STYLES = ["noapte", "lumini", "zi", "ghid", "verde", "pastel", "donare", "setari"]
+STYLES = ["noapte", "lumini", "zi", "ghid", "verde", "pastel", "donare", "setari", "versiune"]
 FONTS = {"latin": "", "latin-ext": "unicode-range:U+0100-02BA,U+1E00-1E9F,U+2020-20CF;"}
 MIME = {".jpg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2"}
 

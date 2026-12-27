@@ -66,7 +66,7 @@ setTimeout(() => document.documentElement.classList.add("lit5"), 2400); // the l
 const LOGO = `<svg class="logo9" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(-1 3) rotate(38 50 50) translate(50 46) scale(1.180) translate(-50 -46)"><g class="pump"><path d="M44.500 50H55.500L57.500 66H42.500z" fill="#232a35"/><circle cx="50" cy="72" r="7.800" fill="none" stroke="#232a35" stroke-width="6.200"/><rect x="28" y="19" width="44" height="35" rx="6.500" fill="#232a35"/><rect x="27" y="25.700" width="46" height="2.800" fill="#f1f4f8"/><rect x="27" y="32" width="46" height="2.800" fill="#f1f4f8"/><circle cx="50" cy="44" r="4.400" fill="#f1f4f8"/></g></g></svg>`;
 const hello = () =>
   `<section class="hello9"><h2>${LOGO}Pistonel</h2><p>${tr("Actele, reviziile și facturile mașinii tale, la un loc.")}</p><button class="with9 press" data-start>${tr("Începe")}</button><button class="alone9 press" data-import>${tr("Adu o copie")}</button><p class="note">${tr("Datele stau doar pe telefonul tău. Poți salva oricând o copie, și în Google Drive.")}</p></section>`;
-const gear = () => `<button class="skin press" data-setup aria-label="${tr("Setări")}">${ic("gear")}</button>`;
+const gear = () => `<button class="skin press${fresh ? " has9" : ""}" data-setup aria-label="${tr("Setări")}">${ic("gear")}</button>`;
 const KOFI = "https://ko-fi.com/barracudagdu";
 // The sign for a gift, in the top right corner of every main page. Two waves leave it when a page is opened.
 const give = (cls) =>
@@ -141,10 +141,11 @@ const setupHtml = () =>
     themeNow(),
   )}</section>
   <section class="box copy9">${copyBox()}</section>
+  <section class="box ver9">${versionBox()}</section>
   <div class="duo9"><button class="did plain press" data-guide>${tr("Arată-mi cum funcționează")}</button></div><p class="brand9">${LOGO}Pistonel</p></div></div>`;
 const laneHtml = () => (me ? `<h1>${tr("Mașini")}</h1>${garage()}` : hello());
 const home = () =>
-  `<div class="home">${me ? give("skin") + gear() : ""}<i class="film"></i><div class="lane">${laneHtml()}</div></div>`;
+  `<div class="home">${me ? give("skin") + gear() : ""}<i class="film"></i><div class="lane">${laneHtml()}</div>${me ? news() : ""}</div>`;
 const count2 = (n, one, few) => (lang === "hu" ? `${n} ${tr(one)}` : `${n} ${n === 1 ? one : (n >= 20 ? "de " : "") + few}`);
 /* The two short films on the car's page: the wrench that tightens, the camera that comes into focus.
    Their first frame is on the page from the moment the page is seen, and the film goes on from exactly there, so it never jumps. */

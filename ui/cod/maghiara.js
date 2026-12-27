@@ -70,6 +70,26 @@ const HU = {
 
   // first page
   Începe: "Kezdés",
+  "Pistonel {0} e gata": "Itt a Pistonel {0}",
+  Actualizează: "Frissítés",
+  "Nu acum": "Most nem",
+  "Se descarcă": "Letöltés folyamatban",
+  "Confirmă instalarea în fereastra deschisă de Android. Prima dată îți cere și voie ca Pistonel să instaleze aplicații.":
+    "Erősítsd meg a telepítést az Android ablakában. Első alkalommal engedélyt is kér, hogy a Pistonel alkalmazást telepíthessen.",
+  Instalează: "Telepítés",
+  "Descărcarea nu a mers. Verifică internetul și încearcă din nou.": "A letöltés nem sikerült. Ellenőrizd az internetet, és próbáld újra.",
+  "Încearcă din nou": "Újra",
+  "Descarcă, {0} MB": "Letöltés, {0} MB",
+  "Pistonel {0}": "Pistonel {0}",
+  "Acum ai {0}. Mașinile și documentele rămân.": "Most a {0} van a telefonodon. Az autók és a dokumentumok megmaradnak.",
+  Versiunea: "Verzió",
+  "Pe telefonul tău": "A telefonodon",
+  "Cea mai nouă": "Legújabb",
+  "o ai deja": "már megvan",
+  "Nu am ajuns la GitHub. Verifică internetul.": "Nem értem el a GitHubot. Ellenőrizd az internetet.",
+  "Caut…": "Keresem…",
+  "Caută o versiune nouă": "Új verzió keresése",
+  "{0} din {1} MB": "{0} / {1} MB",
   "Actele, reviziile și facturile mașinii tale, la un loc.": "Autód iratai, átvizsgálásai és számlái egy helyen.",
   "Datele stau doar pe telefonul tău. Poți salva oricând o copie, și în Google Drive.":
     "Az adatok csak a telefonodon vannak. Bármikor menthetsz róluk másolatot, akár a Google Drive-ra is.",

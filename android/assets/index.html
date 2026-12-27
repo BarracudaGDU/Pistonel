@@ -1931,6 +1931,153 @@ html:root.night .give.give.press {
 :lang(hu) .ticks span {
   font-size: 13px;
 }
+/* ---------- a newer version of the app ---------- */
+/* It floats at the bottom of the first page, over the cards, so nothing moves when it comes. */
+.new9 {
+  position: absolute;
+  z-index: 3;
+  left: 16px;
+  right: 16px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  max-width: 448px;
+  margin: 0 auto;
+  border-radius: 24px;
+  color: #f4f1e6;
+  background: linear-gradient(160deg, #24352f, #17231f);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 14px 30px rgba(20, 34, 28, 0.34);
+  transition:
+    opacity 0.24s,
+    visibility 0.24s;
+}
+.night .new9 {
+  background: linear-gradient(160deg, #4c625b, #3b4f49);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 14px 30px rgba(0, 0, 0, 0.4);
+}
+.new9 [data-update] {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 64px;
+  padding: 0 0 0 18px;
+  text-align: left;
+  color: inherit;
+}
+.new9 b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.new9 span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2b2109;
+  background: #d9b468;
+}
+.night .new9 span {
+  background: #f0d793;
+}
+.new9 .x9 {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 64px;
+  color: inherit;
+}
+.new9 .x9 svg {
+  width: 20px;
+  height: 20px;
+  opacity: 0.8;
+}
+/* The last card can still be read above it. */
+.home:has(.new9) .garage {
+  padding-bottom: 96px;
+}
+.home:has(.film.deep):not(:has(.film.near9)) > .new9 {
+  visibility: hidden;
+  opacity: 0;
+}
+/* The point on the gear says that there is something new inside. */
+.has9::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: #d9902a;
+}
+.night .has9::after {
+  border-color: #26332f;
+  background: #f0d793;
+}
+.nou9 {
+  display: grid;
+  gap: 8px;
+  margin: 14px 2px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.nou9 li {
+  position: relative;
+  padding-left: 18px;
+}
+.nou9 li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1f6f52;
+}
+.night .nou9 li::before {
+  background: #a9d8bf;
+}
+.load9 {
+  height: 10px;
+  margin-top: 22px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #dfe5e1;
+}
+.load9 i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: #1f6f52;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s linear;
+}
+.night .load9 {
+  background: #2c3935;
+}
+.night .load9 i {
+  background: #a9d8bf;
+}
+.ver9 h2 + .fact {
+  border: 0;
+}
 
 </style>
 </head>
@@ -2015,6 +2162,26 @@ const HU = {
 
   // first page
   Începe: "Kezdés",
+  "Pistonel {0} e gata": "Itt a Pistonel {0}",
+  Actualizează: "Frissítés",
+  "Nu acum": "Most nem",
+  "Se descarcă": "Letöltés folyamatban",
+  "Confirmă instalarea în fereastra deschisă de Android. Prima dată îți cere și voie ca Pistonel să instaleze aplicații.":
+    "Erősítsd meg a telepítést az Android ablakában. Első alkalommal engedélyt is kér, hogy a Pistonel alkalmazást telepíthessen.",
+  Instalează: "Telepítés",
+  "Descărcarea nu a mers. Verifică internetul și încearcă din nou.": "A letöltés nem sikerült. Ellenőrizd az internetet, és próbáld újra.",
+  "Încearcă din nou": "Újra",
+  "Descarcă, {0} MB": "Letöltés, {0} MB",
+  "Pistonel {0}": "Pistonel {0}",
+  "Acum ai {0}. Mașinile și documentele rămân.": "Most a {0} van a telefonodon. Az autók és a dokumentumok megmaradnak.",
+  Versiunea: "Verzió",
+  "Pe telefonul tău": "A telefonodon",
+  "Cea mai nouă": "Legújabb",
+  "o ai deja": "már megvan",
+  "Nu am ajuns la GitHub. Verifică internetul.": "Nem értem el a GitHubot. Ellenőrizd az internetet.",
+  "Caut…": "Keresem…",
+  "Caută o versiune nouă": "Új verzió keresése",
+  "{0} din {1} MB": "{0} / {1} MB",
   "Actele, reviziile și facturile mașinii tale, la un loc.": "Autód iratai, átvizsgálásai és számlái egy helyen.",
   "Datele stau doar pe telefonul tău. Poți salva oricând o copie, și în Google Drive.":
     "Az adatok csak a telefonodon vannak. Bármikor menthetsz róluk másolatot, akár a Google Drive-ra is.",
@@ -3293,7 +3460,7 @@ setTimeout(() => document.documentElement.classList.add("lit5"), 2400); // the l
 const LOGO = `<svg class="logo9" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(-1 3) rotate(38 50 50) translate(50 46) scale(1.180) translate(-50 -46)"><g class="pump"><path d="M44.500 50H55.500L57.500 66H42.500z" fill="#232a35"/><circle cx="50" cy="72" r="7.800" fill="none" stroke="#232a35" stroke-width="6.200"/><rect x="28" y="19" width="44" height="35" rx="6.500" fill="#232a35"/><rect x="27" y="25.700" width="46" height="2.800" fill="#f1f4f8"/><rect x="27" y="32" width="46" height="2.800" fill="#f1f4f8"/><circle cx="50" cy="44" r="4.400" fill="#f1f4f8"/></g></g></svg>`;
 const hello = () =>
   `<section class="hello9"><h2>${LOGO}Pistonel</h2><p>${tr("Actele, reviziile și facturile mașinii tale, la un loc.")}</p><button class="with9 press" data-start>${tr("Începe")}</button><button class="alone9 press" data-import>${tr("Adu o copie")}</button><p class="note">${tr("Datele stau doar pe telefonul tău. Poți salva oricând o copie, și în Google Drive.")}</p></section>`;
-const gear = () => `<button class="skin press" data-setup aria-label="${tr("Setări")}">${ic("gear")}</button>`;
+const gear = () => `<button class="skin press${fresh ? " has9" : ""}" data-setup aria-label="${tr("Setări")}">${ic("gear")}</button>`;
 const KOFI = "https://ko-fi.com/barracudagdu";
 // The sign for a gift, in the top right corner of every main page. Two waves leave it when a page is opened.
 const give = (cls) =>
@@ -3368,10 +3535,11 @@ const setupHtml = () =>
     themeNow(),
   )}</section>
   <section class="box copy9">${copyBox()}</section>
+  <section class="box ver9">${versionBox()}</section>
   <div class="duo9"><button class="did plain press" data-guide>${tr("Arată-mi cum funcționează")}</button></div><p class="brand9">${LOGO}Pistonel</p></div></div>`;
 const laneHtml = () => (me ? `<h1>${tr("Mașini")}</h1>${garage()}` : hello());
 const home = () =>
-  `<div class="home">${me ? give("skin") + gear() : ""}<i class="film"></i><div class="lane">${laneHtml()}</div></div>`;
+  `<div class="home">${me ? give("skin") + gear() : ""}<i class="film"></i><div class="lane">${laneHtml()}</div>${me ? news() : ""}</div>`;
 const count2 = (n, one, few) => (lang === "hu" ? `${n} ${tr(one)}` : `${n} ${n === 1 ? one : (n >= 20 ? "de " : "") + few}`);
 /* The two short films on the car's page: the wrench that tightens, the camera that comes into focus.
    Their first frame is on the page from the moment the page is seen, and the film goes on from exactly there, so it never jumps. */
@@ -4457,6 +4625,93 @@ const money = (s) =>
       .trim()
       .replace(/[.,]\d{1,2}$/, ""),
   ); // "940,50" is 940 lei, "1.240" is 1240
+/* ---------- a newer version of the app ---------- */
+// The phone asks GitHub at most once a day and keeps the answer, so a version found yesterday is on the page from its first moment.
+const askFresh = () => {
+  try {
+    const q = JSON.parse(tel.newer?.() || "null");
+    return q?.version ? q : null;
+  } catch {
+    return null;
+  }
+};
+let fresh = askFresh(), // { version, size, notes, ready }
+  asked9 = ""; // what the settings say after a search: "busy", "same", "bad"
+const mine = () => tel.version?.() || "";
+const hushed = () => {
+  try {
+    return localStorage.getItem("fara") === fresh?.version;
+  } catch {
+    return false;
+  }
+};
+// The news at the bottom of the first page. Put aside with x it comes back only for the version after it; the gear keeps its point.
+const news = () =>
+  fresh && !example && !guide.on && !hushed()
+    ? `<aside class="new9"><button class="press" data-update><b>${tr("Pistonel {0} e gata", fresh.version)}</b><span>${tr("Actualizează")}</span></button><button class="x9" data-hush aria-label="${tr("Nu acum")}">${ic("close")}</button></aside>`
+    : "";
+function showNews() {
+  const home = $(".home");
+  if (!home || !me) return;
+  $(".new9")?.remove();
+  $("[data-setup]", home)?.classList.toggle("has9", !!fresh);
+  home.insertAdjacentHTML("beforeend", news());
+}
+// What is new, from the text of the release: the list under the heading in the page's language, else the Romanian one.
+function novelties(text) {
+  const parts = [];
+  for (const line of String(text || "").split(/\r?\n/)) {
+    const s = line.trim().replace(/`|\*\*|\[([^\]]*)\]\([^)]*\)/g, "$1");
+    if (/^[-*] /.test(s)) parts.at(-1)?.list.push(s.slice(2));
+    else if (s) parts.push({ head: s, list: [] });
+  }
+  const under = (w) => parts.find((p) => p.list.length && p.head.replace(/^#+ /, "").startsWith(w));
+  return ((lang === "hu" && under("Új")) || under("Nou"))?.list.slice(0, 5) || [];
+}
+const mb = (n) => (n / 1048576).toFixed(1).replace(".", ",");
+const freshBody = (step) => {
+  if (step === "load")
+    return `<div class="load9" role="progressbar" aria-label="${tr("Se descarcă")}"><i></i></div><p class="hint" data-got>${tr("Se descarcă")}</p>`;
+  if (step === "ready")
+    return `<p class="hint">${tr("Confirmă instalarea în fereastra deschisă de Android. Prima dată îți cere și voie ca Pistonel să instaleze aplicații.")}</p><button class="btn press" data-fetch>${tr("Instalează")}</button>`;
+  return `${step === "bad" ? `<p class="wrong9">${tr("Descărcarea nu a mers. Verifică internetul și încearcă din nou.")}</p>` : ""}<button class="btn press" data-fetch>${step === "bad" ? tr("Încearcă din nou") : fresh.ready ? tr("Instalează") : tr("Descarcă, {0} MB", mb(fresh.size))}</button>`;
+};
+function freshSheet() {
+  const list = novelties(fresh.notes);
+  sheet(
+    tr("Pistonel {0}", fresh.version),
+    `<p class="hint">${tr("Acum ai {0}. Mașinile și documentele rămân.", mine())}</p>${list.length ? `<ul class="nou9">${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<div class="step9">${freshBody("")}</div>`,
+  );
+}
+const freshStep = (step) => $(".step9", sh) && glide(() => ($(".step9", sh).innerHTML = freshBody(step)));
+const versionBox = () =>
+  `<h2>${tr("Versiunea")}</h2><div class="fact"><span>${tr("Pe telefonul tău")}</span><b>${mine()}</b></div>${fresh ? `<div class="fact"><span>${tr("Cea mai nouă")}</span><b>${fresh.version}</b></div>` : asked9 === "same" ? `<div class="fact"><span>${tr("Cea mai nouă")}</span><b>${tr("o ai deja")}</b></div>` : ""}${asked9 === "bad" ? `<p class="wrong9">${tr("Nu am ajuns la GitHub. Verifică internetul.")}</p>` : ""}<div class="keep9">${fresh ? `<button class="btn press" data-update>${tr("Actualizează")}</button>` : `<button class="btn ghost press" data-look ${asked9 === "busy" ? "disabled" : ""}>${asked9 === "busy" ? tr("Caut…") : tr("Caută o versiune nouă")}</button>`}</div>`;
+const showVersion = () => setup && $(".ver9") && ($(".ver9").innerHTML = versionBox());
+// From the phone: { act: "found" | "same" | "bad" } after a search, { act: "load", got } and { act: "ready" | "fail" } after "Descarcă".
+function freshEvent(q) {
+  if (q.act === "found" || q.act === "same" || q.act === "bad") {
+    asked9 = asked9 === "busy" ? q.act : "";
+    if (q.act !== "bad") {
+      const was = fresh?.version;
+      fresh = askFresh();
+      if (was !== fresh?.version) {
+        showNews();
+        const e = $(".new9");
+        if (e && !calm.matches)
+          e.animate([{ opacity: 0, transform: "translateY(24px)" }, {}], { duration: 520, easing: "cubic-bezier(.2, .8, .2, 1)" });
+      }
+    }
+    return showVersion();
+  }
+  if (q.act === "load") {
+    if (!$(".load9", sh)) return;
+    $(".load9 i", sh).style.transform = `scaleX(${Math.min(1, q.got / fresh.size)})`;
+    $("[data-got]", sh).textContent = tr("{0} din {1} MB", mb(q.got), mb(fresh.size));
+    return;
+  }
+  if (q.act === "ready") fresh = askFresh() || fresh;
+  freshStep(q.act === "ready" ? "ready" : "bad");
+}
 /* ---------- the official sites, in a panel over the page ---------- */
 // They ask for a code against robots, which only the person can read. The app fills in the rest, then proposes the date it sees.
 const VIN = "Serie șasiu",
@@ -5232,9 +5487,9 @@ function otherLang(v) {
     $(".setup").outerHTML = setupHtml();
     $(".page").scrollTop = y;
     $(".lane").innerHTML = laneHtml();
-    $(".lane").classList.add("laid"); // the same cards in other words: they do not come in again
     $("[data-setup]").setAttribute("aria-label", tr("Setări"));
     $(".home > .give")?.setAttribute("aria-label", tr("Susține Pistonel"));
+    showNews();
     persist(); // the notifications carry the names of the documents
     $("[name=limba]:checked").focus({ preventScroll: true });
   };
@@ -5284,6 +5539,7 @@ const acts = {
         setup = true;
         $("#app").insertAdjacentHTML("beforeend", setupHtml());
         $(".home").inert = true;
+        $(".lane").classList.add("laid"); // the cards are in: under the settings and after them they do not come in again
       },
       () => b,
       () => $(".setup"),
@@ -5296,6 +5552,31 @@ const acts = {
       tr("Susține Pistonel"),
       `<p class="hint">${tr("Pistonel e gratuit și fără reclame. Dacă ți-e de folos, poți dona cât vrei. Nu e obligatoriu și toate funcțiile rămân la fel.")}</p><a class="btn press" href="${KOFI}" target="_blank" rel="noopener">${ic("give")}${tr("Donează pe Ko-fi")}</a><p class="note">${tr("Se deschide ko-fi.com în browser. Plata se face acolo, nu în aplicație.")}</p>`,
     );
+  },
+  update() {
+    buzz(8);
+    freshSheet();
+  },
+  fetch() {
+    if (!fresh.ready) freshStep("load");
+    tel.fetch();
+  },
+  // Put aside until the version after this one.
+  hush(_, b) {
+    try {
+      localStorage.setItem("fara", fresh.version);
+    } catch {
+      /* it comes back at the next opening */
+    }
+    const e = b.parentNode;
+    if (calm.matches) return e.remove();
+    e.inert = true;
+    e.animate([{}, { opacity: 0, transform: "translateY(24px)" }], { duration: 240, easing: "ease-in", fill: "forwards" }).onfinish = () => e.remove();
+  },
+  look() {
+    asked9 = "busy";
+    showVersion();
+    tel.search(true);
   },
   guide() {
     setup = false;
@@ -6493,9 +6774,11 @@ window.pistonel = {
     if (example) return;
     newDay();
     shine(500);
+    if (me) tel.search?.(false);
     bellAllowed(); // back from the phone's settings
   },
   site: siteEvent,
+  fresh: freshEvent,
   night(on) {
     let s;
     try {
@@ -6554,6 +6837,7 @@ try {
 if (cars.length) sweep();
 window.Telefon.bars(night());
 draw();
+if (me) tel.search?.(false);
 if (broken)
   sheet(
     tr("Nu am putut citi datele"),

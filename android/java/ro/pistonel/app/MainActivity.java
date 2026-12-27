@@ -63,6 +63,7 @@ public class MainActivity extends Activity {
     private static final int PICK = 3;
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private final ExecutorService net = Executors.newSingleThreadExecutor(); // Apart, so that a slow network never holds back a copy.
     private WebView web;
     private FrameLayout root;
     private SitePanel site;
@@ -205,6 +206,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         worker.shutdown();
+        net.shutdownNow();
         site.close();
         web.destroy();
         super.onDestroy();
@@ -405,7 +407,6 @@ public class MainActivity extends Activity {
 
     /** What the page can call. These run on a WebView thread, not on the main one. */
     final class Bridge {
-        /** The saved data, "" when there is none, or null when it is there but could not be read. */
         /** The page tells its language at every start and when another one is picked. */
         @JavascriptInterface
         public void language(String language) {
@@ -413,6 +414,65 @@ public class MainActivity extends Activity {
             Reminders.createChannel(MainActivity.this); // The channel's name in the phone's settings follows it.
         }
 
+        /** The version on the phone. */
+        @JavascriptInterface
+        public String version() {
+            return Update.installed(MainActivity.this);
+        }
+
+        /** The newer version found by the last search, as JSON, or "". */
+        @JavascriptInterface
+        public String newer() {
+            return Update.newer(MainActivity.this);
+        }
+
+        /** Looks for a newer version: at most once a day by itself, or now, when the person asks. */
+        @JavascriptInterface
+        public void search(final boolean now) {
+            net.execute(new Runnable() {
+                @Override
+                public void run() {
+                    long time = System.currentTimeMillis();
+                    if (!now && !Update.isDue(MainActivity.this, time)) return;
+                    String act;
+                    try {
+                        Update.search(MainActivity.this, time);
+                        act = Update.newer(MainActivity.this).isEmpty() ? "same" : "found";
+                    } catch (IOException | JSONException e) {
+                        Log.w(TAG, "GitHub nu a răspuns", e);
+                        act = "bad";
+                    }
+                    call("fresh", "{act:'" + act + "'}");
+                }
+            });
+        }
+
+        /** Brings the newer version, then opens Android's own window for installing it. */
+        @JavascriptInterface
+        public void fetch() {
+            net.execute(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        File file = Update.fetch(MainActivity.this, new Update.Progress() {
+                            @Override
+                            public void at(long bytes) {
+                                call("fresh", "{act:'load',got:" + bytes + "}");
+                            }
+                        });
+                        Uri uri = Files.uri("versiune", file.getName());
+                        call("fresh", "{act:'ready'}");
+                        start(new Intent(Intent.ACTION_VIEW).setDataAndType(uri, Files.mime(file.getName()))
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), 0);
+                    } catch (IOException | JSONException | RuntimeException e) {
+                        Log.w(TAG, "Versiunea nouă nu a ajuns", e);
+                        call("fresh", "{act:'fail'}");
+                    }
+                }
+            });
+        }
+
+        /** The saved data, "" when there is none, or null when it is there but could not be read. */
         @JavascriptInterface
         public String load() {
             try {

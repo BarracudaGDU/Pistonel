@@ -62,6 +62,7 @@ public class Files extends ContentProvider {
     }
 
     static String mime(String name) {
+        if (name.endsWith(".apk")) return "application/vnd.android.package-archive";
         return name.endsWith(".pdf") ? "application/pdf" : "image/jpeg";
     }
 
@@ -75,6 +76,9 @@ public class Files extends ContentProvider {
         if (path.size() == 2 && isName(path.get(1))) {
             if ("poze".equals(path.get(0))) return new File(photos(getContext()), path.get(1));
             if ("camera".equals(path.get(0))) return new File(shots(getContext()), path.get(1));
+        }
+        if (path.size() == 2 && "versiune".equals(path.get(0)) && path.get(1).matches("Pistonel-[0-9.]{3,20}\\.apk")) {
+            return new File(Update.folder(getContext()), path.get(1)); // Lent only to the phone's installer.
         }
         throw new FileNotFoundException(uri.toString());
     }

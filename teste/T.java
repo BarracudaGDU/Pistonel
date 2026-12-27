@@ -55,6 +55,32 @@ public class T {
     assertEquals(1, s.size()); assertNull(s.getNotification("x-1", 1)); assertNotNull(s.getNotification("y-1", 1)); assertFalse(shot.exists());
     for (String key : c().getSharedPreferences("notificari_trimise", 0).getAll().keySet()) assertTrue(key, key.startsWith("y-1|"));
   }
+  @Test public void newerVersion() throws Exception {
+    assertTrue(Update.isNewer("1.23", "1.22")); assertTrue(Update.isNewer("1.100", "1.22")); assertTrue(Update.isNewer("2.0", "1.22")); assertTrue(Update.isNewer("1.22.1", "1.22"));
+    assertFalse(Update.isNewer("1.22", "1.22")); assertFalse(Update.isNewer("1.9", "1.22")); assertFalse(Update.isNewer("1.22.0", "1.22")); assertFalse(Update.isNewer("<b>", "1.22")); assertFalse(Update.isNewer("9", ""));
+    final byte[] apk = b("un fisier"); final String[] tag = {"v99.1"}; final String[] sum = {"sha256:" + String.format("%064x", new java.math.BigInteger(1, java.security.MessageDigest.getInstance("SHA-256").digest(apk)))};
+    final List<String> asked = new ArrayList<>(); HttpServer h = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0); final String at = "http://127.0.0.1:" + h.getAddress().getPort() + "/";
+    h.createContext("/", x -> { asked.add(x.getRequestURI() + " " + x.getRequestHeaders().getFirst("User-Agent"));
+      byte[] r = x.getRequestURI().getPath().endsWith(".apk") ? apk : b("{\"tag_name\":\"" + tag[0] + "\",\"body\":\"**Nou**\\n- unu\",\"assets\":[{\"browser_download_url\":\"https://alt.loc/x.apk\",\"size\":1},{\"browser_download_url\":\"" + at + "d/P.apk\",\"size\":" + apk.length + ",\"digest\":\"" + sum[0] + "\"}]}");
+      x.sendResponseHeaders(200, r.length); x.getResponseBody().write(r); x.close(); });
+    h.start(); String l0 = Update.latest, f0 = Update.files; Update.latest = at + "latest"; Update.files = at + "d/";
+    try {
+      assertEquals("", Update.newer(c())); assertTrue(Update.isDue(c(), 100000000L)); Update.search(c(), 100000000L);
+      assertFalse(Update.isDue(c(), 100000000L + 3600000)); assertTrue(Update.isDue(c(), 100000000L + 86400000));
+      JSONObject q = new JSONObject(Update.newer(c())); assertEquals("99.1", q.getString("version")); assertEquals(apk.length, q.getInt("size")); assertFalse(q.getBoolean("ready")); assertFalse(q.has("url"));
+      try { Update.fetch(c(), null); fail(); } catch (IOException e) { assertTrue(e.getMessage().contains("nu e Pistonel")); } assertEquals(0, Update.folder(c()).list().length);
+      android.content.pm.PackageInfo i = new android.content.pm.PackageInfo(); i.packageName = c().getPackageName();
+      Shadows.shadowOf(c().getPackageManager()).setPackageArchiveInfo(new File(Update.folder(c()), "descarcare.part").getPath(), i);
+      File f = Update.fetch(c(), null); assertEquals("Pistonel-99.1.apk", f.getName()); assertEquals("un fisier", all(new FileInputStream(f))); assertTrue(new JSONObject(Update.newer(c())).getBoolean("ready"));
+      int n = asked.size(); Update.fetch(c(), null); assertEquals(n, asked.size());
+      Files p = Robolectric.setupContentProvider(Files.class, Files.AUTHORITY); Uri u = Files.uri("versiune", f.getName()); assertEquals("application/vnd.android.package-archive", p.getType(u));
+      try (ParcelFileDescriptor d = p.openFile(u, "r")) { assertEquals(apk.length, d.getStatSize()); }
+      try { p.openFile(Files.uri("versiune", "../../files/date.json"), "r"); fail(); } catch (FileNotFoundException e) {}
+      sum[0] = "sha256:00"; tag[0] = "v99.2"; Update.search(c(), 5); try { Update.fetch(c(), null); fail(); } catch (IOException e) { assertTrue(e.getMessage().contains("nu e întreg")); } assertEquals(0, Update.folder(c()).list().length);
+      tag[0] = "v0.1"; Update.search(c(), 6); assertEquals("", Update.newer(c()));
+      for (String a : asked) assertTrue(a, a.endsWith(" Pistonel"));
+    } finally { Update.latest = l0; Update.files = f0; h.stop(0); }
+  }
   @Test public void hungarian() throws Exception {
     NotificationManager m = c().getSystemService(NotificationManager.class); ShadowNotificationManager s = Shadows.shadowOf(m);
     Store.save(c(), "{\"cars\":[],\"reminders\":[{\"id\":\"a\",\"name\":\"RCA\",\"text\":\"Golf\",\"date\":\"2027-01-25\",\"service\":false},{\"id\":\"b\",\"name\":\"Átvizsgálás\",\"text\":\"Golf\",\"date\":\"2026-12-26\",\"service\":true}]}");

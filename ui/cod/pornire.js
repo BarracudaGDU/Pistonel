@@ -14,9 +14,11 @@ window.pistonel = {
     if (example) return;
     newDay();
     shine(500);
+    if (me) tel.search?.(false);
     bellAllowed(); // back from the phone's settings
   },
   site: siteEvent,
+  fresh: freshEvent,
   night(on) {
     let s;
     try {
@@ -75,6 +77,7 @@ try {
 if (cars.length) sweep();
 window.Telefon.bars(night());
 draw();
+if (me) tel.search?.(false);
 if (broken)
   sheet(
     tr("Nu am putut citi datele"),
