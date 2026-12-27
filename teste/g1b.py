@@ -26,7 +26,7 @@ with sync_playwright() as p:
     def shot(t=700): g.wait_for_timeout(t); f = f"{O}-{len(fs):02}.png"; g.screenshot(path=f); fs.append(f)
     data = lambda: json.loads(ev("sessionStorage.data||'{}'"))
     g.goto(HOST + "/index.html"); g.wait_for_timeout(2600)
-    g.click("[data-tongue=ro]"); g.wait_for_selector("#guide"); n = 0; seen = []
+    g.click("[data-start]"); g.wait_for_selector("#guide"); n = 0; seen = []
     while n < 60:
         g.wait_for_function("()=>{const q=document.querySelector('#guide:not(.bye)');return !q||(!q.hasAttribute('aria-busy')&&q.querySelector('button[data-gnext]'))}", timeout=12000)
         if not g.locator("#guide:not(.bye)").count(): break

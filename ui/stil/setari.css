@@ -38,9 +38,6 @@
 .setup .brand9 {
   margin-top: 22px;
 }
-.hello9 > p > span {
-  display: block;
-}
 /* The longest of the Hungarian words keep their place beside the tick. */
 :lang(hu) .ticks span {
   font-size: 13px;

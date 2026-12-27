@@ -21,21 +21,17 @@ function speak(l) {
   document.documentElement.lang = lang;
   window.Telefon.language?.(lang); // the notifications and the phone's own messages use the same language
 }
-// The language is asked for once, on the first page; until then the phone's own is used.
-let picked = true;
+// The phone's own language, for as long as nothing else is picked in the settings; Romanian if it is neither of the two.
 speak(
   (() => {
     try {
-      const l = localStorage.getItem("limba");
-      picked = !!l;
-      return l;
+      return localStorage.getItem("limba");
     } catch {
-      return ""; // storage is off, so an answer could not be kept
+      return ""; // storage is off
     }
-  })() || navigator.language.slice(0, 2),
+  })() || navigator.languages.map((l) => l.slice(0, 2)).find((l) => LANGS[l]),
 );
 function pickLang(l) {
-  picked = true;
   try {
     localStorage.setItem("limba", l);
   } catch {

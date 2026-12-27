@@ -47,9 +47,8 @@ function pickTheme(v, from) {
   t.finished.finally(() => root.classList.remove("skinning"));
 }
 const acts = {
-  tongue(v) {
-    pickLang(v);
-    me ||= { last: null };
+  start() {
+    me = { last: null };
     buzz(8);
     comeIn();
   },

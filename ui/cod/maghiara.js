@@ -70,6 +70,9 @@ const HU = {
 
   // first page
   Începe: "Kezdés",
+  "Actele, reviziile și facturile mașinii tale, la un loc.": "Autód iratai, átvizsgálásai és számlái egy helyen.",
+  "Datele stau doar pe telefonul tău. Poți salva oricând o copie, și în Google Drive.":
+    "Az adatok csak a telefonodon vannak. Bármikor menthetsz róluk másolatot, akár a Google Drive-ra is.",
   "Adu o copie": "Másolat betöltése",
   Mașini: "Autók",
   "Nicio mașină încă": "Még nincs autó",

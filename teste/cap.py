@@ -16,7 +16,7 @@ DATA = {"version":1,"me":{"last":None},"cars":[FULL] if kind=="full" else ODD}
 USED = """()=>{window.__u??=new Set;const st=s=>s.replace(/::?(before|after|active|focus-visible|focus|hover|disabled|placeholder|-webkit-[a-z-]+|view-transition[^ ,]*(\\([^)]*\\))?)/g,'').trim();const go=l=>{for(const r of l){if(r.selectorText){for(const s of r.selectorText.split(/,(?![^(]*\\))/)){const k=s.trim();if(__u.has(k))continue;try{if(document.querySelector(st(k)||'*'))__u.add(k)}catch{__u.add(k)}}}if(r.cssRules?.length)go(r.cssRules)}};for(const s of document.styleSheets)go(s.cssRules)}"""
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell', args=['--no-sandbox'])
-    g = b.new_page(viewport={"width":w,"height":h}, reduced_motion="reduce", color_scheme=sch, device_scale_factor=1.5); g.set_default_timeout(5000); g.on("pageerror", lambda e: print("ERR", e))
+    g = b.new_page(viewport={"width":w,"height":h}, reduced_motion="reduce", color_scheme=sch, device_scale_factor=1.5, locale="hu-HU" if sys.argv[7:] == ["hu"] else "ro-RO"); g.set_default_timeout(5000); g.on("pageerror", lambda e: print("ERR", e))
     g.add_init_script("window.Telefon={siteOpen(){},sitePlace(){},siteRun(){},siteClose(){},top:()=>31,corner:()=>false,load:()=>sessionStorage.d||'',save(s){sessionStorage.d=s;return true},night:()=>%s,bars(){},clean(){},askNotify(){},openSite(){},openFile(){},exportCopy(){},importCopy(){},saveFile(){return 'x.jpg'}};Date=class extends Date{constructor(...a){a.length?super(...a):super(2026,11,26,12)}static now(){return +new Date(2026,11,26,12)}}" % ("true" if sch=="dark" else "false"))
     g.route("**/*", lambda r: r.fulfill(body=H if r.request.url.endswith("/") else "", content_type="text/html")); g.goto("https://x.test/")
     n = [0]; low = []
@@ -27,7 +27,7 @@ with sync_playwright() as p:
     def tap(s): g.click(s)
     def esc(): g.evaluate("pistonel.back()"); g.wait_for_timeout(60)
     def down(): g.evaluate("document.querySelector('.page,.lane')?.scrollTo(0,1e5)")
-    if kind == "new": shot("hello"); g.evaluate("localStorage.ghid='gata'"); tap("[data-tongue=%s]" % (sys.argv[7] if len(sys.argv) > 7 else "ro")); shot("gol"); tap("[data-newcar]"); shot("nou"); tap("[data-manual]"); shot("scris"); esc(); tap("[data-setup]"); shot("setari"); down(); shot("setari-jos"); esc()
+    if kind == "new": shot("hello"); g.evaluate("localStorage.ghid='gata'"); tap("[data-start]"); shot("gol"); tap("[data-newcar]"); shot("nou"); tap("[data-manual]"); shot("scris"); esc(); tap("[data-setup]"); shot("setari"); down(); shot("setari-jos"); esc()
     else:
         g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata';localStorage.limba='%s'}" % (sys.argv[7] if len(sys.argv) > 7 else 'ro'), json.dumps(DATA)); g.reload(); shot("start"); down(); shot("start-jos")
         for i in range(len(DATA["cars"])):
