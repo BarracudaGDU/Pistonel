@@ -82,13 +82,8 @@ const acts = {
     if (!fresh.ready) freshStep("load");
     tel.fetch();
   },
-  // Put aside until the version after this one.
   hush(_, b) {
-    try {
-      localStorage.setItem("fara", fresh.version);
-    } catch {
-      /* it comes back at the next opening */
-    }
+    hushed = true;
     const e = b.parentNode;
     if (calm.matches) return e.remove();
     e.inert = true;
@@ -97,7 +92,7 @@ const acts = {
   look() {
     asked9 = "busy";
     showVersion();
-    tel.search(true);
+    tel.search();
   },
   guide() {
     setup = false;

@@ -53,7 +53,7 @@ Semnătura certificatului cu care e semnată aplicația (SHA-256):
 ## Datele tale
 
 - Datele, pozele și facturile stau pe telefon. Aplicația nu are cont, server, reclame sau statistici.
-- Internetul e folosit în două situații. O dată pe zi, aplicația întreabă GitHub care e ultima versiune, fără nimic despre tine sau despre mașini. Când deschizi un site oficial pentru verificare, acel site primește ce e completat în formular: numărul mașinii, seria de șasiu sau numărul certificatului.
+- Internetul e folosit în două situații. La fiecare pornire, aplicația întreabă GitHub care e ultima versiune, fără nimic despre tine sau despre mașini. Când deschizi un site oficial pentru verificare, acel site primește ce e completat în formular: numărul mașinii, seria de șasiu sau numărul certificatului.
 - „Salvează o copie” face un singur fișier zip, pe care îl pui unde vrei, inclusiv în Drive. Copia nu e criptată.
 - Dacă ai pornită copia de siguranță a telefonului, Android poate include și datele aplicației în ea.
 

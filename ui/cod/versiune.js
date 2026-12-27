@@ -1,5 +1,5 @@
 /* ---------- a newer version of the app ---------- */
-// The phone asks GitHub at most once a day and keeps the answer, so a version found yesterday is on the page from its first moment.
+// The phone asks GitHub at every opening and keeps the answer, so a version found the last time is on the page from its first moment.
 const askFresh = () => {
   try {
     const q = JSON.parse(tel.newer?.() || "null");
@@ -9,18 +9,13 @@ const askFresh = () => {
   }
 };
 let fresh = askFresh(), // { version, size, notes, ready }
-  asked9 = ""; // what the settings say after a search: "busy", "same", "bad"
+  asked9 = "", // what the settings say after a search: "busy", "same", "bad"
+  hushed = false, // put aside with x, until the next opening
+  openAt = 0;
 const mine = () => tel.version?.() || "";
-const hushed = () => {
-  try {
-    return localStorage.getItem("fara") === fresh?.version;
-  } catch {
-    return false;
-  }
-};
-// The news at the bottom of the first page. Put aside with x it comes back only for the version after it; the gear keeps its point.
+// The news at the bottom of the first page. Put aside with x it comes back at the next opening; the gear keeps its point.
 const news = () =>
-  fresh && !example && !guide.on && !hushed()
+  fresh && !example && !guide.on && !hushed
     ? `<aside class="new9"><button class="press" data-update><b>${tr("Pistonel {0} e gata", fresh.version)}</b><span>${tr("Actualizează")}</span></button><button class="x9" data-hush aria-label="${tr("Nu acum")}">${ic("close")}</button></aside>`
     : "";
 function showNews() {
@@ -29,6 +24,22 @@ function showNews() {
   $(".new9")?.remove();
   $("[data-setup]", home)?.classList.toggle("has9", !!fresh);
   home.insertAdjacentHTML("beforeend", news());
+}
+function slideNews() {
+  showNews();
+  const e = $(".new9");
+  if (e && !calm.matches)
+    e.animate([{ opacity: 0, transform: "translateY(24px)" }, {}], { duration: 520, easing: "cubic-bezier(.2, .8, .2, 1)" });
+}
+// An opening is a start of the app, or a return to it after more than five minutes; the camera or a file picker is not one.
+function opened() {
+  if (!me || Date.now() - openAt < 3e5) return;
+  openAt = Date.now();
+  if (hushed) {
+    hushed = false;
+    slideNews();
+  }
+  tel.search?.();
 }
 // What is new, from the text of the release: the list under the heading in the page's language, else the Romanian one.
 function novelties(text) {
@@ -67,12 +78,7 @@ function freshEvent(q) {
     if (q.act !== "bad") {
       const was = fresh?.version;
       fresh = askFresh();
-      if (was !== fresh?.version) {
-        showNews();
-        const e = $(".new9");
-        if (e && !calm.matches)
-          e.animate([{ opacity: 0, transform: "translateY(24px)" }, {}], { duration: 520, easing: "cubic-bezier(.2, .8, .2, 1)" });
-      }
+      if (was !== fresh?.version) slideNews();
     }
     return showVersion();
   }

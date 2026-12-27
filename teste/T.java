@@ -65,8 +65,7 @@ public class T {
       x.sendResponseHeaders(200, r.length); x.getResponseBody().write(r); x.close(); });
     h.start(); String l0 = Update.latest, f0 = Update.files; Update.latest = at + "latest"; Update.files = at + "d/";
     try {
-      assertEquals("", Update.newer(c())); assertTrue(Update.isDue(c(), 100000000L)); Update.search(c(), 100000000L);
-      assertFalse(Update.isDue(c(), 100000000L + 3600000)); assertTrue(Update.isDue(c(), 100000000L + 86400000));
+      assertEquals("", Update.newer(c())); Update.search(c());
       JSONObject q = new JSONObject(Update.newer(c())); assertEquals("99.1", q.getString("version")); assertEquals(apk.length, q.getInt("size")); assertFalse(q.getBoolean("ready")); assertFalse(q.has("url"));
       try { Update.fetch(c(), null); fail(); } catch (IOException e) { assertTrue(e.getMessage().contains("nu e Pistonel")); } assertEquals(0, Update.folder(c()).list().length);
       android.content.pm.PackageInfo i = new android.content.pm.PackageInfo(); i.packageName = c().getPackageName();
@@ -76,8 +75,8 @@ public class T {
       Files p = Robolectric.setupContentProvider(Files.class, Files.AUTHORITY); Uri u = Files.uri("versiune", f.getName()); assertEquals("application/vnd.android.package-archive", p.getType(u));
       try (ParcelFileDescriptor d = p.openFile(u, "r")) { assertEquals(apk.length, d.getStatSize()); }
       try { p.openFile(Files.uri("versiune", "../../files/date.json"), "r"); fail(); } catch (FileNotFoundException e) {}
-      sum[0] = "sha256:00"; tag[0] = "v99.2"; Update.search(c(), 5); try { Update.fetch(c(), null); fail(); } catch (IOException e) { assertTrue(e.getMessage().contains("nu e întreg")); } assertEquals(0, Update.folder(c()).list().length);
-      tag[0] = "v0.1"; Update.search(c(), 6); assertEquals("", Update.newer(c()));
+      sum[0] = "sha256:00"; tag[0] = "v99.2"; Update.search(c()); try { Update.fetch(c(), null); fail(); } catch (IOException e) { assertTrue(e.getMessage().contains("nu e întreg")); } assertEquals(0, Update.folder(c()).list().length);
+      tag[0] = "v0.1"; Update.search(c()); assertEquals("", Update.newer(c()));
       for (String a : asked) assertTrue(a, a.endsWith(" Pistonel"));
     } finally { Update.latest = l0; Update.files = f0; h.stop(0); }
   }

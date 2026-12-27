@@ -426,17 +426,15 @@ public class MainActivity extends Activity {
             return Update.newer(MainActivity.this);
         }
 
-        /** Looks for a newer version: at most once a day by itself, or now, when the person asks. */
+        /** Looks for a newer version, at every opening and when the person asks. */
         @JavascriptInterface
-        public void search(final boolean now) {
+        public void search() {
             net.execute(new Runnable() {
                 @Override
                 public void run() {
-                    long time = System.currentTimeMillis();
-                    if (!now && !Update.isDue(MainActivity.this, time)) return;
                     String act;
                     try {
-                        Update.search(MainActivity.this, time);
+                        Update.search(MainActivity.this);
                         act = Update.newer(MainActivity.this).isEmpty() ? "same" : "found";
                     } catch (IOException | JSONException e) {
                         Log.w(TAG, "GitHub nu a răspuns", e);

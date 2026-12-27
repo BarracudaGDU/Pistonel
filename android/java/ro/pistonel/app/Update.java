@@ -32,7 +32,6 @@ final class Update {
 
     static String latest = "https://api.github.com/repos/BarracudaGDU/Pistonel/releases/latest"; // The tests put another one here.
     static String files = "https://github.com/BarracudaGDU/Pistonel/releases/download/";
-    private static final long PAUSE = 20 * 60 * 60 * 1000L; // Once a day, also when the app is opened a little earlier than yesterday.
     private static final long LARGEST = 60L << 20;
     private static final Pattern VERSION = Pattern.compile("\\d{1,4}(\\.\\d{1,4}){1,3}");
 
@@ -91,13 +90,8 @@ final class Update {
         }
     }
 
-    static boolean isDue(Context context, long now) {
-        long last = prefs(context).getLong("asked", 0);
-        return now - last > PAUSE || now < last;
-    }
-
     /** Asks GitHub for the latest release. Nothing about the phone or the cars is in the question. */
-    static void search(Context context, long now) throws IOException, JSONException {
+    static void search(Context context) throws IOException, JSONException {
         HttpURLConnection line = open(latest);
         String text;
         try {
@@ -118,7 +112,7 @@ final class Update {
                     .put("digest", asset.optString("digest"));
             break;
         }
-        prefs(context).edit().putString("found", found.toString()).putLong("asked", now).apply();
+        prefs(context).edit().putString("found", found.toString()).apply();
     }
 
     /** The file of the newer version, downloaded now or before; it is given only when it is whole and is this app. */
