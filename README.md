@@ -4,7 +4,7 @@
 <p align="center" lang="hu">Az autó iratai, lejárattal, és a szerviztörténet. Androidra, magyarul is, fiók nélkül.</p>
 
 <p align="center">
-  <a href="https://github.com/BarracudaGDU/Pistonel/releases/download/v1.20/Pistonel-1.20.apk"><b>Descarcă Pistonel 1.20</b></a>
+  <a href="https://github.com/BarracudaGDU/Pistonel/releases/download/v1.22/Pistonel-1.22.apk"><b>Descarcă Pistonel 1.22</b></a>
 </p>
 
 <p align="center">
@@ -34,14 +34,14 @@
 
 Merge pe Android 8 sau mai nou.
 
-1. Pe telefon, descarcă [Pistonel-1.20.apk](https://github.com/BarracudaGDU/Pistonel/releases/download/v1.20/Pistonel-1.20.apk) (4 MB).
+1. Pe telefon, descarcă [Pistonel-1.22.apk](https://github.com/BarracudaGDU/Pistonel/releases/download/v1.22/Pistonel-1.22.apk) (4 MB).
 2. Deschide fișierul. Dacă telefonul întreabă, permite instalarea din browser.
 3. O versiune nouă se instalează peste cea veche și datele rămân. Până la 1.21 o descarci tot de aici; de la 1.22 o poți lua din aplicație, iar Android îți cere o dată voie ca Pistonel să instaleze aplicații.
 
-SHA-256 al fișierului `Pistonel-1.20.apk`:
+SHA-256 al fișierului `Pistonel-1.22.apk`:
 
 ```
-4e6760af841e7d9fca3c792511dad4e9bc34c5d0ed24d0f089da2f58dbccc275
+2320c8dda67d36dfe36981806baabaf572e6e54ec0485ca7fc3a2680aab31f35
 ```
 
 Semnătura certificatului cu care e semnată aplicația (SHA-256):
