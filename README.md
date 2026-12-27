@@ -4,7 +4,7 @@
 <p align="center" lang="hu">Az autó iratai, lejárattal, és a szerviztörténet. Androidra, magyarul is, fiók nélkül.</p>
 
 <p align="center">
-  <a href="https://github.com/BarracudaGDU/Pistonel/releases/download/v1.22/Pistonel-1.22.apk"><b>Descarcă Pistonel 1.22</b></a>
+  <a href="https://github.com/BarracudaGDU/Pistonel/releases/download/v1.23/Pistonel-1.23.apk"><b>Descarcă Pistonel 1.23</b></a>
 </p>
 
 <p align="center">
@@ -28,20 +28,26 @@
 - **Talon:** citește datele mașinii dintr-o poză a talonului, direct pe telefon.
 - **Mai multe mașini**, temă de zi și de noapte.
 - **Română și maghiară:** pornește în limba telefonului și se poate schimba din setări.
-- **Actualizări:** de la 1.22, aplicația te anunță când apare o versiune nouă și o descarcă de aici.
+- **Actualizări:** la fiecare pornire, aplicația caută o versiune nouă. Dacă există, te anunță și o descarcă de aici.
+
+## Ce e nou
+
+- **1.23:** caută versiuni noi la fiecare pornire și te anunță de fiecare dată, până actualizezi.
+- **1.22:** aplicația e și în maghiară; pagină de setări cu limba, tema și copia de siguranță; actualizări direct din aplicație.
+- **1.20:** pictograma pentru donații.
 
 ## Instalare
 
 Merge pe Android 8 sau mai nou.
 
-1. Pe telefon, descarcă [Pistonel-1.22.apk](https://github.com/BarracudaGDU/Pistonel/releases/download/v1.22/Pistonel-1.22.apk) (4 MB).
+1. Pe telefon, descarcă [Pistonel-1.23.apk](https://github.com/BarracudaGDU/Pistonel/releases/download/v1.23/Pistonel-1.23.apk) (4 MB).
 2. Deschide fișierul. Dacă telefonul întreabă, permite instalarea din browser.
 3. O versiune nouă se instalează peste cea veche și datele rămân. Până la 1.21 o descarci tot de aici; de la 1.22 o poți lua din aplicație, iar Android îți cere o dată voie ca Pistonel să instaleze aplicații.
 
-SHA-256 al fișierului `Pistonel-1.22.apk`:
+SHA-256 al fișierului `Pistonel-1.23.apk`:
 
 ```
-2320c8dda67d36dfe36981806baabaf572e6e54ec0485ca7fc3a2680aab31f35
+020276d4418feed874feb22de334061e9aaeed59e8f91fee284e216aae700dbd
 ```
 
 Semnătura certificatului cu care e semnată aplicația (SHA-256):
