@@ -72,6 +72,33 @@ const LOGO = `<svg class="logo9" viewBox="0 0 100 100" aria-hidden="true"><g tra
 const hello = () =>
   `<section class="hello9"><h2>${LOGO}Pistonel</h2><p>Actele, reviziile și facturile mașinii tale, la un loc.</p><button class="with9 press" data-start>Începe</button><button class="alone9 press" data-import>Adu o copie</button><p class="note">Datele stau doar pe telefonul tău. Poți salva oricând o copie, și în Google Drive.</p></section>`;
 const face9 = () => `<button class="skin who9 press" data-me aria-label="Copie de siguranță">${ic("copy")}</button>`;
+const KOFI = "https://ko-fi.com/barracudagdu";
+// The sign for a gift, in the top right corner of every main page. Two waves leave it when a page is opened.
+const give = (cls) =>
+  `<button class="${cls} give press" data-give aria-label="Susține Pistonel"><i></i><i></i>${ic("give")}</button>`;
+let shone = "",
+  shineAt = 0,
+  dimAt = 0;
+function shine(wait = 0) {
+  clearTimeout(shineAt);
+  shineAt = setTimeout(() => {
+    const [b, leaving] = $$("#app .give");
+    if (!b || calm.matches) return;
+    if (leaving || document.documentElement.classList.contains("moving")) return shine(140); // the way in is not over yet
+    clearTimeout(dimAt);
+    b.classList.remove("shine");
+    void b.offsetWidth;
+    b.classList.add("shine");
+    dimAt = setTimeout(() => b.classList.remove("shine"), 2900);
+  }, wait);
+}
+// Once for each page that is opened, after it has arrived; not when the same page is only drawn again.
+function shineNew() {
+  const place = `${k}|${view}|${an}`;
+  if (place === shone || guide.on) return;
+  shine(shone ? 750 : 1500);
+  shone = place;
+}
 const garage = () =>
   `<div class="garage">${cars.length ? cars.map(card).join("") : `<div class="first9"><b>Nicio mașină încă</b><p>Fotografiezi talonul, iar aplicația citește datele de pe el.</p></div>`}<button class="another press" data-newcar>${ic("plus")}Adaugă o mașină</button>${example ? `<p class="note">Date de exemplu, doar pentru ghid</p>` : ""}</div>`;
 // After the choice only the lower part changes: the bench stays, the welcome leaves and the cars come in.
@@ -81,7 +108,8 @@ function comeIn() {
     go = () => {
       lane.innerHTML = `<h1>Mașini</h1>${garage()}`;
       $(".who9")?.remove();
-      $("[data-skin]").insertAdjacentHTML("beforebegin", face9());
+      $("[data-skin]").insertAdjacentHTML("beforebegin", face9() + give("skin"));
+      if (!calm.matches) $("[data-skin]").animate([{ transform: "translateX(52px)" }, {}], { duration: 320, easing: "cubic-bezier(.2, .7, .2, 1)" });
       persist();
       guide.first();
     };
@@ -100,7 +128,7 @@ function account() {
   );
 }
 const home = () =>
-  `<div class="home">${me ? face9() : ""}<i class="film"></i><button class="skin press" data-skin aria-label="${night() ? "Tema deschisă" : "Tema închisă"}">${ic(night() ? "sun" : "moon")}</button><div class="lane">${me ? `<h1>Mașini</h1>${garage()}` : hello()}</div></div>`;
+  `<div class="home">${me ? face9() + give("skin") : ""}<i class="film"></i><button class="skin press" data-skin aria-label="${night() ? "Tema deschisă" : "Tema închisă"}">${ic(night() ? "sun" : "moon")}</button><div class="lane">${me ? `<h1>Mașini</h1>${garage()}` : hello()}</div></div>`;
 const count2 = (n, one, few) => `${n} ${n === 1 ? one : (n >= 20 ? "de " : "") + few}`;
 /* The two short films on the car's page: the wrench that tightens, the camera that comes into focus.
    Their first frame is on the page from the moment the page is seen, and the film goes on from exactly there, so it never jumps. */
@@ -204,7 +232,7 @@ async function rollOne(el, ms) {
 }
 const overview = (c) => {
   const all = paid(c);
-  return `<div class="over">${bar(c.name, c.plate, "Înapoi la mașini").replace("</header>", () => `<button class="round press" data-wipe aria-label="Șterge mașina">${ic("bin")}</button></header>`)}${dial(c)}<div class="tiles">
+  return `<div class="over">${bar(c.name, c.plate, "Înapoi la mașini").replace("</header>", () => `<button class="round press" data-wipe aria-label="Șterge mașina">${ic("bin")}</button>${give("round")}</header>`)}${dial(c)}<div class="tiles">
   <button class="panel shot0" data-go="Service">${still("cheie")}<span class="ph"><b>Service</b>${ic("next")}</span></button>
   <button class="panel" data-go="Acte"><span class="ph"><b>Acte</b>${ic("next")}</span><span class="spans">${c.docs
     .map((x, j) => ({ d: x.left, j }))

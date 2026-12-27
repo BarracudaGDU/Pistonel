@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="232" height="48" viewBox="0 0 232 48" role="img" aria-label="Donează pe Ko-fi">
+  <rect x="1" y="1" width="230" height="46" rx="23" fill="#ffffff" stroke="#d3d8d5" stroke-width="1.5"/>
+  <path transform="translate(20 10) scale(1.17)" d="M14 10.800C11 9 9.900 7.400 9.900 5.700A2.250 2.250 0 0 1 14 4.500a2.250 2.250 0 0 1 4.100 1.200C18.100 7.400 17 9 14 10.800zM3 14.200h2.600l2.300-.8c.8-.3 1.700-.2 2.400.2l1.600.9h2.300a1.400 1.400 0 0 1 0 2.800h-3.400M14.900 16.700l4.200-1.900a1.400 1.400 0 0 1 1.300 2.500l-5.200 3c-.9.500-2 .6-3 .3l-4-1.200H3" fill="none" stroke="#cf1f2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="60" y="30.500" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14211b" textLength="146" lengthAdjust="spacingAndGlyphs">Donează pe Ko-fi</text>
+</svg>

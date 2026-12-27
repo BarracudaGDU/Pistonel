@@ -249,7 +249,11 @@ public class MainActivity extends Activity {
     private final class Client extends WebViewClient {
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-            return !HOST.equals(request.getUrl().getHost()); // The page never leaves the app.
+            Uri uri = request.getUrl();
+            if (HOST.equals(uri.getHost())) return false;
+            // The page never leaves the app. The donation page is the only link in it, and it opens in the phone's browser.
+            if ("https".equals(uri.getScheme()) && "ko-fi.com".equals(uri.getHost())) start(new Intent(Intent.ACTION_VIEW, uri), 0);
+            return true;
         }
 
         @Override

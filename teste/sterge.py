@@ -18,7 +18,7 @@ def run(b, calm):
     g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata'}", json.dumps(S)); g.reload(); w(500 if calm else 2600)
     g.click("[data-car='1']"); w(400 if calm else 3000); shot(); g.click(".over [data-wipe]"); w(600); shot()
     t = g.inner_text("#sheet"); ck(tag + " says what goes", all(x in t for x in ("Volkswagen <Golf> Variant Comfortline", "RCA", "ITP", "2 lucrări", "1 document")) and "Rovinietă" not in t, t.replace("\n", " | "))
-    ck(tag + " nothing wide", g.evaluate("document.querySelector('#sheet').scrollWidth<=innerWidth&&[...document.querySelectorAll('.over *')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)"))
+    ck(tag + " nothing wide", g.evaluate("document.querySelector('#sheet').scrollWidth<=innerWidth&&[...document.querySelectorAll('.over *:not(.give > i)')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)"))
     g.click("#sheet [data-later]"); w(500); ck(tag + " giving up changes nothing", len(D()["cars"]) == 3 and g.locator(".over").count() == 1 and g.evaluate("!window.F"))
     g.click(".over [data-wipe]"); w(500); g.click("#sheet [data-uncar]")
     if not calm:

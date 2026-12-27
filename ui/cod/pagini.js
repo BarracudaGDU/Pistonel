@@ -53,7 +53,7 @@ const steps = (c) => {
 const pageHtml = (c) =>
   an && view === "Costuri"
     ? `<div class="sub" data-name="An">${bar(String(an), "Costuri, " + c.name, "Înapoi la costuri").replace("</header>", steps(c) + "</header>")}<div class="page in">${yearHtml(c)}</div></div>`
-    : `<div class="sub" data-name="${view}">${bar(view, c.name, "Înapoi la mașină")}<div class="page in">${PAGES[view](c)}</div></div>`;
+    : `<div class="sub" data-name="${view}">${bar(view, c.name, "Înapoi la mașină").replace("</header>", () => give("round") + "</header>")}<div class="page in">${PAGES[view](c)}</div></div>`;
 const WHO = { RCA: "RCA", ITP: "ITP", Rovinietă: "Rovinieta" };
 const dialTo = (c) => {
   const j = nearest(c),
@@ -110,6 +110,7 @@ function draw(quiet, face) {
     setTimeout(warm, 300);
   }
   if (view !== "Acte") front = -1;
+  shineNew();
   $(".page")?.classList.add("quiet"); // a page opens with everything already in its place
 }
 function refresh() {

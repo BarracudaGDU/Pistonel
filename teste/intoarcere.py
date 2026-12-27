@@ -20,6 +20,7 @@ with sync_playwright() as p:
     g = b.new_page(viewport={"width": W, "height": H}, device_scale_factor=R)
     g.on("pageerror", lambda e: print("ERR", e))
     g.goto("file://" + src)
+    g.add_style_tag(content=".give.give.give.give > * { animation: none !important; }")  # the light around the donation sign
     g.evaluate("d => document.documentElement.classList.toggle('night', d)", sch == 'dark')
     g.wait_for_timeout(2500)
     c = g.context.new_cdp_session(g)

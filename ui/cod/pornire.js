@@ -13,6 +13,7 @@ window.pistonel = {
   resume() {
     if (example) return;
     newDay();
+    shine(500);
     bellAllowed(); // back from the phone's settings
   },
   site: siteEvent,

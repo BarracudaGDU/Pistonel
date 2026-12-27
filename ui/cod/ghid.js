@@ -77,7 +77,7 @@ const guide = (() => {
     {
       part: "Început",
       in: [],
-      on: ".skin",
+      on: ".skin:not(.give)",
       title: "Butoanele de sus",
       keys: [
         ["Norul", "copia de siguranță a datelor"],
@@ -95,6 +95,14 @@ const guide = (() => {
         ["Salvează o copie", "o pui în Drive sau în telefon"],
         ["Adu o copie", "o deschizi pe orice telefon"],
       ],
+    },
+    {
+      part: "Început",
+      in: [],
+      on: ".home > .give",
+      title: "Susține aplicația",
+      text: "Pistonel e gratuit și fără reclame. Dacă ți-e de folos, din colțul acesta poți dona cât vrei, pe Ko-fi. Semnul se aprinde puțin când deschizi o pagină.",
+      then: () => shine(150),
       next: "Deschide mașina",
     },
     {
@@ -390,7 +398,7 @@ const guide = (() => {
   // The rectangle around everything the step lights.
   function around(s) {
     const l = $$(s).filter((e) => e.offsetWidth),
-      group = s === ".skin" || s.includes(", "),
+      group = s.startsWith(".skin") || s.includes(", "),
       q = (group ? l : l.slice(0, 1)).map((e) => e.getBoundingClientRect()),
       x = Math.min(...q.map((r) => r.left)),
       y = Math.min(...q.map((r) => r.top));
@@ -405,6 +413,11 @@ const guide = (() => {
   }
   const hole = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--st")) || 0; // the camera cutout
   const wrap = (q) => {
+    // Round buttons sit close to the edges: their frame gets thinner on all sides at once, so it stays round and centred on them.
+    if (q.h < 60 && q.r >= q.h / 2 - 1) {
+      const p = Math.min(q.p || 7, q.x - 3, q.y - 3, innerWidth - q.x - q.w - 3);
+      if (p >= 2) return { x: q.x - p, y: q.y - p, w: q.w + 2 * p, h: q.h + 2 * p, r: q.h / 2 + p };
+    }
     const p = q.p || 7,
       x = Math.max(6, q.x - p),
       y = Math.max(6 + hole(), q.y - p),
@@ -623,6 +636,7 @@ const guide = (() => {
       }
       busy = false;
       box.removeAttribute("aria-busy");
+      s.then?.();
       $("[data-gnext]", tip).focus({ preventScroll: true });
     } catch (x) {
       if (x === 1) console.error("guide stuck at", steps[i]?.title, here.join());

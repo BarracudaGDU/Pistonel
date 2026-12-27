@@ -3,7 +3,11 @@
 <p align="center">Actele mașinii, cu expirare, și istoricul de service. Pentru Android, în română, fără cont.</p>
 
 <p align="center">
-  <a href="https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-1.19.apk"><b>Descarcă Pistonel 1.19</b></a>
+  <a href="https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-1.20.apk"><b>Descarcă Pistonel 1.20</b></a>
+</p>
+
+<p align="center">
+  <a href="https://ko-fi.com/barracudagdu"><img src="docs/doneaza.svg" width="232" height="48" alt="Donează pe Ko-fi"></a>
 </p>
 
 <p align="center">
@@ -27,14 +31,14 @@
 
 Merge pe Android 8 sau mai nou.
 
-1. Pe telefon, descarcă [Pistonel-1.19.apk](https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-1.19.apk) (4 MB).
+1. Pe telefon, descarcă [Pistonel-1.20.apk](https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-1.20.apk) (4 MB).
 2. Deschide fișierul. Dacă telefonul întreabă, permite instalarea din browser.
 3. La o versiune nouă faci la fel; se instalează peste cea veche și datele rămân.
 
-SHA-256 al fișierului `Pistonel-1.19.apk`:
+SHA-256 al fișierului `Pistonel-1.20.apk`:
 
 ```
-144ed4de089595fc8882531f4532e7bd2b96d67a1eafcbb63742cc77bc8169b0
+4e6760af841e7d9fca3c792511dad4e9bc34c5d0ed24d0f089da2f58dbccc275
 ```
 
 Semnătura certificatului cu care e semnată aplicația (SHA-256):
@@ -51,6 +55,10 @@ Semnătura certificatului cu care e semnată aplicația (SHA-256):
 - Dacă ai pornită copia de siguranță a telefonului, Android poate include și datele aplicației în ea.
 
 Pistonel nu are legătură cu RAR, AIDA sau CNAIR.
+
+## Susține Pistonel
+
+Aplicația e gratuită și fără reclame. Dacă îți e de folos, poți dona cât vrei pe [Ko-fi](https://ko-fi.com/barracudagdu). O donație nu deblochează nimic: totul e deja în aplicație. Mâna cu inimă din colțul aplicației deschide aceeași pagină, în browser.
 
 ## Cod
 

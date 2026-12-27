@@ -12,7 +12,8 @@ ns = {"datetime": datetime}
 exec(cap[cap.index("def d(n)"):cap.index("DATA =")], ns)
 second = {**ns["ODD"][2], "id": "z"}
 DATA = {"version": 1, "me": {"last": None}, "cars": [ns["FULL"], second]}
-PAGE = open(src).read()
+# The light around the donation sign runs on its own after a page has arrived, so it stays off here.
+PAGE = open(src).read().replace("</head>", "<style>.give.give.give.give > * { animation: none !important; }</style></head>", 1)
 SH = '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell'
 HOLD = """(q) => { for (const a of document.getAnimations()) { if (a.__old) continue; const t = a.effect.getComputedTiming(); if (!isFinite(t.endTime)) { a.pause(); a.currentTime = 0; continue; } a.pause(); a.currentTime = q === 1 ? t.endTime - 0.01 : q * t.endTime; } return document.getAnimations().length; }"""
 bad = 0

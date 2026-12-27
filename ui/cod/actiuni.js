@@ -7,6 +7,13 @@ const acts = {
   me() {
     account();
   },
+  give() {
+    buzz(8);
+    sheet(
+      "Susține Pistonel",
+      `<p class="hint">Pistonel e gratuit și fără reclame. Dacă ți-e de folos, poți dona cât vrei. Nu e obligatoriu și toate funcțiile rămân la fel.</p><a class="btn press" href="${KOFI}" target="_blank" rel="noopener">${ic("give")}Donează pe Ko-fi</a><p class="note">Se deschide ko-fi.com în browser. Plata se face acolo, nu în aplicație.</p>`,
+    );
+  },
   guide() {
     shut();
     guide.open();
@@ -63,6 +70,7 @@ const acts = {
     if (calm.matches) return draw();
     $("#app").replaceChildren(face);
     roll(face);
+    shineNew();
   },
   go(v, b) {
     an = 0;

@@ -1820,6 +1820,82 @@ html.night .with9 {
 html.night .finder {
   background: #22302c;
 }
+/* The sign for a gift, in the corner of the main pages, and the light that runs around it when a page is opened. */
+.home:not(:has(.hello9)) > .skin[data-skin] {
+  right: 64px;
+}
+.home:not(:has(.hello9)) > .skin.who9 {
+  right: 116px;
+}
+.home:has(.hello9) > .give {
+  display: none;
+}
+.bar .give {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 46px;
+}
+html:root .give.give.press {
+  color: #cf1f2e;
+}
+/* Red reads on white by day and on a dark ground at night, so the button does not take the green of the page. */
+html:root:not(.night) .bar .give.give.press {
+  background: linear-gradient(#ffffff, #f3f5f9);
+  box-shadow: 0 5px 14px rgba(8, 30, 20, 0.22);
+}
+html:root.night .give.give.press {
+  color: #ff5a55;
+  background: rgba(24, 33, 30, 0.86);
+}
+.give > svg {
+  position: relative;
+}
+.give > i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  box-shadow:
+    0 0 10px 1px rgba(255, 255, 255, 0.85),
+    0 0 0 1px rgba(20, 30, 40, 0.14);
+  opacity: 0;
+  pointer-events: none;
+}
+/* The car's page holds everything on it still (.laid); this light is the one exception. */
+.give.give.shine > i {
+  animation: wave 1.6s cubic-bezier(0.2, 0.6, 0.3, 1) !important;
+}
+.give.give.shine > i + i {
+  animation-delay: 1.1s !important;
+}
+.give.give.shine > svg {
+  animation: beat 1.1s ease-in-out 2 !important;
+}
+@keyframes wave {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  45% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@keyframes beat {
+  25% {
+    transform: scale(1.16);
+  }
+  55% {
+    transform: none;
+  }
+}
+#sheet a.btn {
+  text-decoration: none;
+}
 
 </style>
 </head>
@@ -1855,6 +1931,8 @@ const P = {
   moon: "M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z",
   sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4",
   bin: "M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.9 12.500h9.200L17.500 7M10.300 10.800v5M13.700 10.800v5",
+  give:
+    "M14 10.800C11 9 9.900 7.400 9.900 5.700A2.250 2.250 0 0 1 14 4.500a2.250 2.250 0 0 1 4.100 1.200C18.100 7.400 17 9 14 10.800zM3 14.200h2.600l2.300-.8c.8-.3 1.700-.2 2.400.2l1.600.9h2.300a1.400 1.400 0 0 1 0 2.800h-3.400M14.900 16.700l4.200-1.900a1.400 1.400 0 0 1 1.300 2.500l-5.200 3c-.9.500-2 .6-3 .3l-4-1.200H3",
   back: "M14.500 6l-6 6 6 6",
   next: "M9.500 6l6 6-6 6",
   plus: "M12 5v14M5 12h14",
@@ -1991,10 +2069,10 @@ const sample = () => {
     facts: [
       ["Serie șasiu", "EXEMPLU0000000001"],
       ["Serie CIV", "X000001"],
-      ["Prima înmatriculare", "2012"],
-      ["Motor", "1.968 cm³, motorină"],
-      ["Putere", "103 kW"],
-      ["Culoare", "Șampanie"],
+      ["Prima înmatriculare", "2011"],
+      ["Motor", "1.461 cm³, motorină"],
+      ["Putere", "66 kW"],
+      ["Culoare", "Gri"],
     ],
   };
   const l = c.photos.filter((p) => p.cat === INVOICES);
@@ -2673,6 +2751,33 @@ const LOGO = `<svg class="logo9" viewBox="0 0 100 100" aria-hidden="true"><g tra
 const hello = () =>
   `<section class="hello9"><h2>${LOGO}Pistonel</h2><p>Actele, reviziile și facturile mașinii tale, la un loc.</p><button class="with9 press" data-start>Începe</button><button class="alone9 press" data-import>Adu o copie</button><p class="note">Datele stau doar pe telefonul tău. Poți salva oricând o copie, și în Google Drive.</p></section>`;
 const face9 = () => `<button class="skin who9 press" data-me aria-label="Copie de siguranță">${ic("copy")}</button>`;
+const KOFI = "https://ko-fi.com/barracudagdu";
+// The sign for a gift, in the top right corner of every main page. Two waves leave it when a page is opened.
+const give = (cls) =>
+  `<button class="${cls} give press" data-give aria-label="Susține Pistonel"><i></i><i></i>${ic("give")}</button>`;
+let shone = "",
+  shineAt = 0,
+  dimAt = 0;
+function shine(wait = 0) {
+  clearTimeout(shineAt);
+  shineAt = setTimeout(() => {
+    const [b, leaving] = $$("#app .give");
+    if (!b || calm.matches) return;
+    if (leaving || document.documentElement.classList.contains("moving")) return shine(140); // the way in is not over yet
+    clearTimeout(dimAt);
+    b.classList.remove("shine");
+    void b.offsetWidth;
+    b.classList.add("shine");
+    dimAt = setTimeout(() => b.classList.remove("shine"), 2900);
+  }, wait);
+}
+// Once for each page that is opened, after it has arrived; not when the same page is only drawn again.
+function shineNew() {
+  const place = `${k}|${view}|${an}`;
+  if (place === shone || guide.on) return;
+  shine(shone ? 750 : 1500);
+  shone = place;
+}
 const garage = () =>
   `<div class="garage">${cars.length ? cars.map(card).join("") : `<div class="first9"><b>Nicio mașină încă</b><p>Fotografiezi talonul, iar aplicația citește datele de pe el.</p></div>`}<button class="another press" data-newcar>${ic("plus")}Adaugă o mașină</button>${example ? `<p class="note">Date de exemplu, doar pentru ghid</p>` : ""}</div>`;
 // After the choice only the lower part changes: the bench stays, the welcome leaves and the cars come in.
@@ -2682,7 +2787,8 @@ function comeIn() {
     go = () => {
       lane.innerHTML = `<h1>Mașini</h1>${garage()}`;
       $(".who9")?.remove();
-      $("[data-skin]").insertAdjacentHTML("beforebegin", face9());
+      $("[data-skin]").insertAdjacentHTML("beforebegin", face9() + give("skin"));
+      if (!calm.matches) $("[data-skin]").animate([{ transform: "translateX(52px)" }, {}], { duration: 320, easing: "cubic-bezier(.2, .7, .2, 1)" });
       persist();
       guide.first();
     };
@@ -2701,7 +2807,7 @@ function account() {
   );
 }
 const home = () =>
-  `<div class="home">${me ? face9() : ""}<i class="film"></i><button class="skin press" data-skin aria-label="${night() ? "Tema deschisă" : "Tema închisă"}">${ic(night() ? "sun" : "moon")}</button><div class="lane">${me ? `<h1>Mașini</h1>${garage()}` : hello()}</div></div>`;
+  `<div class="home">${me ? face9() + give("skin") : ""}<i class="film"></i><button class="skin press" data-skin aria-label="${night() ? "Tema deschisă" : "Tema închisă"}">${ic(night() ? "sun" : "moon")}</button><div class="lane">${me ? `<h1>Mașini</h1>${garage()}` : hello()}</div></div>`;
 const count2 = (n, one, few) => `${n} ${n === 1 ? one : (n >= 20 ? "de " : "") + few}`;
 /* The two short films on the car's page: the wrench that tightens, the camera that comes into focus.
    Their first frame is on the page from the moment the page is seen, and the film goes on from exactly there, so it never jumps. */
@@ -2805,7 +2911,7 @@ async function rollOne(el, ms) {
 }
 const overview = (c) => {
   const all = paid(c);
-  return `<div class="over">${bar(c.name, c.plate, "Înapoi la mașini").replace("</header>", () => `<button class="round press" data-wipe aria-label="Șterge mașina">${ic("bin")}</button></header>`)}${dial(c)}<div class="tiles">
+  return `<div class="over">${bar(c.name, c.plate, "Înapoi la mașini").replace("</header>", () => `<button class="round press" data-wipe aria-label="Șterge mașina">${ic("bin")}</button>${give("round")}</header>`)}${dial(c)}<div class="tiles">
   <button class="panel shot0" data-go="Service">${still("cheie")}<span class="ph"><b>Service</b>${ic("next")}</span></button>
   <button class="panel" data-go="Acte"><span class="ph"><b>Acte</b>${ic("next")}</span><span class="spans">${c.docs
     .map((x, j) => ({ d: x.left, j }))
@@ -3631,7 +3737,7 @@ const steps = (c) => {
 const pageHtml = (c) =>
   an && view === "Costuri"
     ? `<div class="sub" data-name="An">${bar(String(an), "Costuri, " + c.name, "Înapoi la costuri").replace("</header>", steps(c) + "</header>")}<div class="page in">${yearHtml(c)}</div></div>`
-    : `<div class="sub" data-name="${view}">${bar(view, c.name, "Înapoi la mașină")}<div class="page in">${PAGES[view](c)}</div></div>`;
+    : `<div class="sub" data-name="${view}">${bar(view, c.name, "Înapoi la mașină").replace("</header>", () => give("round") + "</header>")}<div class="page in">${PAGES[view](c)}</div></div>`;
 const WHO = { RCA: "RCA", ITP: "ITP", Rovinietă: "Rovinieta" };
 const dialTo = (c) => {
   const j = nearest(c),
@@ -3688,6 +3794,7 @@ function draw(quiet, face) {
     setTimeout(warm, 300);
   }
   if (view !== "Acte") front = -1;
+  shineNew();
   $(".page")?.classList.add("quiet"); // a page opens with everything already in its place
 }
 function refresh() {
@@ -4554,6 +4661,13 @@ const acts = {
   me() {
     account();
   },
+  give() {
+    buzz(8);
+    sheet(
+      "Susține Pistonel",
+      `<p class="hint">Pistonel e gratuit și fără reclame. Dacă ți-e de folos, poți dona cât vrei. Nu e obligatoriu și toate funcțiile rămân la fel.</p><a class="btn press" href="${KOFI}" target="_blank" rel="noopener">${ic("give")}Donează pe Ko-fi</a><p class="note">Se deschide ko-fi.com în browser. Plata se face acolo, nu în aplicație.</p>`,
+    );
+  },
   guide() {
     shut();
     guide.open();
@@ -4610,6 +4724,7 @@ const acts = {
     if (calm.matches) return draw();
     $("#app").replaceChildren(face);
     roll(face);
+    shineNew();
   },
   go(v, b) {
     an = 0;
@@ -5063,7 +5178,7 @@ const guide = (() => {
     {
       part: "Început",
       in: [],
-      on: ".skin",
+      on: ".skin:not(.give)",
       title: "Butoanele de sus",
       keys: [
         ["Norul", "copia de siguranță a datelor"],
@@ -5081,6 +5196,14 @@ const guide = (() => {
         ["Salvează o copie", "o pui în Drive sau în telefon"],
         ["Adu o copie", "o deschizi pe orice telefon"],
       ],
+    },
+    {
+      part: "Început",
+      in: [],
+      on: ".home > .give",
+      title: "Susține aplicația",
+      text: "Pistonel e gratuit și fără reclame. Dacă ți-e de folos, din colțul acesta poți dona cât vrei, pe Ko-fi. Semnul se aprinde puțin când deschizi o pagină.",
+      then: () => shine(150),
       next: "Deschide mașina",
     },
     {
@@ -5376,7 +5499,7 @@ const guide = (() => {
   // The rectangle around everything the step lights.
   function around(s) {
     const l = $$(s).filter((e) => e.offsetWidth),
-      group = s === ".skin" || s.includes(", "),
+      group = s.startsWith(".skin") || s.includes(", "),
       q = (group ? l : l.slice(0, 1)).map((e) => e.getBoundingClientRect()),
       x = Math.min(...q.map((r) => r.left)),
       y = Math.min(...q.map((r) => r.top));
@@ -5391,6 +5514,11 @@ const guide = (() => {
   }
   const hole = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--st")) || 0; // the camera cutout
   const wrap = (q) => {
+    // Round buttons sit close to the edges: their frame gets thinner on all sides at once, so it stays round and centred on them.
+    if (q.h < 60 && q.r >= q.h / 2 - 1) {
+      const p = Math.min(q.p || 7, q.x - 3, q.y - 3, innerWidth - q.x - q.w - 3);
+      if (p >= 2) return { x: q.x - p, y: q.y - p, w: q.w + 2 * p, h: q.h + 2 * p, r: q.h / 2 + p };
+    }
     const p = q.p || 7,
       x = Math.max(6, q.x - p),
       y = Math.max(6 + hole(), q.y - p),
@@ -5609,6 +5737,7 @@ const guide = (() => {
       }
       busy = false;
       box.removeAttribute("aria-busy");
+      s.then?.();
       $("[data-gnext]", tip).focus({ preventScroll: true });
     } catch (x) {
       if (x === 1) console.error("guide stuck at", steps[i]?.title, here.join());
@@ -5748,6 +5877,7 @@ window.pistonel = {
   resume() {
     if (example) return;
     newDay();
+    shine(500);
     bellAllowed(); // back from the phone's settings
   },
   site: siteEvent,

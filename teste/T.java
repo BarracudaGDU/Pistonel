@@ -136,7 +136,10 @@ public class T {
     String name = t.saveFile(android.util.Base64.encodeToString(b("%PDF"), 0), "pdf"); assertTrue(name.endsWith(".pdf"));
     assertEquals("application/pdf", k.shouldInterceptRequest(w, q("/poze/" + name)).getMimeType());
     assertEquals(404, k.shouldInterceptRequest(w, q("/poze/..%2Fdate.json")).getStatusCode());
-    assertTrue(k.shouldOverrideUrlLoading(w, q2("https://example.com/")));
+    assertTrue(k.shouldOverrideUrlLoading(w, q2("https://example.com/"))); ShadowLooper.idleMainLooper(); assertNull(Shadows.shadowOf(a).getNextStartedActivity());
+    assertFalse(k.shouldOverrideUrlLoading(w, q("/index.html")));
+    for (String u : new String[] {"http://ko-fi.com/barracudagdu", "https://ko-fi.com.example.com/", "https://x.ko-fi.com/"}) { assertTrue(k.shouldOverrideUrlLoading(w, q2(u))); ShadowLooper.idleMainLooper(); assertNull(u, Shadows.shadowOf(a).getNextStartedActivity()); }
+    assertTrue(k.shouldOverrideUrlLoading(w, q2("https://ko-fi.com/barracudagdu"))); ShadowLooper.idleMainLooper(); Intent gift = Shadows.shadowOf(a).getNextStartedActivity(); assertEquals(Intent.ACTION_VIEW, gift.getAction()); assertEquals("https://ko-fi.com/barracudagdu", gift.getData().toString());
     t.openSite("https://example.com/", "x"); ShadowLooper.idleMainLooper(); assertNull(Shadows.shadowOf(a).getNextStartedActivity());
     t.openSite("https://www.aida.info.ro/polite-rca", "B123XYZ"); ShadowLooper.idleMainLooper(); assertEquals("www.aida.info.ro", Shadows.shadowOf(a).getNextStartedActivity().getData().getHost());
     assertEquals("B123XYZ", a.getSystemService(ClipboardManager.class).getPrimaryClip().getItemAt(0).getText().toString());
