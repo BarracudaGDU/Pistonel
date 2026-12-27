@@ -9,7 +9,7 @@ files = {}
 def serve(route):
     u = route.request.url[len(HOST):].split("?")[0]
     if u in ("/", "/index.html"): return route.fulfill(body=(UI / "index.html").read_bytes(), content_type="text/html")
-    if u.startswith("/ocr/"): n = u[5:].replace("ron.bin", "ron.gz"); return route.fulfill(body=(OCR / n).read_bytes(), content_type="text/javascript" if n.endswith("js") else "application/octet-stream")
+    if u.startswith("/ocr/"): n = u[5:]; return route.fulfill(body=(OCR / n).read_bytes(), content_type="text/javascript" if n.endswith("js") else "application/octet-stream")
     if u.startswith("/poze/") and u[6:] in files: return route.fulfill(body=files[u[6:]], content_type="image/jpeg")
     print("404", u); route.fulfill(status=404)
 def talon(p):
@@ -27,7 +27,7 @@ with sync_playwright() as p:
     data = lambda: json.loads(ev("sessionStorage.data||'{}'"))
     g.goto(HOST + "/index.html"); g.wait_for_timeout(2600)
     if part == "car":
-        shot(0); g.click("[data-start]"); g.wait_for_selector("#guide [data-gnext]"); g.wait_for_timeout(700); shot(); print("saved while the guide runs:", len(data()["cars"]), "cars"); g.click("[data-gskip]"); shot(1100)
+        shot(0); g.click("[data-tongue=ro]"); g.wait_for_selector("#guide [data-gnext]"); g.wait_for_timeout(700); shot(); print("saved while the guide runs:", len(data()["cars"]), "cars"); g.click("[data-gskip]"); shot(1100)
         g.click("[data-newcar]"); shot(); talon("/tmp/talon.jpg")
         g.set_input_files("[data-talon]", "/tmp/talon.jpg"); g.wait_for_selector(".read", timeout=45000); shot(1200); print("talon:", ev("[...document.querySelectorAll('.read input')].map(i=>i.value)"))
         g.click("#sheet .btn"); shot(2200); x = data()["cars"][0]; print(x["name"], x["plate"], x["facts"], x["photos"])
@@ -44,7 +44,7 @@ with sync_playwright() as p:
         ev("pistonel.back()"); g.wait_for_timeout(900); ev("pistonel.back()"); g.wait_for_timeout(1500); print("back out:", ev("pistonel.back()")); shot(300)
     else:
         seed = {"version": 1, "me": {"last": None}, "cars": [{"id": "a1", "name": "Golf 6", "plate": "B 123 XYZ", "km": 0, "step": 0, "facts": [], "docs": [{"end": None, "len": 365, "cost": 0, "firm": "", "seen": "", "hist": []}] * 4, "work": [], "photos": []}]}
-        g.evaluate("s=>{sessionStorage.data=s;localStorage.ghid='gata'}", json.dumps(seed)); g.reload(); shot(2600); g.click("[data-car='0']"); shot(2600); g.click(".panel[data-go='Service']"); shot(1000)
+        g.evaluate("s=>{sessionStorage.data=s;localStorage.ghid='gata';localStorage.limba='ro'}", json.dumps(seed)); g.reload(); shot(2600); g.click("[data-car='0']"); shot(2600); g.click(".panel[data-go='Service']"); shot(1000)
         g.click("[data-add='rev']"); g.wait_for_timeout(600); g.fill("[name=km]", "214860"); g.click("#sheet .btn"); g.wait_for_timeout(500); g.click("#sheet .btn"); g.wait_for_timeout(500); g.fill("[name=cost]", "780"); pathlib.Path("/tmp/f.pdf").write_bytes(b"%PDF-1.4 test"); talon("/tmp/talon2.jpg"); g.set_input_files("[multiple][data-bag]", ["/tmp/f.pdf", "/tmp/talon2.jpg"]); g.wait_for_timeout(1200); shot(0); g.click("#sheet form > .btn"); g.wait_for_timeout(1600); shot(300)
         g.click("[data-add='fix']"); g.wait_for_timeout(600); g.click(".seg label:nth-of-type(2)"); g.fill("[name=date]", iso(-400)); g.fill("[name=cost]", "1240"); g.click("#sheet form > .btn"); g.wait_for_timeout(1700); shot(); ev("pistonel.back()"); g.wait_for_timeout(600)
         x = data()["cars"][0]; print("work", [(q["date"], q["kind"], q["km"], q["cost"]) for q in x["work"]], "photos", [(q["cat"], q["src"][-4:], q["w"]) for q in x["photos"]], "step", x["step"])
@@ -52,9 +52,9 @@ with sync_playwright() as p:
         g.click("[data-editcar]"); g.wait_for_timeout(500); g.fill("[name=x0]", "WVWZZZ1KZAW000001"); shot(300); g.click("#sheet form > .btn"); g.wait_for_timeout(1500); shot(300); g.reload(); g.wait_for_timeout(2600); y = data()["cars"][0]; print("facts", y["facts"], "same after reload", y["work"] == data()["cars"][0]["work"])
         g.click("[data-car='0']"); g.wait_for_timeout(2200); g.click(".panel[data-go='Costuri']"); shot(1200); ev("pistonel.back()"); g.wait_for_timeout(900); ev("pistonel.back()"); g.wait_for_timeout(1400)
         # copies
-        g.click("[data-me]"); shot(600); full0 = ev("sessionStorage.data"); g.click("[data-export]"); ev("pistonel.copied({act:'export',ok:true})"); shot(900); print("log", ev("T.log")[-1], "me", data()["me"], "dirty", data()["dirty"]); ev("pistonel.back()"); g.wait_for_timeout(500); g.click("[data-me]"); shot(600); ev("pistonel.back()"); g.wait_for_timeout(500)
-        g.click("[data-car='0']"); g.wait_for_timeout(2200); g.click(".panel[data-go='Date']"); g.wait_for_timeout(900); g.click("[data-editcar]"); g.wait_for_timeout(500); g.click("#sheet [data-wipe]"); g.wait_for_timeout(500); g.click("[data-uncar]"); shot(1500); print("cars", len(data()["cars"])); g.click("[data-me]"); shot(600); g.click("[data-import]"); shot(500); g.click("[data-pickcopy]"); ev("s=>{sessionStorage.data=s;pistonel.copied({act:'import',ok:true})}", full0); shot(1200); print("brought back", len(data()["cars"]), data()["me"]["last"] is not None, data()["dirty"])
-        ev("()=>{sessionStorage.removeItem('data')}"); g.reload(); g.wait_for_timeout(2600); g.click("[data-import]"); shot(600); g.click("[data-pickcopy]"); ev("pistonel.copied({act:'import',ok:false})"); shot(800); ev("pistonel.back()"); g.wait_for_timeout(500); g.click("[data-import]"); g.wait_for_timeout(500); ev("s=>{sessionStorage.data=s;pistonel.copied({act:'import',ok:true})}", full0); g.wait_for_timeout(900); ev("pistonel.back()"); shot(900); print("new phone", len(data()["cars"]), g.locator(".car").count())
+        g.click("[data-setup]"); shot(600); full0 = ev("sessionStorage.data"); g.click("[data-export]"); ev("pistonel.copied({act:'export',ok:true})"); shot(900); print("log", ev("T.log")[-1], "me", data()["me"], "dirty", data()["dirty"]); ev("pistonel.back()"); shot(600); ev("pistonel.back()"); g.wait_for_timeout(700)
+        g.click("[data-car='0']"); g.wait_for_timeout(2200); g.click(".panel[data-go='Date']"); g.wait_for_timeout(900); g.click("[data-editcar]"); g.wait_for_timeout(500); g.click("#sheet [data-wipe]"); g.wait_for_timeout(500); g.click("[data-uncar]"); shot(1500); print("cars", len(data()["cars"])); g.click("[data-setup]"); shot(600); g.click("[data-import]"); shot(500); g.click("[data-pickcopy]"); ev("s=>{sessionStorage.data=s;pistonel.copied({act:'import',ok:true})}", full0); shot(1200); print("brought back", len(data()["cars"]), data()["me"]["last"] is not None, data()["dirty"])
+        ev("()=>{sessionStorage.removeItem('data')}"); g.reload(); g.wait_for_timeout(2600); g.click("[data-tongue=ro]"); g.wait_for_timeout(1200); g.click("[data-setup]"); g.wait_for_timeout(700); g.click("[data-import]"); shot(600); g.click("[data-pickcopy]"); ev("pistonel.copied({act:'import',ok:false})"); shot(800); ev("pistonel.back()"); g.wait_for_timeout(500); g.click("[data-import]"); g.wait_for_timeout(500); ev("s=>{sessionStorage.data=s;pistonel.copied({act:'import',ok:true})}", full0); g.wait_for_timeout(900); ev("pistonel.back()"); shot(900); print("new phone", len(data()["cars"]), g.locator(".car").count())
         old = json.loads(full0); old["me"] = {"name": "ana", "mail": "x", "auto": True, "last": None}; ev("s=>{sessionStorage.data=s}", json.dumps(old)); g.reload(); g.wait_for_timeout(2300); print("from 1.0", g.locator(".car").count())
     print("over", ev("document.documentElement.scrollWidth-innerWidth")); b.close()
 subprocess.run(["montage", *fs, "-tile", "9x", "-resize", "31%", "-geometry", "+5+5", "-background", "#777", O + ".jpg"])

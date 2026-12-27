@@ -27,9 +27,9 @@ with sync_playwright() as p:
     def tap(s): g.click(s)
     def esc(): g.evaluate("pistonel.back()"); g.wait_for_timeout(60)
     def down(): g.evaluate("document.querySelector('.page,.lane')?.scrollTo(0,1e5)")
-    if kind == "new": shot("hello"); tap("[data-import]"); shot("adu"); esc(); g.evaluate("localStorage.ghid='gata'"); tap("[data-start]"); shot("gol"); tap("[data-newcar]"); shot("nou"); tap("[data-manual]"); shot("scris"); esc(); tap("[data-me]"); shot("copie"); esc()
+    if kind == "new": shot("hello"); g.evaluate("localStorage.ghid='gata'"); tap("[data-tongue=%s]" % (sys.argv[7] if len(sys.argv) > 7 else "ro")); shot("gol"); tap("[data-newcar]"); shot("nou"); tap("[data-manual]"); shot("scris"); esc(); tap("[data-setup]"); shot("setari"); down(); shot("setari-jos"); esc()
     else:
-        g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata'}", json.dumps(DATA)); g.reload(); shot("start"); down(); shot("start-jos")
+        g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata';localStorage.limba='%s'}" % (sys.argv[7] if len(sys.argv) > 7 else 'ro'), json.dumps(DATA)); g.reload(); shot("start"); down(); shot("start-jos")
         for i in range(len(DATA["cars"])):
             t = f"m{i}-"; tap(f"[data-car='{i}']"); shot(t+"vedere"); tap(".panel[data-go='Service']"); shot(t+"service"); down(); shot(t+"service-jos")
             for q in ("log","fixlog"):
@@ -49,6 +49,6 @@ with sync_playwright() as p:
             esc(); tap(".panel[data-go='Date']"); shot(t+"date"); down(); shot(t+"date-jos"); tap("[data-shoot]"); shot(t+"foto"); esc()
             for q in range(g.locator("[data-cats].cat").count()): tap(f"[data-cats].cat >> nth={q}"); shot(t+f"cat{q}"); esc()
             tap("[data-editcar]"); shot(t+"edit"); esc(); esc(); esc()
-        g.evaluate("document.querySelector('.lane').scrollTo(0,0)"); tap("[data-me]"); shot("copie"); esc()
+        g.evaluate("document.querySelector('.lane').scrollTo(0,0)"); tap("[data-setup]"); shot("setari"); down(); shot("setari-jos"); esc()
     pathlib.Path(str(out)+".used.json").write_text(json.dumps(g.evaluate("[...__u]"))); print(out.name, n[0], "captures")
     for a, q in low: print("  ", a, q)

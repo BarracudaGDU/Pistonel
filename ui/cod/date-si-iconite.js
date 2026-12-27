@@ -1,5 +1,4 @@
 /* ---------- data ---------- */
-const M = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sept", "oct", "nov", "dec"];
 // The day the page counts from. It changes only in newDay(), together with everything that is counted from it.
 let today = new Date();
 today.setHours(12, 0, 0, 0);
@@ -8,16 +7,23 @@ const at = (n) => {
   d.setDate(d.getDate() + n);
   return d;
 };
-const full = (d) => `${d.getDate()} ${M[d.getMonth()]} ${d.getFullYear()}`;
-const nr = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ".");
+// 18 mai 2027, and in Hungarian 2027. máj. 18. The long ones have the whole name of the month.
+const short = (d, m = M[d.getMonth()]) => (lang === "hu" ? `${m} ${d.getDate()}.` : `${d.getDate()} ${m}`),
+  dated = (d, day) => (lang === "hu" ? `${d.getFullYear()}. ${day}` : `${day} ${d.getFullYear()}`),
+  full = (d) => dated(d, short(d)),
+  shortL = (d) => short(d, MON(d.getMonth())),
+  fullL = (d) => dated(d, shortL(d));
+const nr = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, lang === "hu" ? "\u00a0" : ".");
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const zile = (n) => (n === 1 ? "zi" : n >= 20 && (n % 100 === 0 || n % 100 >= 20) ? "de zile" : "zile");
+const zile = (n) => tr(n === 1 ? "zi" : n >= 20 && (n % 100 === 0 || n % 100 >= 20) ? "de zile" : "zile");
 const DOCS = ["ITP", "RCA", "Rovinietă"];
 const P = {
   copy: "M7.200 18.500a4.300 4.300 0 0 1-.5-8.570 5.600 5.600 0 0 1 10.800-1.100 4.850 4.850 0 0 1-.4 9.670M12 20.500v-8M9 15.300l3-3 3 3",
   clip: "M19.5 11.2l-7.6 7.6a4.6 4.6 0 0 1-6.5-6.5l7.9-7.9a3.1 3.1 0 0 1 4.4 4.4l-7.9 7.9a1.5 1.5 0 0 1-2.2-2.2l7.2-7.2",
   doc: "M7 3.5h6.5L18 8v10.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2zM13.2 3.6V8.3H18M8.5 13h6M8.5 16.5h4",
   close: "M7 7l10 10M17 7L7 17",
+  gear:
+    "M10.16 5.35L10.48 3.13L13.52 3.13L13.84 5.35L15.40 6.00L17.20 4.65L19.35 6.80L18.00 8.60L18.65 10.16L20.87 10.48L20.87 13.52L18.65 13.84L18.00 15.40L19.35 17.20L17.20 19.35L15.40 18.00L13.84 18.65L13.52 20.87L10.48 20.87L10.16 18.65L8.60 18.00L6.80 19.35L4.65 17.20L6.00 15.40L5.35 13.84L3.13 13.52L3.13 10.48L5.35 10.16L6.00 8.60L4.65 6.80L6.80 4.65L8.60 6.00zM12 9.100a2.900 2.900 0 1 0 0 5.800 2.900 2.900 0 0 0 0-5.800z",
   moon: "M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z",
   sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4",
   bin: "M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.9 12.500h9.200L17.500 7M10.300 10.800v5M13.700 10.800v5",
@@ -83,26 +89,26 @@ let cars = [];
 // A made-up car, shown only while the guide runs.
 const sample = () => {
   const c = {
-    name: "Mașină de exemplu",
+    name: tr("Mașină de exemplu"),
     plate: "B 000 EXE",
     km: 0,
     next: 0,
     step: 10000,
     docs: [
-      doc(143, 180, "Stația din cartier", [
-        [222, 160, "Stația din cartier"],
+      doc(143, 180, tr("Stația din cartier"), [
+        [222, 160, tr("Stația din cartier")],
         [952, 140, ""],
         [1682, 120, ""],
         [2412, 110, ""],
         [3142, 100, ""],
       ]),
-      doc(12, 940, "Asigurător 1", [
-        [353, 870, "Asigurător 1"],
-        [718, 1120, "Asigurător 2"],
-        [1083, 980, "Asigurător 2"],
-        [1448, 860, "Asigurător 1"],
-        [1813, 790, "Asigurător 1"],
-        [2178, 740, "Asigurător 1"],
+      doc(12, 940, tr("Asigurător 1"), [
+        [353, 870, tr("Asigurător 1")],
+        [718, 1120, tr("Asigurător 2")],
+        [1083, 980, tr("Asigurător 2")],
+        [1448, 860, tr("Asigurător 1")],
+        [1813, 790, tr("Asigurător 1")],
+        [2178, 740, tr("Asigurător 1")],
         [2543, 690, ""],
         [2908, 650, ""],
         [3273, 620, ""],
@@ -120,17 +126,17 @@ const sample = () => {
       ]),
     ],
     work: [
-      work(158, "Revizie", 207700, 780, "Service-ul meu", "Ulei, Filtru ulei, Filtru aer, Filtru habitaclu"),
-      work(246, "Frâne", 203900, 1240, "Service-ul meu", "Plăcuțe și discuri față"),
+      work(158, "Revizie", 207700, 780, tr("Service-ul meu"), "Ulei, Filtru ulei, Filtru aer, Filtru habitaclu"),
+      work(246, "Frâne", 203900, 1240, tr("Service-ul meu"), tr("Plăcuțe și discuri față")),
       work(402, "Baterie", 197200, 620, "", "70 Ah"),
-      work(523, "Revizie", 192700, 690, "Service-ul meu", "Ulei, Filtru ulei"),
-      work(655, "Distribuție", 186400, 2350, "Service-ul meu", "Kit cu pompă de apă"),
+      work(523, "Revizie", 192700, 690, tr("Service-ul meu"), "Ulei, Filtru ulei"),
+      work(655, "Distribuție", 186400, 2350, tr("Service-ul meu"), tr("Kit cu pompă de apă")),
       work(890, "Revizie", 176800, 1180, "", "Ulei, Filtru ulei, Filtru aer, Filtru combustibil"),
-      work(1150, "Anvelope", 166000, 2080, "", "Patru anvelope de iarnă"),
+      work(1150, "Anvelope", 166000, 2080, "", tr("Patru anvelope de iarnă")),
       work(1255, "Revizie", 161900, 590, "", "Ulei, Filtru ulei"),
       work(1480, "Frâne", 152900, 980),
       work(1620, "Revizie", 147300, 720, "", "Ulei, Filtru ulei, Filtru aer, Filtru combustibil"),
-      work(1800, "Altceva", 141000, 1450, "", "Ambreiaj"),
+      work(1800, "Altceva", 141000, 1450, "", tr("Ambreiaj")),
       work(1990, "Revizie", 133100, 540, "", "Ulei, Filtru ulei"),
       work(2350, "Revizie", 121800, 860, "", "Ulei, Filtru ulei, Filtru aer, Filtru combustibil"),
       work(2590, "Anvelope", 112000, 1760),
@@ -140,11 +146,11 @@ const sample = () => {
       work(3240, "Distribuție", 87500, 1900),
       work(3450, "Revizie", 79400, 440, "", "Ulei, Filtru ulei"),
       work(3810, "Revizie", 71800, 690, "", "Ulei, Filtru ulei, Filtru aer, Filtru combustibil"),
-      work(3930, "Frâne", 66100, 760, "", "Plăcuțe spate"),
+      work(3930, "Frâne", 66100, 760, "", tr("Plăcuțe spate")),
       work(4120, "Anvelope", 58900, 1320),
       work(4170, "Revizie", 57300, 410, "", "Ulei, Filtru ulei"),
       work(4530, "Revizie", 44200, 520, "", "Ulei, Filtru ulei"),
-      work(4640, "Altceva", 39800, 390, "", "Bujii incandescente"),
+      work(4640, "Altceva", 39800, 390, "", tr("Bujii incandescente")),
       work(4890, "Revizie", 30100, 340, "", "Ulei, Filtru ulei"),
       work(5250, "Revizie", 15200, 360),
     ],
@@ -160,9 +166,9 @@ const sample = () => {
       ["Serie șasiu", "EXEMPLU0000000001"],
       ["Serie CIV", "X000001"],
       ["Prima înmatriculare", "2011"],
-      ["Motor", "1.461 cm³, motorină"],
+      ["Motor", tr("1.461 cm³, motorină")],
       ["Putere", "66 kW"],
-      ["Culoare", "Gri"],
+      ["Culoare", tr("Gri")],
     ],
   };
   const l = c.photos.filter((p) => p.cat === INVOICES);

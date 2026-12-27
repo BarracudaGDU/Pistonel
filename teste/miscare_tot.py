@@ -26,7 +26,7 @@ with sync_playwright() as p:
     g.add_init_script("window.Telefon={siteOpen(){},sitePlace(){},siteRun(){},siteClose(){},top:()=>31,corner:()=>false,load:()=>sessionStorage.d||'',save(s){sessionStorage.d=s;return true},night:()=>%s,bars(){},clean(){},askNotify(){},openSite(){},openFile(){},exportCopy(){},importCopy(){},saveFile(){return 'x.jpg'}}" % ("true" if sch == "dark" else "false"))
     g.route("**/*", lambda r: r.fulfill(body=PAGE if r.request.url.endswith("/") else "", content_type="text/html"))
     g.goto("https://x.test/")
-    g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata'}", json.dumps(DATA))
+    g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata';localStorage.limba='%s'}" % (sys.argv[8] if len(sys.argv) > 8 else 'ro'), json.dumps(DATA))
     g.reload()
     g.wait_for_timeout(4200)
     shot = lambda: Image.open(io.BytesIO(g.screenshot())).convert("RGB")
@@ -80,8 +80,8 @@ with sync_playwright() as p:
     back = "() => pistonel.back()"
     esc = lambda name: step(name, "(" + back + ")()")
     if "a" in part:
-        step("tema", "[data-skin]"); step("tema-inapoi", "[data-skin]")
-        step("copie", "[data-me]"); esc("copie-inchis")
+        step("setari", "[data-setup]"); step("tema", ".setup label:has([value=noapte])" if sch == "light" else ".setup label:has([value=zi])"); step("tema-inapoi", ".setup label:has([value=tel])"); step("limba", ".setup label:has([value=hu])"); step("limba-inapoi", ".setup label:has([value=ro])"); esc("setari-inchis")
+
         step("masina", "[data-car='0']", 3500); esc("acasa")
         step("masina2", "[data-car='1']", 3500); esc("acasa2")
         g.evaluate("document.querySelector('.lane').scrollTo(0, 90)"); g.wait_for_timeout(200)

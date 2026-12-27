@@ -43,9 +43,9 @@ const pack = () => ({
       plan9 = (x) => ({ days: bellDays(x), from: x.from });
     return [
       ...c.docs.flatMap((d, i) =>
-        d.left == null ? [] : [{ id: `${c.id}-${i}`, name: DOCS[i], text, date: isoOf(at(d.left)), service: false, ...plan9(d) }],
+        d.left == null ? [] : [{ id: `${c.id}-${i}`, name: tr(DOCS[i]), text, date: isoOf(at(d.left)), service: false, ...plan9(d) }],
       ),
-      ...(last ? [{ id: `${c.id}-rev`, name: "Revizie", text, date: isoOf(at(365 - last.ago)), service: true, ...plan9(c) }] : []),
+      ...(last ? [{ id: `${c.id}-rev`, name: tr("Revizie"), text, date: isoOf(at(365 - last.ago)), service: true, ...plan9(c) }] : []),
     ];
   }),
 });
@@ -117,8 +117,8 @@ function persist() {
   if (changed) dirty = o.dirty = true;
   if (!tel.save(JSON.stringify(o))) {
     sheet(
-      "Nu am putut salva",
-      `<p class="hint">Telefonul nu a scris datele, poate nu mai are loc. Eliberează puțin spațiu și încearcă din nou.</p>`,
+      tr("Nu am putut salva"),
+      `<p class="hint">${tr("Telefonul nu a scris datele, poate nu mai are loc. Eliberează puțin spațiu și încearcă din nou.")}</p>`,
     );
     return false;
   }
@@ -287,9 +287,9 @@ function parseTalon(text) {
     civ ? civ[1] + civ[2] : "",
     String(first?.[1] || (years.length ? Math.min(...years) : "")),
     cc ? `${nr(+cc[1])} cm³` : "",
-    fuel?.[1] || "",
+    fuel ? tr(fuel[1]) : "",
     kw ? `${+kw[1]} kW` : "",
-    tint ? SAY[tint] || tint : "",
+    tint ? tr(SAY[tint] || tint) : "",
     certIn(text),
   ];
 }

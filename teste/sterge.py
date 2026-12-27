@@ -15,7 +15,7 @@ def run(b, calm):
     g.add_init_script(M); g.route("**/*", lambda r: r.fulfill(body=PX, content_type="image/jpeg") if "/poze/" in r.request.url else r.fulfill(body=H, content_type="text/html")); g.goto("https://x.test/")
     D = lambda: json.loads(g.evaluate("sessionStorage.d")); w = g.wait_for_timeout; n = [0]; tag = f"{sch}-{'c' if calm else 'm'}"
     def shot(): g.screenshot(path=f"/tmp/del-{W}-{tag}-{n[0]}.png"); n[0] += 1
-    g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata'}", json.dumps(S)); g.reload(); w(500 if calm else 2600)
+    g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata';localStorage.limba='ro'}", json.dumps(S)); g.reload(); w(500 if calm else 2600)
     g.click("[data-car='1']"); w(400 if calm else 3000); shot(); g.click(".over [data-wipe]"); w(600); shot()
     t = g.inner_text("#sheet"); ck(tag + " says what goes", all(x in t for x in ("Volkswagen <Golf> Variant Comfortline", "RCA", "ITP", "2 lucrări", "1 document")) and "Rovinietă" not in t, t.replace("\n", " | "))
     ck(tag + " nothing wide", g.evaluate("document.querySelector('#sheet').scrollWidth<=innerWidth&&[...document.querySelectorAll('.over *:not(.give > i)')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)"))

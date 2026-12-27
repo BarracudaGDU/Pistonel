@@ -16,13 +16,13 @@ const card = (c, i) => {
     l = level(d);
   const main =
     d == null
-      ? `<span class="due"><em>Acte</em><span class="n">Adaugă datele</span></span>`
-      : `<span class="due ${l}"><em>${DOCS[j]}</em>${d > 0 ? `<span class="n"><b>${nr(d)}</b> ${zile(d)}</span>` : `<span class="n">${d < 0 ? "A expirat" : "Expiră azi"}</span>`}<i>${Array.from({ length: 12 }, (_, q) => `<u class="${d > q * 30.4 ? "lit" : ""}" style="--q:${q}"></u>`).join("")}</i></span>`;
+      ? `<span class="due"><em>${tr("Acte")}</em><span class="n">${tr("Adaugă datele")}</span></span>`
+      : `<span class="due ${l}"><em>${tr(DOCS[j])}</em>${d > 0 ? `<span class="n"><b>${nr(d)}</b> ${zile(d)}</span>` : `<span class="n">${d < 0 ? tr("A expirat") : tr("Expiră azi")}</span>`}<i>${Array.from({ length: 12 }, (_, q) => `<u class="${d > q * 30.4 ? "lit" : ""}" style="--q:${q}"></u>`).join("")}</i></span>`;
   const rest = c.docs
     .map((x, q) => ({ x, q }))
     .filter((o) => o.q !== j)
     .sort((m, n) => (m.x.left ?? 1e6) - (n.x.left ?? 1e6));
-  return `<button class="car" data-car="${i}" style="--i:${i}"><span class="head"><span class="who"><strong>${esc(c.name)}</strong><small>${esc(c.plate)}</small></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L16 8M9.500 8H16V14.500"/></svg></span></span><span class="split">${main}<span class="later">${rest.map((o) => `<span class="${level(o.x.left)}"><small>${DOCS[o.q]}</small><b>${o.x.left == null ? "–" : full(at(o.x.left)).replace(/ \d{4}$/, "")}</b></span>`).join("")}</span></span></button>`;
+  return `<button class="car" data-car="${i}" style="--i:${i}"><span class="head"><span class="who"><strong>${esc(c.name)}</strong><small>${esc(c.plate)}</small></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L16 8M9.500 8H16V14.500"/></svg></span></span><span class="split">${main}<span class="later">${rest.map((o) => `<span class="${level(o.x.left)}"><small>${tr(DOCS[o.q])}</small><b>${o.x.left == null ? "–" : short(at(o.x.left))}</b></span>`).join("")}</span></span></button>`;
 };
 // The deleted car is still in the list when the view comes back; then its card leaves and the ones below move up.
 function cardLeaves(c, i) {
@@ -52,30 +52,29 @@ function cardLeaves(c, i) {
       easing: "cubic-bezier(.3, 0, .15, 1)",
     });
 }
-// Light or dark: it follows the phone until the person picks one with the button on the first page.
+// Light or dark: it follows the phone until the person picks one in the settings.
 const night = () => document.documentElement.classList.contains("night");
 const skinTo = (on) => {
   document.documentElement.classList.toggle("night", on);
   window.Telefon.bars(on);
-  const b = $("[data-skin]");
-  if (b) {
-    b.innerHTML = ic(on ? "sun" : "moon");
-    b.setAttribute("aria-label", on ? "Tema deschisă" : "Tema închisă");
-  }
 };
-// Null until the welcome page is left; after that it holds when the last copy was made.
+// Null until the first page is left; after that it holds when the last copy was made.
 let me = null;
 const clock9 = (d) =>
-  `${full(d) === full(new Date()) ? "azi" : full(d)}, la ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  tr("{0}, la {1}", full(d) === full(new Date()) ? tr("azi") : full(d), `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
 setTimeout(() => document.documentElement.classList.add("lit5"), 2400); // the lamp is switched on once
 const LOGO = `<svg class="logo9" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(-1 3) rotate(38 50 50) translate(50 46) scale(1.180) translate(-50 -46)"><g class="pump"><path d="M44.500 50H55.500L57.500 66H42.500z" fill="#232a35"/><circle cx="50" cy="72" r="7.800" fill="none" stroke="#232a35" stroke-width="6.200"/><rect x="28" y="19" width="44" height="35" rx="6.500" fill="#232a35"/><rect x="27" y="25.700" width="46" height="2.800" fill="#f1f4f8"/><rect x="27" y="32" width="46" height="2.800" fill="#f1f4f8"/><circle cx="50" cy="44" r="4.400" fill="#f1f4f8"/></g></g></svg>`;
+// The first thing the app asks. After an update it asks once too, and then shows the cars that are already there.
+const ready9 = () => me && picked;
 const hello = () =>
-  `<section class="hello9"><h2>${LOGO}Pistonel</h2><p>Actele, reviziile și facturile mașinii tale, la un loc.</p><button class="with9 press" data-start>Începe</button><button class="alone9 press" data-import>Adu o copie</button><p class="note">Datele stau doar pe telefonul tău. Poți salva oricând o copie, și în Google Drive.</p></section>`;
-const face9 = () => `<button class="skin who9 press" data-me aria-label="Copie de siguranță">${ic("copy")}</button>`;
+  `<section class="hello9"><h2>${LOGO}Pistonel</h2><p><span lang="ro">Alege limba</span><span lang="hu">Válassz nyelvet</span></p>${Object.entries(LANGS)
+    .map(([l, n]) => `<button class="with9 press" data-tongue="${l}" lang="${l}">${n}</button>`)
+    .join("")}</section>`;
+const gear = () => `<button class="skin press" data-setup aria-label="${tr("Setări")}">${ic("gear")}</button>`;
 const KOFI = "https://ko-fi.com/barracudagdu";
 // The sign for a gift, in the top right corner of every main page. Two waves leave it when a page is opened.
 const give = (cls) =>
-  `<button class="${cls} give press" data-give aria-label="Susține Pistonel"><i></i><i></i>${ic("give")}</button>`;
+  `<button class="${cls} give press" data-give aria-label="${tr("Susține Pistonel")}"><i></i><i></i>${ic("give")}</button>`;
 let shone = "",
   shineAt = 0,
   dimAt = 0;
@@ -100,16 +99,15 @@ function shineNew() {
   shone = place;
 }
 const garage = () =>
-  `<div class="garage">${cars.length ? cars.map(card).join("") : `<div class="first9"><b>Nicio mașină încă</b><p>Fotografiezi talonul, iar aplicația citește datele de pe el.</p></div>`}<button class="another press" data-newcar>${ic("plus")}Adaugă o mașină</button>${example ? `<p class="note">Date de exemplu, doar pentru ghid</p>` : ""}</div>`;
+  `<div class="garage">${cars.length ? cars.map(card).join("") : `<div class="first9"><b>${tr("Nicio mașină încă")}</b><p>${tr("Fotografiezi talonul, iar aplicația citește datele de pe el.")}</p></div>`}<button class="another press" data-newcar>${ic("plus")}${tr("Adaugă o mașină")}</button>${example ? `<p class="note">${tr("Date de exemplu, doar pentru ghid")}</p>` : ""}</div>`;
 // After the choice only the lower part changes: the bench stays, the welcome leaves and the cars come in.
 function comeIn() {
   const lane = $(".lane"),
     old = $(".hello9", lane),
     go = () => {
-      lane.innerHTML = `<h1>Mașini</h1>${garage()}`;
-      $(".who9")?.remove();
-      $("[data-skin]").insertAdjacentHTML("beforebegin", face9() + give("skin"));
-      if (!calm.matches) $("[data-skin]").animate([{ transform: "translateX(52px)" }, {}], { duration: 320, easing: "cubic-bezier(.2, .7, .2, 1)" });
+      lane.innerHTML = `<h1>${tr("Mașini")}</h1>${garage()}`;
+      $(".home").insertAdjacentHTML("beforeend", give("skin") + gear());
+      if (!calm.matches) $$(".home > .skin").forEach((e) => e.animate([{ opacity: 0 }, {}], { duration: 320, easing: "ease-out" }));
       persist();
       guide.first();
     };
@@ -117,19 +115,41 @@ function comeIn() {
   old.inert = true;
   old.animate([{}, { opacity: 0, transform: "translateY(26px)" }], { duration: 260, easing: "ease-in", fill: "forwards" }).onfinish = go;
 }
+/* The settings lie over the first page, so the bench under them stays as it was. */
+let setup = false;
 // A copy is one file with everything in it. The phone's own file picker decides where it goes: Drive, the phone, a card.
 const FINDDRIVE = "Pentru Google Drive, deschide meniul din stânga sus și alege Drive.";
-function account() {
+const copyBox = () => {
   const docs = cars.reduce((a, c) => a + c.photos.length, 0);
-  sheet(
-    "Copie de siguranță",
-    `<p class="hint">Un singur fișier cu tot ce ai aici, inclusiv pozele și PDF-urile. ${FINDDRIVE}</p><div class="box"><div class="fact"><span>Ultima copie</span><b data-last>${me.last ? clock9(me.last) : "încă nu"}</b></div>${me.last ? `<div class="fact"><span>De atunci</span><b>${dirty ? "ai schimbat date" : "nimic nou"}</b></div>` : ""}<div class="fact"><span>Cuprinde</span><b>${count2(cars.length, "mașină", "mașini")}, ${count2(docs, "document", "documente")}</b></div></div>
-    <div class="keep9"><button class="btn press" data-export>Salvează o copie</button><button class="btn ghost press" data-import>Adu o copie</button></div><button class="btn ghost press" data-guide>Arată-mi cum funcționează</button><p class="brand9">${LOGO}Pistonel</p>`,
-  );
-}
+  return `<h2>${tr("Copie de siguranță")}</h2><p class="hint">${tr("Un singur fișier cu tot ce ai aici, inclusiv pozele și PDF-urile. {0}", tr(FINDDRIVE))}</p><div class="fact"><span>${tr("Ultima copie")}</span><b data-last>${me.last ? clock9(me.last) : tr("încă nu")}</b></div>${me.last ? `<div class="fact"><span>${tr("De atunci")}</span><b>${tr(dirty ? "ai schimbat date" : "nimic nou")}</b></div>` : ""}<div class="fact"><span>${tr("Cuprinde")}</span><b>${count2(cars.length, "mașină", "mașini")}, ${count2(docs, "document", "documente")}</b></div><div class="keep9"><button class="btn press" data-export>${tr("Salvează o copie")}</button><button class="btn ghost press" data-import>${tr("Adu o copie")}</button></div>`;
+};
+// "tel" follows the phone, for as long as nothing else is picked.
+const themeNow = () => {
+  try {
+    return localStorage.getItem("tema") || "tel";
+  } catch {
+    return night() ? "noapte" : "zi";
+  }
+};
+const THEMES = [
+  ["tel", "Ca telefonul"],
+  ["zi", "Zi"],
+  ["noapte", "Noapte"],
+];
+const setupHtml = () =>
+  `<div class="sub setup">${bar(tr("Setări"), "Pistonel", tr("Înapoi la mașini"))}<div class="page in quiet">
+  <section class="box"><h2>${tr("Limba")}</h2>${seg("limba", Object.entries(LANGS), lang)}</section>
+  <section class="box"><h2>${tr("Tema")}</h2>${seg(
+    "tema",
+    THEMES.map(([v, n]) => [v, tr(n)]),
+    themeNow(),
+  )}</section>
+  <section class="box copy9">${copyBox()}</section>
+  <div class="duo9"><button class="did plain press" data-guide>${tr("Arată-mi cum funcționează")}</button></div><p class="brand9">${LOGO}Pistonel</p></div></div>`;
+const laneHtml = () => (ready9() ? `<h1>${tr("Mașini")}</h1>${garage()}` : hello());
 const home = () =>
-  `<div class="home">${me ? face9() + give("skin") : ""}<i class="film"></i><button class="skin press" data-skin aria-label="${night() ? "Tema deschisă" : "Tema închisă"}">${ic(night() ? "sun" : "moon")}</button><div class="lane">${me ? `<h1>Mașini</h1>${garage()}` : hello()}</div></div>`;
-const count2 = (n, one, few) => `${n} ${n === 1 ? one : (n >= 20 ? "de " : "") + few}`;
+  `<div class="home">${ready9() ? give("skin") + gear() : ""}<i class="film"></i><div class="lane">${laneHtml()}</div></div>`;
+const count2 = (n, one, few) => (lang === "hu" ? `${n} ${tr(one)}` : `${n} ${n === 1 ? one : (n >= 20 ? "de " : "") + few}`);
 /* The two short films on the car's page: the wrench that tightens, the camera that comes into focus.
    Their first frame is on the page from the moment the page is seen, and the film goes on from exactly there, so it never jumps. */
 const FILMS = IMAGES.films,
@@ -232,18 +252,18 @@ async function rollOne(el, ms) {
 }
 const overview = (c) => {
   const all = paid(c);
-  return `<div class="over">${bar(c.name, c.plate, "Înapoi la mașini").replace("</header>", () => `<button class="round press" data-wipe aria-label="Șterge mașina">${ic("bin")}</button>${give("round")}</header>`)}${dial(c)}<div class="tiles">
-  <button class="panel shot0" data-go="Service">${still("cheie")}<span class="ph"><b>Service</b>${ic("next")}</span></button>
-  <button class="panel" data-go="Acte"><span class="ph"><b>Acte</b>${ic("next")}</span><span class="spans">${c.docs
+  return `<div class="over">${bar(c.name, c.plate, tr("Înapoi la mașini")).replace("</header>", () => `<button class="round press" data-wipe aria-label="${tr("Șterge mașina")}">${ic("bin")}</button>${give("round")}</header>`)}${dial(c)}<div class="tiles">
+  <button class="panel shot0" data-go="Service">${still("cheie")}<span class="ph"><b>${tr("Service")}</b>${ic("next")}</span></button>
+  <button class="panel" data-go="Acte"><span class="ph"><b>${tr("Acte")}</b>${ic("next")}</span><span class="spans">${c.docs
     .map((x, j) => ({ d: x.left, j }))
     .sort((p, q) => (p.d ?? 1e6) - (q.d ?? 1e6))
     .map(
       ({ d, j }, q) =>
-        `<span class="${level(d)}" style="--w:${d == null ? 0 : Math.max(0, Math.min(1, d / 365))};--q:${q}"><em>${DOCS[j]}</em><b>${d == null ? "adaugă" : d < 0 ? "expirat" : d === 0 ? "azi" : d <= 30 ? `${d} ${zile(d)}` : full(at(d)).replace(/ \d{4}$/, "")}</b></span>`,
+        `<span class="${level(d)}" style="--w:${d == null ? 0 : Math.max(0, Math.min(1, d / 365))};--q:${q}"><em>${tr(DOCS[j])}</em><b>${d == null ? tr("adaugă") : d < 0 ? tr("expirat") : d === 0 ? tr("azi") : d <= 30 ? `${d} ${zile(d)}` : short(at(d))}</b></span>`,
     )
     .join("")}</span></button>
-  <button class="panel" data-go="Costuri"><span class="ph"><b>Costuri</b>${ic("next")}</span>${months12(last12(all))}<small><b>${nr(total(all))} lei</b> în total</small></button>
-  <button class="panel shot0" data-go="Date">${still("aparat")}<span class="ph"><b>Date</b>${ic("next")}</span></button></div></div>`;
+  <button class="panel" data-go="Costuri"><span class="ph"><b>${tr("Costuri")}</b>${ic("next")}</span>${months12(last12(all))}<small>${tr("<b>{0} lei</b> în total", nr(total(all)))}</small></button>
+  <button class="panel shot0" data-go="Date">${still("aparat")}<span class="ph"><b>${tr("Date")}</b>${ic("next")}</span></button></div></div>`;
 };
 
 const isRev = (w) => w.kind === "Revizie";
@@ -269,5 +289,5 @@ const spentNow = (fix) => {
   const y = today.getFullYear(),
     l = fix.filter((w) => yearOf(w) === y),
     kinds = [...new Set(l.map((w) => w.kind))].slice(0, total(l) >= 1e4 ? 1 : 3);
-  return `<div class="due year0"><span class="n"><b>${num(total(l))}</b> lei</span><em>${l.length ? `${count2(l.length, "reparație", "reparații")} în ${y}` : `nicio reparație în ${y}`}</em>${kinds.length ? `<span class="heap n${kinds.length}">${kinds.map(pic).join("")}</span>` : ""}</div>`;
+  return `<div class="due year0"><span class="n"><b>${num(total(l))}</b> ${tr("lei")}</span><em>${l.length ? tr("{0} în {1}", count2(l.length, "reparație", "reparații"), y) : tr("nicio reparație în {0}", y)}</em>${kinds.length ? `<span class="heap n${kinds.length}">${kinds.map(pic).join("")}</span>` : ""}</div>`;
 };

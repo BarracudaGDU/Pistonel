@@ -220,10 +220,10 @@ function siteGo(i) {
   Object.assign(site, { i: +i, first: null, found: "", cert: "", went: false, asks: 0 });
   const next =
       list.length > 1
-        ? `<button class="jump9 press" data-sitego="${list[n + 1] ?? -1}">${n + 1 < list.length ? "Sari" : "Gata"}</button>`
+        ? `<button class="jump9 press" data-sitego="${list[n + 1] ?? -1}">${n + 1 < list.length ? tr("Sari") : tr("Gata")}</button>`
         : "",
     data = siteKeys(c, +i);
-  pop9.innerHTML = `<header><div><strong>${DOCS[i]} la ${SITE[i]}</strong><span>${list.length > 1 ? `${n + 1} din ${list.length}` : esc(c.name)}</span></div>${next}<button class="shut9 press" data-back aria-label="Închide site-ul">${ic("close")}</button></header><div id="hole9"><p>Deschid site-ul ${SITE[i]}…</p></div>${data ? `<div class="keys9">${data}</div>` : ""}<footer><p aria-live="polite">Completez eu datele mașinii.</p><div><input type="date" aria-label="Valabil până pe" value="${d.left == null ? "" : isoOf(at(d.left))}"><button class="btn press" data-siteok><span>Confirmă</span></button></div></footer>`;
+  pop9.innerHTML = `<header><div><strong>${tr("{0} la {1}", tr(DOCS[i]), SITE[i])}</strong><span>${list.length > 1 ? tr("{0} din {1}", n + 1, list.length) : esc(c.name)}</span></div>${next}<button class="shut9 press" data-back aria-label="${tr("Închide site-ul")}">${ic("close")}</button></header><div id="hole9"><p>${tr("Deschid site-ul {0}…", SITE[i])}</p></div>${data ? `<div class="keys9">${data}</div>` : ""}<footer><p aria-live="polite">${tr("Completez eu datele mașinii.")}</p><div><input type="date" aria-label="${tr("Valabil până pe")}" value="${d.left == null ? "" : isoOf(at(d.left))}"><button class="btn press" data-siteok><span>${tr("Confirmă")}</span></button></div></footer>`;
   const fresh = siteBox.hidden;
   siteBox.hidden = false;
   siteReady();
@@ -239,7 +239,7 @@ function siteGo(i) {
 }
 const siteKeys = (c, i) =>
   siteData(c, i)
-    .map(([k, v]) => `<button class="press" data-sitefill="${esc(v)}"><small>${NAMED[k]}</small>${esc(v)}</button>`)
+    .map(([k, v]) => `<button class="press" data-sitefill="${esc(v)}"><small>${tr(NAMED[k])}</small>${esc(v)}</button>`)
     .join("");
 // The certificate's number, read meanwhile from the saved photo; the form takes it at the next look.
 async function siteCert(c) {
@@ -279,8 +279,8 @@ function siteStop(text, again) {
   tel.siteClose();
   $(".keys9", siteBox)?.remove();
   $("#hole9").innerHTML =
-    `<p>${text}</p>${again ? `<button class="press" data-sitego="${site.i}">Încearcă din nou</button>` : ""}<button class="press go9" data-siteout>Deschide în browser</button>`;
-  siteSay("După ce vezi data pe site, întoarce-te și alege-o aici.");
+    `<p>${text}</p>${again ? `<button class="press" data-sitego="${site.i}">${tr("Încearcă din nou")}</button>` : ""}<button class="press go9" data-siteout>${tr("Deschide în browser")}</button>`;
+  siteSay(tr("După ce vezi data pe site, întoarce-te și alege-o aici."));
 }
 // In a tab of the browser over the app, where the app cannot write: the first of the data is copied, ready to paste.
 const siteTab = () => tel.openSite(site.i === 1 ? RCA : LINK[site.i], siteData(site.c, site.i)[0]?.[1] || "");
@@ -288,9 +288,20 @@ const siteTab = () => tel.openSite(site.i === 1 ? RCA : LINK[site.i], siteData(s
 function siteRefused() {
   const [what, v] = siteData(site.c, site.i)[0] || [];
   siteStop(
-    `${SITE[site.i]} nu acceptă completarea din aplicații, așa că pagina se deschide peste Pistonel. ${v ? `Am copiat ${what === "plate" ? "numărul" : "seria"} ${esc(v)}: ține apăsat pe câmp și alege „Lipește”.` : ""}`,
+    tr(
+      "{0} nu acceptă completarea din aplicații, așa că pagina se deschide peste Pistonel. {1}",
+      SITE[site.i],
+      v
+        ? tr(
+            what === "plate"
+              ? "Am copiat numărul {0}: ține apăsat pe câmp și alege „Lipește”."
+              : "Am copiat seria {0}: ține apăsat pe câmp și alege „Lipește”.",
+            esc(v),
+          )
+        : "",
+    ),
   );
-  $("#hole9 .go9").textContent = "Deschide pagina din nou";
+  $("#hole9 .go9").textContent = tr("Deschide pagina din nou");
   if (site.i === 1) localStorage.aida = "tab";
   siteTab();
 }
@@ -301,7 +312,7 @@ function siteEvent(what, answer) {
     clearTimeout(site.slow);
     siteAsk();
   }
-  if (what === "failed") siteStop(`Site-ul ${SITE[site.i]} nu s-a deschis. Verifică internetul sau încearcă mai târziu.`, true);
+  if (what === "failed") siteStop(tr("Site-ul {0} nu s-a deschis. Verifică internetul sau încearcă mai târziu.", SITE[site.i]), true);
   if (what !== "said") return;
   let q;
   try {
@@ -317,22 +328,22 @@ function siteEvent(what, answer) {
   if (!site.found && (q.filled || (q.fields && ++site.asks > 2)))
     siteSay(
       !q.filled
-        ? "Atinge câmpul gol de pe site, apoi una dintre datele de mai sus."
+        ? tr("Atinge câmpul gol de pe site, apoi una dintre datele de mai sus.")
         : site.i === 2 && !site.cert
           ? site.reading === site.c
-            ? "Citesc numărul certificatului din poza talonului…"
-            : "Scrie numărul certificatului, de jos de pe talon, și codul. Numărul îl țin minte."
+            ? tr("Citesc numărul certificatului din poza talonului…")
+            : tr("Scrie numărul certificatului, de jos de pe talon, și codul. Numărul îl țin minte.")
           : site.i === 1
-            ? "Am completat numărul mașinii. Bifează acordul și codul, apoi caută. Data apare ca imagine, deci o alegi tu aici."
+            ? tr("Am completat numărul mașinii. Bifează acordul și codul, apoi caută. Data apare ca imagine, deci o alegi tu aici.")
             : site.i === 2
-              ? "Compară numărul certificatului cu talonul, apoi scrie codul și apasă „Verifică”."
-              : "Am completat datele. Rămâne codul, apoi apeși pe căutare.",
+              ? tr("Compară numărul certificatului cu talonul, apoi scrie codul și apasă „Verifică”.")
+              : tr("Am completat datele. Rămâne codul, apoi apeși pe căutare."),
     );
   const iso = site.first ? endIn(q.text, site.first) : "";
   if (!iso || iso === site.found) return;
   site.found = iso;
   $("input", siteBox).value = iso;
-  siteSay(`Pe site scrie ${full(dayOf(iso))}. Compară și confirmă.`, true);
+  siteSay(tr("Pe site scrie {0}. Compară și confirmă.", full(dayOf(iso))), true);
   siteReady();
   buzz(10);
 }

@@ -27,7 +27,7 @@ with sync_playwright() as p:
     out = lambda: g.evaluate("window.out"); hole = lambda: g.inner_text("#hole9"); bar = lambda: g.inner_text("#site header"); gone = lambda: g.evaluate("document.querySelector('#site').hidden && !document.querySelector('#site-phone')")
     F = lambda *a: next((f for f in g.frames if f.url.split("/")[-1] in a), None)
     val = lambda: g.input_value("#site footer input")
-    g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata'}", json.dumps(S)); g.reload(); w(500)
+    g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata';localStorage.limba='ro'}", json.dumps(S)); g.reload(); w(500)
     g.click("[data-car='0']"); w(500); g.click(".panel[data-go='Acte']"); w(500); g.click("[data-check]"); w(1500)
     ck("RCA first", "RCA la AIDA" in bar() and "1 din 3" in bar()); f = F("polite-rca"); ck("from the first page to the form", f is not None); w(1300)
     ck("plate chosen", f.evaluate("document.querySelector('[value=numar]').checked")); ck("plate written, date left alone", [f.input_value("#SerieNumar"), f.input_value("#DataReferinta")] == ["B1AAA", "26.12.2026"], f.input_value("#SerieNumar")); ck("says so", "Am completat" in say(), say()); shot()

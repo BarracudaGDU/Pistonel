@@ -13,7 +13,7 @@ with sync_playwright() as p:
     def D(): return json.loads(g.evaluate("sessionStorage.d"))["cars"][0]
     n = [0]
     def shot(): w(); g.screenshot(path=f"/tmp/mend-{sch}-{n[0]}.png", animations="disabled"); n[0] += 1
-    g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata'}", json.dumps(S)); g.reload(); w(); g.click("[data-car='0']"); w(); g.click(".panel[data-go='Service']"); w()
+    g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata';localStorage.limba='ro'}", json.dumps(S)); g.reload(); w(); g.click("[data-car='0']"); w(); g.click(".panel[data-go='Service']"); w()
     g.click("[data-fixlog]"); w(); g.click("#sheet .row"); shot(); g.click("[data-mend]"); shot()
     ck("filled in", [g.input_value(f"[name={x}]") for x in ("date", "cost", "km", "shop", "note")] == ["2026-03-02", "1.240", "999.999", "Service \"A\" & B", "Plăcuțe <față>"] and g.is_checked("[value='Frâne']"))
     ck("nothing wide", g.evaluate("document.querySelector('#sheet').scrollWidth<=innerWidth"))

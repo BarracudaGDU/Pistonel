@@ -14,25 +14,25 @@ const bellDays = (x) => BELLS[bellOf(x)][3];
 // Messages whose day has passed are not sent late after a date or a choice is saved.
 const bellFrom = () => isoOf(at(new Date().getHours() < HOUR ? 0 : 1));
 const bellRow = (x, id) =>
-  `<button type="button" class="bell9 press" data-bell="${id}">${ic("bell")}<span>${BELLS[bellOf(x)][2]}</span>${ic("next")}</button>`;
+  `<button type="button" class="bell9 press" data-bell="${id}">${ic("bell")}<span>${tr(BELLS[bellOf(x)][2])}</span>${ic("next")}</button>`;
 // What a row of the list or the Service page points to: the thing that carries the choice, its name and the days left.
 const bellAt = (id) => {
   const c = cars[k];
-  return id === "rev" ? { x: c, name: "revizie", left: due(c).left } : { x: c.docs[id], name: DOCS[id], left: c.docs[id].left };
+  return id === "rev" ? { x: c, name: tr("revizie"), left: due(c).left } : { x: c.docs[id], name: tr(DOCS[id]), left: c.docs[id].left };
 };
 function bellSheet(id) {
   const { x, name, left } = bellAt(id),
     late = left - 7 < daysTo(bellFrom()); // the only message of "una" would have come already
   sheet(
-    `Notificări ${name}`,
+    tr("Notificări {0}", name),
     `<div class="set9 ${id === "rev" ? "rev" : ""}" role="radiogroup" aria-labelledby="st">${Object.entries(BELLS)
       .map(
         ([n, [title, what]]) =>
-          `<button type="button" role="radio" aria-checked="${n === bellOf(x)}" data-ring="${n}" data-of="${id}"><span>${title}<em>${what}${n === "una" && late ? `, de la următoarea ${id === "rev" ? "revizie" : "reînnoire"}` : ""}</em></span><i>${ic("check")}</i></button>`,
+          `<button type="button" role="radio" aria-checked="${n === bellOf(x)}" data-ring="${n}" data-of="${id}"><span>${tr(title)}<em>${tr(what)}${n === "una" && late ? tr(id === "rev" ? ", de la următoarea revizie" : ", de la următoarea reînnoire") : ""}</em></span><i>${ic("check")}</i></button>`,
       )
       .join(
         "",
-      )}</div><div class="allow9" hidden><p>Notificările Pistonel sunt oprite în telefon.</p><button type="button" class="press" data-allow>Pornește-le</button></div>`,
+      )}</div><div class="allow9" hidden><p>${tr("Notificările Pistonel sunt oprite în telefon.")}</p><button type="button" class="press" data-allow>${tr("Pornește-le")}</button></div>`,
   );
   bellAllowed();
 }

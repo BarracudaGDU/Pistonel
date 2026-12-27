@@ -1,13 +1,4 @@
 /* The sign for a gift, in the corner of the main pages, and the light that runs around it when a page is opened. */
-.home:not(:has(.hello9)) > .skin[data-skin] {
-  right: 64px;
-}
-.home:not(:has(.hello9)) > .skin.who9 {
-  right: 116px;
-}
-.home:has(.hello9) > .give {
-  display: none;
-}
 .bar .give {
   position: relative;
   flex: none;

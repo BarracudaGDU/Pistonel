@@ -1,21 +1,81 @@
+// Everything on the settings page and on the first page under it is written again; the old words fade into the new ones.
+function otherLang(v) {
+  if (v === lang) return;
+  buzz(8);
+  const change = () => {
+    pickLang(v);
+    const y = $(".page").scrollTop;
+    $(".setup").outerHTML = setupHtml();
+    $(".page").scrollTop = y;
+    $(".lane").innerHTML = laneHtml();
+    $(".lane").classList.add("laid"); // the same cards in other words: they do not come in again
+    $("[data-setup]").setAttribute("aria-label", tr("Setări"));
+    $(".home > .give")?.setAttribute("aria-label", tr("Susține Pistonel"));
+    persist(); // the notifications carry the names of the documents
+    $("[name=limba]:checked").focus({ preventScroll: true });
+  };
+  if (!document.startViewTransition || calm.matches) return change();
+  document.startViewTransition(change);
+}
+// The new theme spreads in a circle from the finger.
+function pickTheme(v, from) {
+  const on = v === "tel" ? !!window.Telefon.night() : v === "noapte",
+    root = document.documentElement,
+    r = from.getBoundingClientRect(),
+    x = r.x + r.width / 2,
+    y = r.y + r.height / 2;
+  buzz(8);
+  try {
+    if (v === "tel") localStorage.removeItem("tema");
+    else localStorage.setItem("tema", v);
+  } catch {
+    /* kept for this visit only */
+  }
+  if (on === night()) return;
+  if (!document.startViewTransition || calm.matches) return skinTo(on);
+  root.classList.add("skinning");
+  const t = document.startViewTransition(() => skinTo(on)),
+    far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  t.ready
+    .then(() =>
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
+        { duration: 620, easing: "cubic-bezier(.4, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" },
+      ),
+    )
+    .catch(() => {});
+  t.finished.finally(() => root.classList.remove("skinning"));
+}
 const acts = {
-  start() {
-    me = { last: null };
+  tongue(v) {
+    pickLang(v);
+    me ||= { last: null };
     buzz(8);
     comeIn();
   },
-  me() {
-    account();
+  // Limba, tema and the copy, each in its card.
+  setup(_, b) {
+    buzz(8);
+    morph(
+      () => {
+        setup = true;
+        $("#app").insertAdjacentHTML("beforeend", setupHtml());
+        $(".home").inert = true;
+      },
+      () => b,
+      () => $(".setup"),
+      "panel",
+    );
   },
   give() {
     buzz(8);
     sheet(
-      "Susține Pistonel",
-      `<p class="hint">Pistonel e gratuit și fără reclame. Dacă ți-e de folos, poți dona cât vrei. Nu e obligatoriu și toate funcțiile rămân la fel.</p><a class="btn press" href="${KOFI}" target="_blank" rel="noopener">${ic("give")}Donează pe Ko-fi</a><p class="note">Se deschide ko-fi.com în browser. Plata se face acolo, nu în aplicație.</p>`,
+      tr("Susține Pistonel"),
+      `<p class="hint">${tr("Pistonel e gratuit și fără reclame. Dacă ți-e de folos, poți dona cât vrei. Nu e obligatoriu și toate funcțiile rămân la fel.")}</p><a class="btn press" href="${KOFI}" target="_blank" rel="noopener">${ic("give")}${tr("Donează pe Ko-fi")}</a><p class="note">${tr("Se deschide ko-fi.com în browser. Plata se face acolo, nu în aplicație.")}</p>`,
     );
   },
   guide() {
-    shut();
+    setup = false;
     guide.open();
   },
   export() {
@@ -24,38 +84,12 @@ const acts = {
   },
   import() {
     sheet(
-      "Adu o copie",
-      `<p class="hint">Alegi fișierul făcut cu „Salvează o copie”. ${FINDDRIVE}${cars.length ? " Datele de acum de pe telefon se înlocuiesc cu cele din copie." : ""}</p><button class="btn press" data-pickcopy>Alege fișierul</button>`,
+      tr("Adu o copie"),
+      `<p class="hint">${tr("Alegi fișierul făcut cu „Salvează o copie”. {0}", tr(FINDDRIVE))}${cars.length ? tr(" Datele de acum de pe telefon se înlocuiesc cu cele din copie.") : ""}</p><button class="btn press" data-pickcopy>${tr("Alege fișierul")}</button>`,
     );
   },
   pickcopy() {
     tel.importCopy();
-  },
-  skin(_, b) {
-    const on = !night(),
-      root = document.documentElement,
-      r = b.getBoundingClientRect(),
-      x = r.x + r.width / 2,
-      y = r.y + r.height / 2;
-    buzz(8);
-    try {
-      localStorage.setItem("tema", on ? "noapte" : "zi");
-    } catch {
-      /* kept for this visit only */
-    }
-    if (!document.startViewTransition || calm.matches) return skinTo(on);
-    root.classList.add("skinning");
-    const t = document.startViewTransition(() => skinTo(on)),
-      far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    t.ready
-      .then(() =>
-        root.animate(
-          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
-          { duration: 620, easing: "cubic-bezier(.4, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" },
-        ),
-      )
-      .catch(() => {});
-    t.finished.finally(() => root.classList.remove("skinning"));
   },
   // the page shown in the notebook is the car's page itself, so nothing changes when the view arrives
   async car(v, b) {
@@ -87,7 +121,7 @@ const acts = {
     );
   },
   whatfor() {
-    sheet("Pe ce s-au dus", `<div class="wherelist">${spendRows(byWhat(cars[k]))}</div>`);
+    sheet(tr("Pe ce s-au dus"), `<div class="wherelist">${spendRows(byWhat(cars[k]))}</div>`);
   },
   an(v, b) {
     buzz(8);
@@ -112,6 +146,18 @@ const acts = {
   },
   back() {
     if (site.c) return siteEnd();
+    if (setup)
+      return morph(
+        () => {
+          setup = false;
+          $(".setup").remove();
+          $(".home").inert = false;
+        },
+        () => $(".setup"),
+        () => $("[data-setup]"),
+        "panel",
+        true,
+      );
     if (an) {
       const y = an;
       morph(
@@ -272,8 +318,8 @@ const acts = {
   },
   shoot() {
     sheet(
-      "Ce document fotografiezi?",
-      `<div class="cats">${CATS.map((t) => `<label class="press"><input type="file" accept="image/*,application/pdf" data-cat="${t}" aria-label="${t}"><img class="paper" src="${PIC[PAPER[t]]}" alt=""><span>${t}</span>${pic("cam")}</label>`).join("")}</div>`,
+      tr("Ce document fotografiezi?"),
+      `<div class="cats">${CATS.map((t) => `<label class="press"><input type="file" accept="image/*,application/pdf" data-cat="${t}" aria-label="${tr(t)}"><img class="paper" src="${PIC[PAPER[t]]}" alt=""><span>${tr(t)}</span>${pic("cam")}</label>`).join("")}</div>`,
     );
   },
   cats(i) {
@@ -283,18 +329,18 @@ const acts = {
     // invoices are told apart by the service they belong to
     if (t === INVOICES)
       return sheet(
-        t,
+        tr(t),
         `<div class="got">${l
           .sort((a, b) => (a.w?.ago ?? 1e6) - (b.w?.ago ?? 1e6))
           .map(
             (p) =>
-              `<button class="item9 press" data-photo="${p.q}">${thumb(p)}<span><b>${p.w ? esc(p.w.kind) : "Factură"}</b><small>${p.w ? full(at(-p.w.ago)) : esc(p.name || "fără lucrare")}${p.pdf ? ", PDF" : ""}</small></span>${ic("next")}</button>`,
+              `<button class="item9 press" data-photo="${p.q}">${thumb(p)}<span><b>${p.w ? esc(tr(p.w.kind)) : tr("Factură")}</b><small>${p.w ? full(at(-p.w.ago)) : esc(p.name || tr("fără lucrare"))}${p.pdf ? ", PDF" : ""}</small></span>${ic("next")}</button>`,
           )
           .join("")}</div>${again(t)}`,
       );
     sheet(
-      t,
-      `<div class="rack">${l.map((p) => `<button class="shot press" data-photo="${p.q}" aria-label="${t}">${thumb(p)}</button>`).join("")}</div>${again(t)}`,
+      tr(t),
+      `<div class="rack">${l.map((p) => `<button class="shot press" data-photo="${p.q}" aria-label="${tr(t)}">${thumb(p)}</button>`).join("")}</div>${again(t)}`,
     );
   },
   photo(v, b) {
@@ -302,8 +348,8 @@ const acts = {
       log = b?.closest(".log"),
       from = log ? `${log.dataset.kind} ${log.dataset.y}` : "";
     sheet(
-      p.w ? "Factură" : p.cat,
-      `${p.w ? `<p class="for9">${esc(when9(p.w))}</p>` : ""}<div class="big">${thumb(p)}</div>${p.pdf ? `<p class="note"><b>${esc(p.name || "PDF")}</b>${p.size ? `<br>${kb(p.size)}` : ""}</p>` : ""}${p.src ? `<button class="btn press" data-show="${v}">Deschide</button>` : ""}${from ? `<button class="btn ghost press" data-relog="${from}">Înapoi la istoric</button>` : again(p.cat)}<button class="btn ghost bad press" data-sure="Apasă încă o dată ca să ștergi" data-unphoto="${v}" data-from="${from}">Șterge</button>`,
+      p.w ? tr("Factură") : tr(p.cat),
+      `${p.w ? `<p class="for9">${esc(when9(p.w))}</p>` : ""}<div class="big">${thumb(p)}</div>${p.pdf ? `<p class="note"><b>${esc(p.name || "PDF")}</b>${p.size ? `<br>${kb(p.size)}` : ""}</p>` : ""}${p.src ? `<button class="btn press" data-show="${v}">${tr("Deschide")}</button>` : ""}${from ? `<button class="btn ghost press" data-relog="${from}">${tr("Înapoi la istoric")}</button>` : again(p.cat)}<button class="btn ghost bad press" data-sure="${tr("Apasă încă o dată ca să ștergi")}" data-unphoto="${v}" data-from="${from}">${tr("Șterge")}</button>`,
     );
   },
   unphoto(v, b) {
@@ -315,13 +361,13 @@ const acts = {
   },
   show(v) {
     const p = cars[k].photos[v];
-    tel.openFile(nameOf(p.src), p.name || p.cat);
+    tel.openFile(nameOf(p.src), p.name || tr(p.cat));
   },
   editcar() {
     const c = cars[k];
     sheet(
-      "Datele mașinii",
-      `<form data-form="edit">${field("name", "Nume", `required maxlength="40" value="${esc(c.name)}"`)}${field("plate", "Număr", `maxlength="12" autocapitalize="characters" value="${esc(c.plate)}"`)}${FACTS.map((n, i) => field("x" + i, n, `maxlength="40" value="${esc(factOf(c, n))}"`)).join("")}${save("Salvează")}</form><button class="btn ghost bad press" data-wipe>Șterge mașina</button>`,
+      tr("Datele mașinii"),
+      `<form data-form="edit">${field("name", tr("Nume"), `required maxlength="40" value="${esc(c.name)}"`)}${field("plate", tr("Număr"), `maxlength="12" autocapitalize="characters" value="${esc(c.plate)}"`)}${FACTS.map((n, i) => field("x" + i, tr(n), `maxlength="40" value="${esc(factOf(c, n))}"`)).join("")}${save(tr("Salvează"))}</form><button class="btn ghost bad press" data-wipe>${tr("Șterge mașina")}</button>`,
     );
   },
   // what goes away is named before anything is deleted
@@ -329,16 +375,16 @@ const acts = {
     const c = cars[k],
       docs = DOCS.filter((_, i) => c.docs[i].left != null || c.docs[i].hist.length),
       rows = [
-        docs.length && ["Acte", docs.join(", ")],
-        c.work.length && ["Service", count2(c.work.length, "lucrare", "lucrări")],
-        c.photos.length && ["Poze și PDF-uri", count2(c.photos.length, "document", "documente")],
-        c.facts.length && ["Date din talon", "toate"],
-        docs.length || c.work.length ? ["Notificări", "toate"] : 0,
+        docs.length && [tr("Acte"), docs.map((n) => tr(n)).join(", ")],
+        c.work.length && [tr("Service"), count2(c.work.length, "lucrare", "lucrări")],
+        c.photos.length && [tr("Poze și PDF-uri"), count2(c.photos.length, "document", "documente")],
+        c.facts.length && [tr("Date din talon"), tr("toate")],
+        docs.length || c.work.length ? [tr("Notificări"), tr("toate")] : 0,
       ].filter(Boolean);
     sheet(
-      `Ștergi ${esc(c.name)}?`,
-      `<p class="hint">${rows.length ? "Odată cu mașina se șterg de pe telefon:" : "Mașina nu are încă nimic scris."}</p>${rows.length ? `<div class="box">${rows.map(([n, v]) => `<div class="fact"><span>${n}</span><b>${v}</b></div>`).join("")}</div><p class="hint">Nu le mai poți aduce înapoi decât dintr-o copie salvată înainte.</p>` : ""}
-      <div class="wipe9"><button class="btn ghost press" data-later>Renunță</button><button class="btn red9 press" data-uncar>Șterge</button></div>${rows.length ? `<button class="btn ghost press" data-export>Salvează întâi o copie</button>` : ""}`,
+      tr("Ștergi {0}?", esc(c.name)),
+      `<p class="hint">${rows.length ? tr("Odată cu mașina se șterg de pe telefon:") : tr("Mașina nu are încă nimic scris.")}</p>${rows.length ? `<div class="box">${rows.map(([n, v]) => `<div class="fact"><span>${n}</span><b>${v}</b></div>`).join("")}</div><p class="hint">${tr("Nu le mai poți aduce înapoi decât dintr-o copie salvată înainte.")}</p>` : ""}
+      <div class="wipe9"><button class="btn ghost press" data-later>${tr("Renunță")}</button><button class="btn red9 press" data-uncar>${tr("Șterge")}</button></div>${rows.length ? `<button class="btn ghost press" data-export>${tr("Salvează întâi o copie")}</button>` : ""}`,
     );
   },
   uncar() {
@@ -384,6 +430,8 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("change", async (e) => {
   const t = e.target;
+  if (t.name === "limba") return otherLang(t.value);
+  if (t.name === "tema") return pickTheme(t.value, t.parentNode);
   if (t.name === "len") {
     const e = $("[name=end]", sh);
     if (e) e.value = isoOf(at(+t.form.dataset.from + +t.value));
@@ -404,7 +452,7 @@ document.addEventListener("change", async (e) => {
       if (bad.length)
         $(".clips", row).insertAdjacentHTML(
           "afterend",
-          `<p class="wrong9">Nu am putut deschide ${esc(bad.join(", "))}. Merg poze și PDF-uri.</p>`,
+          `<p class="wrong9">${tr("Nu am putut deschide {0}. Merg poze și PDF-uri.", esc(bad.join(", ")))}</p>`,
         );
     }
     buzz(10);
@@ -443,5 +491,5 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
     l[(i + (e.shiftKey ? -1 : 1) + l.length) % l.length].focus();
   }
-  if (e.key === "Escape") pool ? shutYears() : sh.inert ? k >= 0 && acts.back() : shut();
+  if (e.key === "Escape") pool ? shutYears() : sh.inert ? (k >= 0 || setup) && acts.back() : shut();
 });

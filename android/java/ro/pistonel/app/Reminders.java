@@ -58,6 +58,19 @@ final class Reminders {
         return name + ": expiră în " + days(daysLeft);
     }
 
+    static String titleHungarian(String name, boolean service, long daysLeft) {
+        if (service) {
+            if (daysLeft < 0) return name + ": lejárt a határideje";
+            if (daysLeft == 0) return name + ": ma esedékes";
+            if (daysLeft == 1) return name + ": holnap esedékes";
+            return name + ": " + daysLeft + " nap múlva esedékes";
+        }
+        if (daysLeft < 0) return name + ": lejárt";
+        if (daysLeft == 0) return name + ": ma lejár";
+        if (daysLeft == 1) return name + ": holnap lejár";
+        return name + ": " + daysLeft + " nap múlva lejár";
+    }
+
     static ZonedDateTime nextRun(ZonedDateTime now) {
         ZonedDateTime today = now.truncatedTo(ChronoUnit.DAYS).withHour(HOUR);
         return today.isAfter(now) ? today : today.plusDays(1);
@@ -74,9 +87,10 @@ final class Reminders {
 
     static void check(Context context, LocalDate today) throws IOException, JSONException {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
-        createChannel(manager);
+        createChannel(context);
         if (!manager.areNotificationsEnabled()) return;
 
+        boolean hungarian = Lang.hungarian(context);
         String json = Store.load(context);
         JSONArray items = json.isEmpty() ? null : new JSONObject(json).optJSONArray("reminders");
         SharedPreferences sent = context.getSharedPreferences(SENT, Context.MODE_PRIVATE);
@@ -103,7 +117,8 @@ final class Reminders {
             String from = item.optString("from");
             if (!from.isEmpty() && date.minusDays(stage).isBefore(LocalDate.parse(from))) continue;
             notify(context, manager, id,
-                    title(item.getString("name"), item.optBoolean("service"), left),
+                    hungarian ? titleHungarian(item.getString("name"), item.optBoolean("service"), left)
+                            : title(item.getString("name"), item.optBoolean("service"), left),
                     item.optString("text"));
             editor.putInt(key, stage);
         }
@@ -131,11 +146,11 @@ final class Reminders {
         editor.apply();
     }
 
-    static void createChannel(NotificationManager manager) {
+    static void createChannel(Context context) {
         NotificationChannel channel = new NotificationChannel(
-                CHANNEL, "Expirări și revizii", NotificationManager.IMPORTANCE_HIGH);
-        channel.setDescription("RCA, ITP, rovinietă, asigurare și revizia");
-        manager.createNotificationChannel(channel);
+                CHANNEL, Lang.pick(context, "Expirări și revizii", "Lejáratok és átvizsgálások"), NotificationManager.IMPORTANCE_HIGH);
+        channel.setDescription(Lang.pick(context, "RCA, ITP, rovinietă și revizia", "RCA, ITP, rovinieta és az átvizsgálás"));
+        context.getSystemService(NotificationManager.class).createNotificationChannel(channel);
     }
 
     private static void notify(Context context, NotificationManager manager,

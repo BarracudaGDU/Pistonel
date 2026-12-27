@@ -26,7 +26,7 @@ with sync_playwright() as p:
     g.add_init_script("window.Telefon={siteOpen(){},sitePlace(){},siteRun(){},siteClose(){},top:()=>31,corner:()=>false,load:()=>sessionStorage.d||'',save(s){sessionStorage.d=s;return true},night:()=>%s,bars(){},clean(){},askNotify(){},openSite(){},openFile(){},exportCopy(){},importCopy(){},saveFile(){return 'x.jpg'}}" % ("true" if sch == "dark" else "false"))
     g.route("**/*", lambda r: r.fulfill(body=PAGE if r.request.url.endswith("/") else "", content_type="text/html"))
     g.goto("https://x.test/")
-    g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata'}", json.dumps(DATA))
+    g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata';localStorage.limba='%s'}" % (sys.argv[4] if len(sys.argv) > 4 else 'ro'), json.dumps(DATA))
     g.reload()
 
     def look(name):
@@ -54,7 +54,7 @@ with sync_playwright() as p:
 
     esc = lambda: (g.evaluate("pistonel.back()"), g.wait_for_timeout(80))
     look("start")
-    g.click("[data-me]"); look("copie"); esc()
+    g.click("[data-setup]"); look("setari"); esc()
     g.click("[data-car='0']"); look("masina")
     g.click(".panel[data-go='Service']"); look("service")
     for q in ("log", "fixlog"):

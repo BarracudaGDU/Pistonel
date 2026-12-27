@@ -17,7 +17,7 @@ with sync_playwright() as p:
     on = lambda: g.get_attribute(".set9 [aria-checked=true]", "data-ring")
     def ring(v): g.click(f"[data-ring={v}]"); w()
     def acte(): g.click("[data-car='0']"); w(); g.click(".panel[data-go='Acte']"); w()
-    g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata'}", json.dumps(S)); g.reload(); w(); acte(); g.click("[data-sel='1']"); w()
+    g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata';localStorage.limba='ro'}", json.dumps(S)); g.reload(); w(); acte(); g.click("[data-sel='1']"); w()
     ck("choice from 1.7", row() == "Te anunț din scurt", row()); g.click(".open9 [data-bell]"); shot(); ck("ticked", on() == "scurt")
     ring("timp"); ck("one tap closes", g.evaluate("document.querySelector('#sheet').inert") and row() == "Te anunț din timp", row()); ck("saved", R("a-1")["days"] == [30, 7, 1, 0] and R("a-1")["from"] == "2026-12-27", R("a-1")); ck("asks the phone once", g.evaluate("window.asks") == 1)
     ck("the others keep theirs", R("a-0")["days"] == [30, 7, 1, 0] and "from" not in R("a-0"))

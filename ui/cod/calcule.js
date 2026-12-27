@@ -24,25 +24,11 @@ const last12 = (l) => {
   });
   return m;
 };
-const FULLM = [
-  "Ianuarie",
-  "Februarie",
-  "Martie",
-  "Aprilie",
-  "Mai",
-  "Iunie",
-  "Iulie",
-  "August",
-  "Septembrie",
-  "Octombrie",
-  "Noiembrie",
-  "Decembrie",
-];
 const monthName = (i) => {
   const d = new Date(today);
   d.setDate(1);
   d.setMonth(d.getMonth() - 11 + i);
-  return `${FULLM[d.getMonth()]} ${d.getFullYear()}`;
+  return lang === "hu" ? M[d.getMonth()].replace(".", "") : MON(d.getMonth()).slice(0, 3);
 };
 const by = (l, f) =>
   l.reduce((g, x) => {
@@ -74,17 +60,17 @@ const years = (c) => {
     .reverse()
     .map(
       ([y, v], q) =>
-        `<button class="yrow" data-an="${y}" aria-label="${y}, ${nr(v)} lei" style="--q:${q}"><span>${y}</span><i><u style="width:${(v / top) * 100}%"></u></i><b>${v ? nr(v) : "–"}</b>${ic("next")}</button>`,
+        `<button class="yrow" data-an="${y}" aria-label="${y}, ${lei(v)}" style="--q:${q}"><span>${y}</span><i><u style="width:${(v / top) * 100}%"></u></i><b>${v ? nr(v) : "–"}</b>${ic("next")}</button>`,
     )
     .join("")}</div>`;
 };
 const spendRows = (l) =>
   l
-    .map((x) => `<div class="fact">${photo3(x)}<span>${esc(x.what)}<small>${x.when}</small></span><b>${nr(x.sum ?? x.cost)} lei</b></div>`)
+    .map((x) => `<div class="fact">${photo3(x)}<span>${esc(tr(x.what))}<small>${x.when}</small></span><b>${lei(x.sum ?? x.cost)}</b></div>`)
     .join("");
 const byWhat = (c) =>
   Object.values(by(paid(c), (x) => x.what))
-    .map((l) => ({ ...l[0], sum: total(l), when: l.length === 1 ? "o dată" : `de ${l.length} ori` }))
+    .map((l) => ({ ...l[0], sum: total(l), when: l.length === 1 ? tr("o dată") : tr("de {0} ori", l.length) }))
     .filter((x) => x.sum)
     .sort((a, b) => b.sum - a.sum);
 // A year, read like a diary: the month on the left, what was paid on the right.
@@ -97,19 +83,19 @@ function yearHtml(c) {
     ms = [...new Set(l.map(mon))];
   const say =
     an === today.getFullYear()
-      ? "până azi"
+      ? tr("până azi")
       : prev && d
-        ? `cu ${nr(Math.abs(d))} lei mai ${d > 0 ? "mult" : "puțin"} decât în ${an - 1}`
+        ? tr(d > 0 ? "cu {0} lei mai mult decât în {1}" : "cu {0} lei mai puțin decât în {1}", nr(Math.abs(d)), an - 1)
         : "";
-  return `<div class="grand" style="--i:0"><p><b>${num(total(l))}</b> lei</p>${say ? `<small>${say}</small>` : ""}</div>${
+  return `<div class="grand" style="--i:0"><p><b>${num(total(l))}</b> ${tr("lei")}</p>${say ? `<small>${say}</small>` : ""}</div>${
     l.length
       ? `<div class="diary" style="--i:1">${ms
           .map((m) => {
             const x = l.filter((q) => mon(q) === m);
-            return `<section><h2>${FULLM[m]}${x.length > 1 ? `<span>${nr(total(x))} lei</span>` : ""}</h2>${spendRows(x.map((q) => ({ ...q, when: `${at(-q.ago).getDate()} ${M[m]}` })))}</section>`;
+            return `<section><h2>${FULLM[m]}${x.length > 1 ? `<span>${lei(total(x))}</span>` : ""}</h2>${spendRows(x.map((q) => ({ ...q, when: short(at(-q.ago)) })))}</section>`;
           })
           .join("")}</div>`
-      : `<p class="none">Nimic plătit în ${an}</p>`
+      : `<p class="none">${tr("Nimic plătit în {0}", an)}</p>`
   }`;
 }
 const nearest = (c) => {
@@ -123,5 +109,5 @@ const nearest = (c) => {
 const months12 = (m) => {
   const top = Math.max(...m),
     hi = top ? m.indexOf(top) : -1;
-  return `<span class="mini" aria-hidden="true">${m.map((v, i) => `<span class="${i === hi ? "hi" : ""}" style="--q:${i}"><u><em style="height:${top && v ? Math.max(9, (v / top) * 100) : 5}%"></em></u><i>${i === hi ? monthName(i).slice(0, 3).toLowerCase() : ""}</i></span>`).join("")}</span>`;
+  return `<span class="mini" aria-hidden="true">${m.map((v, i) => `<span class="${i === hi ? "hi" : ""}" style="--q:${i}"><u><em style="height:${top && v ? Math.max(9, (v / top) * 100) : 5}%"></em></u><i>${i === hi ? monthName(i) : ""}</i></span>`).join("")}</span>`;
 };

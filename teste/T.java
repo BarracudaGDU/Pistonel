@@ -55,6 +55,15 @@ public class T {
     assertEquals(1, s.size()); assertNull(s.getNotification("x-1", 1)); assertNotNull(s.getNotification("y-1", 1)); assertFalse(shot.exists());
     for (String key : c().getSharedPreferences("notificari_trimise", 0).getAll().keySet()) assertTrue(key, key.startsWith("y-1|"));
   }
+  @Test public void hungarian() throws Exception {
+    NotificationManager m = c().getSystemService(NotificationManager.class); ShadowNotificationManager s = Shadows.shadowOf(m);
+    Store.save(c(), "{\"cars\":[],\"reminders\":[{\"id\":\"a\",\"name\":\"RCA\",\"text\":\"Golf\",\"date\":\"2027-01-25\",\"service\":false},{\"id\":\"b\",\"name\":\"Átvizsgálás\",\"text\":\"Golf\",\"date\":\"2026-12-26\",\"service\":true}]}");
+    Lang.set(c(), "hu"); Reminders.check(c(), LocalDate.of(2026, 12, 26));
+    assertEquals("RCA: 30 nap múlva lejár", Shadows.shadowOf(s.getNotification("a", 1)).getContentTitle());
+    assertEquals("Átvizsgálás: ma esedékes", Shadows.shadowOf(s.getNotification("b", 1)).getContentTitle());
+    assertEquals("Lejáratok és átvizsgálások", m.getNotificationChannel(Reminders.CHANNEL).getName().toString());
+    Lang.set(c(), "ro"); assertEquals("a", Lang.pick(c(), "a", "b"));
+  }
   @Test public void remindersOncePerStage() throws Exception {
     NotificationManager m = c().getSystemService(NotificationManager.class); ShadowNotificationManager s = Shadows.shadowOf(m);
     Store.save(c(), "{\"cars\":[],\"reminders\":[{\"id\":\"a\",\"name\":\"RCA\",\"text\":\"Golf\",\"date\":\"2027-01-25\",\"service\":false},{\"id\":\"b\",\"name\":\"Revizie\",\"text\":\"Golf\",\"date\":\"2026-12-20\",\"service\":true}]}");

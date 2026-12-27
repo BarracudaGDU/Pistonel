@@ -107,7 +107,7 @@ public class MainActivity extends Activity {
         dark = isNight(getResources().getConfiguration());
         fillScreen();
         web.loadUrl("https://" + HOST + "/index.html");
-        Reminders.createChannel(getSystemService(NotificationManager.class));
+        Reminders.createChannel(this);
         Reminders.schedule(this);
     }
 
@@ -303,7 +303,9 @@ public class MainActivity extends Activity {
                 .setType(pdf ? "*/*" : "image/*")
                 .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE);
         if (pdf) gallery.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"image/*", "application/pdf"});
-        Intent both = Intent.createChooser(gallery, pdf ? "Fă o poză sau alege un fișier" : "Fă o poză sau alege una")
+        Intent both = Intent.createChooser(gallery, pdf
+                ? Lang.pick(this, "Fă o poză sau alege un fișier", "Készíts fotót, vagy válassz egy fájlt")
+                : Lang.pick(this, "Fă o poză sau alege una", "Készíts fotót, vagy válassz egyet"))
                 .putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[] {camera});
         boolean many = params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE;
         Intent[] tries = params.isCaptureEnabled() ? new Intent[] {camera, gallery} : many ? new Intent[] {gallery} : new Intent[] {both, gallery};
@@ -316,7 +318,7 @@ public class MainActivity extends Activity {
             }
         }
         picking = null;
-        toast("Telefonul nu are o aplicație pentru poze");
+        toast(Lang.pick(this, "Telefonul nu are o aplicație pentru poze", "A telefonon nincs alkalmazás a fotókhoz"));
         return false;
     }
 
@@ -395,7 +397,7 @@ public class MainActivity extends Activity {
                 try {
                     if (request == 0) startActivity(intent); else startActivityForResult(intent, request);
                 } catch (ActivityNotFoundException e) {
-                    toast("Telefonul nu are o aplicație pentru asta");
+                    toast(Lang.pick(MainActivity.this, "Telefonul nu are o aplicație pentru asta", "A telefonon nincs ehhez alkalmazás"));
                 }
             }
         });
@@ -404,6 +406,13 @@ public class MainActivity extends Activity {
     /** What the page can call. These run on a WebView thread, not on the main one. */
     final class Bridge {
         /** The saved data, "" when there is none, or null when it is there but could not be read. */
+        /** The page tells its language at every start and when another one is picked. */
+        @JavascriptInterface
+        public void language(String language) {
+            Lang.set(MainActivity.this, language);
+            Reminders.createChannel(MainActivity.this); // The channel's name in the phone's settings follows it.
+        }
+
         @JavascriptInterface
         public String load() {
             try {
@@ -443,7 +452,7 @@ public class MainActivity extends Activity {
         public void openFile(String name, String title) {
             File file = Files.photo(MainActivity.this, name);
             if (file == null || !file.exists()) {
-                toast("Fișierul nu mai e pe telefon");
+                toast(Lang.pick(MainActivity.this, "Fișierul nu mai e pe telefon", "A fájl már nincs a telefonon"));
                 return;
             }
             Uri uri = Files.uri("poze", name);
@@ -459,7 +468,7 @@ public class MainActivity extends Activity {
             if (!SitePanel.isOfficial(uri)) return;
             if (copy != null && !copy.isEmpty()) {
                 getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Pistonel", copy));
-                toast("Am copiat " + copy);
+                toast(Lang.pick(MainActivity.this, "Am copiat ", "Kimásolva: ") + copy);
             }
             Bundle tab = new Bundle();
             tab.putBinder("android.support.customtabs.extra.SESSION", null); // Asks for a tab; a browser without them opens as usual.

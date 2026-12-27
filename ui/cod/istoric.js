@@ -17,7 +17,7 @@ const ends = (s) => {
     lo = p.reduce((a, x) => (!a || x.v < a.v ? x : a), null);
   return hi && lo.v < hi.v ? { hi, lo } : { hi, lo: null };
 };
-const lei = (v) => `${nr(v)} lei`;
+const lei = (v) => `${nr(v)} ${tr("lei")}`;
 // Which years get a number under them, when there are too many for all.
 function named(s, { hi, lo }, room) {
   const step = Math.ceil(s.length / room),
@@ -34,7 +34,7 @@ function named(s, { hi, lo }, room) {
   out.add(s.indexOf(hi));
   return out;
 }
-const tag = (x, e, one) => `<b>${lei(x.v)}</b><small>${e.lo ? (one === "hi" ? "cel mai mare, " : "cel mai mic, ") : "în "}${x.y}</small>`;
+const tag = (x, e, one) => `<b>${lei(x.v)}</b><small>${tr(e.lo ? (one === "hi" ? "cel mai mare, {0}" : "cel mai mic, {0}") : "în {0}", x.y)}</small>`;
 const mark = (x, e) => (x === e.hi ? "hi" : x === e.lo ? "lo" : "");
 // Columns for all the years, with the two ends named above them.
 const chart = (s, e) => {
@@ -45,7 +45,7 @@ const chart = (s, e) => {
 const yearRow = (s, y, kind) => {
   const x = s.find((q) => q.y === y),
     T = TALK[kind];
-  return `<div class="ybar"><button class="yb press" data-yopen aria-expanded="false" aria-label="Alege anul, acum ${y}"><b>${y}</b>${ic("down")}</button><p class="ysum"><b>${nr(x.v)} <i>lei</i></b><small>${count2(x.n, T.one, T.few)}</small></p></div>`;
+  return `<div class="ybar"><button class="yb press" data-yopen aria-expanded="false" aria-label="${tr("Alege anul, acum {0}", y)}"><b>${y}</b>${ic("down")}</button><p class="ysum"><b>${nr(x.v)} <i>${tr("lei")}</i></b><small>${count2(x.n, T.one, T.few)}</small></p></div>`;
 };
 const yearList = (c, kind, y) => {
   const rev = kind === "rev";
@@ -53,27 +53,27 @@ const yearList = (c, kind, y) => {
     .filter((w) => yearOf(w) === y)
     .map((w, i) => {
       const d = at(-w.ago),
-        day = `${d.getDate()} ${FULLM[d.getMonth()].toLowerCase()}`,
+        day = shortL(d),
         km = w.km ? `${nr(w.km)} km` : "",
         bits =
           rev && w.note
             ? `<span class="bits">${w.note
                 .split(", ")
-                .map((n) => `<i>${esc(n)}</i>`)
+                .map((n) => `<i>${esc(tr(n))}</i>`)
                 .join("")}</span>`
             : w.note
               ? `<small class="memo">${esc(w.note)}</small>`
               : "",
         files = kind === "acte" ? [] : filesOf(c, w),
         cost = `<em>${w.cost ? lei(w.cost) : ""}${files.length ? `<span class="clip9" aria-label="${count2(files.length, "fișier", "fișiere")}">${ic("clip")}${files.length}</span>` : ""}</em>`;
-      const title = rev ? day : w.kind,
-        under = rev ? km : [`${d.getDate()} ${M[d.getMonth()]}`, km].filter(Boolean).join(" · ");
-      return `<div class="work" style="--i:${i}"><button class="row" data-open aria-expanded="false"><span class="photo">${kind === "acte" ? paperPic(w.i) : pic(w.kind)}</span><span class="txt"><b>${esc(title)}</b>${under ? `<small>${under}</small>` : ""}${bits}</span>${cost}</button><div class="more"><div>${w.shop ? `<dl><div><dt>Făcut la</dt><dd>${esc(w.shop)}</dd></div></dl>` : ""}${kind === "acte" ? "" : `<div class="clips">${files.map((p) => `<button class="shot press" data-photo="${p.q}" aria-label="Deschide ${esc(p.name || "factura")}">${thumb(p)}</button>`).join("")}<label class="shot add9 press"><input ${PICK} data-addto="${c.work.indexOf(w)}" aria-label="Adaugă o poză sau un PDF">${ic("plus")}<small>Poză, PDF</small></label></div><div class="mend9"><button data-mend="${c.work.indexOf(w)}">Modifică</button><button data-sure="Apasă încă o dată" data-del="${c.work.indexOf(w)}">Șterge</button></div>`}</div></div></div>`;
+      const title = rev ? day : tr(w.kind),
+        under = rev ? km : [short(d), km].filter(Boolean).join(" · ");
+      return `<div class="work" style="--i:${i}"><button class="row" data-open aria-expanded="false"><span class="photo">${kind === "acte" ? paperPic(w.i) : pic(w.kind)}</span><span class="txt"><b>${esc(title)}</b>${under ? `<small>${under}</small>` : ""}${bits}</span>${cost}</button><div class="more"><div>${w.shop ? `<dl><div><dt>${tr("Făcut la")}</dt><dd>${esc(w.shop)}</dd></div></dl>` : ""}${kind === "acte" ? "" : `<div class="clips">${files.map((p) => `<button class="shot press" data-photo="${p.q}" aria-label="${tr("Deschide {0}", esc(p.name || tr("factura")))}">${thumb(p)}</button>`).join("")}<label class="shot add9 press"><input ${PICK} data-addto="${c.work.indexOf(w)}" aria-label="${tr("Adaugă o poză sau un PDF")}">${ic("plus")}<small>${tr("Poză, PDF")}</small></label></div><div class="mend9"><button data-mend="${c.work.indexOf(w)}">${tr("Modifică")}</button><button data-sure="${tr("Apasă încă o dată")}" data-del="${c.work.indexOf(w)}">${tr("Șterge")}</button></div>`}</div></div></div>`;
     })
     .join("")}</div>`;
 };
 function openLog(kind, y) {
-  sheet(TALK[kind].title, `<div class="log hist ${kind}" data-kind="${kind}"></div>`);
+  sheet(tr(TALK[kind].title), `<div class="log hist ${kind}" data-kind="${kind}"></div>`);
   drawLog($(".hist", sh), y, guide.on);
 }
 function drawLog(log, y, quiet) {
@@ -89,7 +89,7 @@ function drawLog(log, y, quiet) {
   const box = $(".chart4", log);
   box.setAttribute(
     "aria-label",
-    `Costul pe ani, din ${s[0].y} până în ${s[s.length - 1].y}. ${e.lo ? `Cel mai mare ${lei(e.hi.v)} în ${e.hi.y}, cel mai mic ${lei(e.lo.v)} în ${e.lo.y}.` : ""}`,
+    tr("Costul pe ani, din {0} până în {1}. {2}", s[0].y, s[s.length - 1].y, e.lo ? tr("Cel mai mare {0} în {1}, cel mai mic {2} în {3}.", lei(e.hi.v), e.hi.y, lei(e.lo.v), e.lo.y) : ""),
   );
   box.innerHTML = chart(s, e);
 }
@@ -110,7 +110,7 @@ function openYears(log) {
     btn = $(".yb", log),
     el = document.createElement("div");
   el.className = `years4 ${kind}`;
-  el.innerHTML = `<div class="dim4"></div><div class="lift4"><div class="card4 n${Math.min(3, s.length)}" role="dialog" aria-modal="true" aria-label="Alege anul">${s.map((x) => `<button data-ypick="${x.y}" aria-pressed="${x.y === y}"><span>${x.y}</span></button>`).join("")}</div></div>`;
+  el.innerHTML = `<div class="dim4"></div><div class="lift4"><div class="card4 n${Math.min(3, s.length)}" role="dialog" aria-modal="true" aria-label="${tr("Alege anul")}">${s.map((x) => `<button data-ypick="${x.y}" aria-pressed="${x.y === y}"><span>${x.y}</span></button>`).join("")}</div></div>`;
   document.body.append(el);
   sh.inert = true;
   btn.setAttribute("aria-expanded", true);

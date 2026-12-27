@@ -6,7 +6,7 @@ window.pistonel = {
     else if (site.c) siteEnd();
     else if (pool) shutYears();
     else if (!sh.inert) shut();
-    else if (k >= 0) acts.back();
+    else if (k >= 0 || setup) acts.back();
     else return false;
     return true;
   },
@@ -31,6 +31,7 @@ window.pistonel = {
       me.last = new Date();
       dirty = false;
       persist();
+      if (setup) $(".copy9").innerHTML = copyBox();
     }
     if (q.act === "import" && q.ok) {
       try {
@@ -44,6 +45,7 @@ window.pistonel = {
       }
       me = { last: new Date() };
       dirty = false;
+      setup = false;
       k = -1;
       view = "";
       an = 0;
@@ -55,8 +57,8 @@ window.pistonel = {
     setTimeout(
       () =>
         sheet(
-          q.ok ? (q.act === "import" ? "Copia e pusă" : "Copia e salvată") : "Nu a mers",
-          `<p class="hint">${q.ok ? (q.act === "import" ? `Ai din nou ${count2(cars.length, "mașină", "mașini")}, cu tot cu documente.` : "Ține fișierul într-un loc sigur. Cu „Adu o copie” îți pui datele înapoi.") : q.act === "import" ? "Fișierul ales nu e o copie făcută de Pistonel." : "Fișierul nu a putut fi scris. Alege alt loc."}</p>`,
+          q.ok ? (q.act === "import" ? tr("Copia e pusă") : tr("Copia e salvată")) : tr("Nu a mers"),
+          `<p class="hint">${q.ok ? (q.act === "import" ? tr("Ai din nou {0}, cu tot cu documente.", count2(cars.length, "mașină", "mașini")) : tr("Ține fișierul într-un loc sigur. Cu „Adu o copie” îți pui datele înapoi.")) : q.act === "import" ? tr("Fișierul ales nu e o copie făcută de Pistonel.") : tr("Fișierul nu a putut fi scris. Alege alt loc.")}</p>`,
         ),
       350,
     );
@@ -75,6 +77,6 @@ window.Telefon.bars(night());
 draw();
 if (broken)
   sheet(
-    "Nu am putut citi datele",
-    `<p class="hint">Fișierul cu datele tale e pe telefon, dar nu s-a deschis. Nu scriu nimic peste el. Închide aplicația și deschide-o din nou.</p>`,
+    tr("Nu am putut citi datele"),
+    `<p class="hint">${tr("Fișierul cu datele tale e pe telefon, dar nu s-a deschis. Nu scriu nimic peste el. Închide aplicația și deschide-o din nou.")}</p>`,
   );

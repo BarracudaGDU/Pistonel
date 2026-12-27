@@ -27,7 +27,7 @@ const guide = (() => {
   const page = (n) => ({ in: `.panel[data-go='${n}']`, out: "[data-back]" }),
     panel = (s) => ({ in: s, leave: shut });
   const DOOR = {
-    cont: panel(".who9"),
+    setari: { in: "[data-setup]", out: "[data-back]" },
     masina: { in: "[data-car='0']", out: "[data-back]" },
     Service: page("Service"),
     Acte: page("Acte"),
@@ -77,18 +77,15 @@ const guide = (() => {
     {
       part: "Început",
       in: [],
-      on: ".skin:not(.give)",
-      title: "Butoanele de sus",
-      keys: [
-        ["Norul", "copia de siguranță a datelor"],
-        ["Luna sau soarele", "tema închisă sau deschisă"],
-      ],
-      next: "Deschide copia",
+      on: "[data-setup]",
+      title: "Butonul de setări",
+      text: "Aici alegi limba și tema și îți salvezi datele.",
+      next: "Deschide setările",
     },
     {
       part: "Început",
-      in: ["cont"],
-      on: ".keep9",
+      in: ["setari"],
+      on: ".copy9",
       title: "Copia de siguranță",
       text: "Un singur fișier cu mașinile, pozele și facturile tale.",
       keys: [
@@ -398,7 +395,7 @@ const guide = (() => {
   // The rectangle around everything the step lights.
   function around(s) {
     const l = $$(s).filter((e) => e.offsetWidth),
-      group = s.startsWith(".skin") || s.includes(", "),
+      group = s.includes(", "),
       q = (group ? l : l.slice(0, 1)).map((e) => e.getBoundingClientRect()),
       x = Math.min(...q.map((r) => r.left)),
       y = Math.min(...q.map((r) => r.top));
@@ -587,8 +584,8 @@ const guide = (() => {
       j = part.indexOf(s),
       keys = val(s.keys),
       later = steps.find((x, q) => q > i && x.part !== s.part);
-    const skip = s.skip || (s.part === steps[0].part ? "Sari peste" : later.last ? "Sari la final" : `Sari la ${later.part}`);
-    return `<div class="head8">${LOGO}<div><small>${s.part}${part.length > 1 ? `, ${j + 1} din ${part.length}` : ""}</small><h2 id="gt">${s.title}</h2></div><button class="press x8" data-gclose aria-label="Închide ghidul">${ic("close")}</button></div>${s.text ? `<p>${val(s.text)}</p>` : ""}${keys ? `<ul>${keys.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("")}</ul>` : ""}<div class="dots8" aria-hidden="true">${part.map((_, q) => `<i class="${q < j ? "ok" : q === j ? "now" : ""}"></i>`).join("")}</div><div class="act8">${i ? `<button class="press back8" data-gback aria-label="Pasul dinainte">${ic("back")}</button>` : ""}<button class="press skip8" data-gskip>${skip}</button><button class="press go8" data-gnext>${s.next || "Mai departe"}${ic("next")}</button></div>`;
+    const skip = s.skip ? tr(s.skip) : s.part === steps[0].part ? tr("Sari peste") : later.last ? tr("Sari la final") : tr("Sari la {0}", tr(later.part));
+    return `<div class="head8">${LOGO}<div><small>${tr(s.part)}${part.length > 1 ? `, ${tr("{0} din {1}", j + 1, part.length)}` : ""}</small><h2 id="gt">${tr(s.title)}</h2></div><button class="press x8" data-gclose aria-label="${tr("Închide ghidul")}">${ic("close")}</button></div>${s.text ? `<p>${tr(val(s.text))}</p>` : ""}${keys ? `<ul>${keys.map(([a, b]) => `<li><b>${tr(a)}</b><span>${tr(b)}</span></li>`).join("")}</ul>` : ""}<div class="dots8" aria-hidden="true">${part.map((_, q) => `<i class="${q < j ? "ok" : q === j ? "now" : ""}"></i>`).join("")}</div><div class="act8">${i ? `<button class="press back8" data-gback aria-label="${tr("Pasul dinainte")}">${ic("back")}</button>` : ""}<button class="press skip8" data-gskip>${skip}</button><button class="press go8" data-gnext>${tr(s.next || "Mai departe")}${ic("next")}</button></div>`;
   }
   function card(i) {
     const t = part("tip8");
@@ -675,6 +672,7 @@ const guide = (() => {
     }
     shut();
     $("#app").inert = false;
+    setup = false;
     if (example) {
       ({ cars, k, view, an, front } = example);
       example = null;

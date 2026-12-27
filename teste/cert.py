@@ -32,7 +32,7 @@ with sync_playwright() as p:
     g.route("**/*", serve); g.goto(HOST + "/")
     D = lambda: json.loads(g.evaluate("sessionStorage.d"))["cars"][-1]; say = lambda: g.inner_text("#site footer p")
     form = lambda: next((f for f in g.frames if f.url.endswith("/etoll")), None)
-    def start(s): g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata'}", json.dumps(s)); g.reload(); w(500); g.click("[data-car='0']"); w(400); g.click(".panel[data-go='Acte']"); w(400); g.click("[data-sel='2']"); w(400); g.click(".open9 [data-checkone]"); w(1700)
+    def start(s): g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata';localStorage.limba='ro'}", json.dumps(s)); g.reload(); w(500); g.click("[data-car='0']"); w(400); g.click(".panel[data-go='Acte']"); w(400); g.click("[data-sel='2']"); w(400); g.click(".open9 [data-checkone]"); w(1700)
     n = [0]
     def shot(): w(250); g.screenshot(path=f"/tmp/cert-{sch}-{W}-{n[0]}.png", animations="disabled"); n[0] += 1; ck("nothing wide", g.evaluate("document.documentElement.scrollWidth<=innerWidth"))
     start(car("t.jpg")); ck("says that it reads the talon", "Citesc numărul certificatului" in say(), say()); shot()

@@ -16,7 +16,7 @@ with sync_playwright() as p:
     def w(n=1500): g.clock.run_for(n)
     def D(): return json.loads(g.evaluate("sessionStorage.d"))["cars"][0]
     def back(): g.evaluate("pistonel.back()"); w()
-    g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata'}", json.dumps(S)); g.reload(); w()
+    g.evaluate("s=>{sessionStorage.d=s;localStorage.ghid='gata';localStorage.limba='ro'}", json.dumps(S)); g.reload(); w()
     g.click("[data-car='0']"); w(); g.click(".panel[data-go='Acte']"); w(); g.click("[data-sel='1']"); w(); g.click(".open9 [data-renew]"); w()
     g.fill("[name=cost]", "1.240,50"); g.fill("[name=end]", "2027-02-19"); g.click("#sheet form > .btn"); w(); w()
     x = D()["docs"][1]; ck("cost with decimals", x["cost"] == 1240, x["cost"]); ck("old one keeps its length", x["hist"][0][:4] == ["2027-01-20", 28, "", 30], x["hist"])
