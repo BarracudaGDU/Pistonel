@@ -1,24 +1,25 @@
 # Cum se face aplicația
 
-- `ui/` e pagina aplicației. `cd ui && python3 -B build.py` face `index.html`, care se copiază în `android/assets/`.
-- `ui/cod/` e codul, în ordinea din `build.py`; `ui/stil/` sunt stilurile, formatate cu prettier la lățimea 140.
-- `ui/cod/maghiara.js` și `ui/cod/engleza.js` au textele în maghiară și engleză. Cheia e textul românesc din cod; un text nou primește un rând în amândouă.
-- `ui/stil/verde.css` e tema de zi, `ui/stil/pastel.css` tema de noapte. Culorile sunt în variabilele de la început.
-- `ui/picto.py` desenează imaginile pentru permis și buletin din `ui/picto/`.
-- `android/` e partea de telefon: Java și WebView, fără biblioteci Google.
-- `android/build.sh` compilează, semnează și verifică. Rezultatul e în `/tmp/pistonel-out/Pistonel.apk`. Are nevoie de aapt, zipalign, apksigner, dalvik-exchange, android-framework-res, un JDK și `android-all.jar` (org.robolectric 14).
+- `android/kotlin/` e codul: Kotlin, cu View și Canvas, fără Jetpack Compose și fără biblioteci Google.
+- `Kit.kt` are cutiile, textele și atingerile, `Look.kt` culorile (ziua și noaptea), `Face.kt` suprafețele cu lumini și umbre, `Morph.kt` deschiderea paginilor.
+- `Shell.kt` ține paginile una peste alta. `Home.kt` și `Bench.kt` sunt prima pagină, `CarPage.kt` pagina mașinii, `Pages.kt` Acte, Service, Costuri și Date, `Forms.kt` formularele, `Guide.kt` ghidul.
+- `Garage.kt` are datele și calculele, `Store.kt` fișierul `date.json`, `Backup.kt` copia zip, `Reminders.kt` notificările.
+- `Sites.kt` și `assets/site/completare.js` deschid site-urile oficiale și completează formularele. `TalonReader.kt` și `assets/ocr/` citesc talonul.
+- `Maghiara.kt` și `Engleza.kt` au textele în maghiară și engleză. Cheia e textul românesc din cod; un text nou primește un rând în amândouă.
+- `OldPage.kt` ia o singură dată tema, limba și ghidul din versiunile 1.x, care erau o pagină HTML.
+- `android/construire.sh` compilează, micșorează, semnează și verifică. Rezultatul e în `/tmp/pistonel-out/Pistonel.apk`. Are nevoie de aapt, zipalign, apksigner, dalvik-exchange, android-framework-res, un JDK cu `jmods`, compilatorul Kotlin 2.2 și ProGuard din Maven Central (`LIBS`), biblioteca standard Kotlin 2.0.21 în `LIBS/run` și `android-all` 14 (`ANDROID_JAR`).
+- Android nu are `LambdaMetafactory`, iar dalvik-exchange nu o înlocuiește. De aceea lambdele se compilează ca clase, iar scriptul se oprește dacă mai rămâne vreuna.
+- O cutie care apare treptat folosește `seen`, `fade` sau `slideIn`, nu `alpha`: `alpha` taie umbrele la marginea ei.
 - Cheia de semnare nu e în depozit. Pentru o compilare proprie, faci una și îi dai folderul în `KEY_DIR` (`pistonel.p12`, cu aliasul `pistonel`, și `parola.txt`). O aplicație semnată cu altă cheie nu se instalează peste cea publicată.
 - La fiecare versiune cresc `versionCode` și `versionName` în `android/AndroidManifest.xml`. APK-ul nou îl înlocuiește pe cel din `descarca/`, iar linkul și suma SHA-256 se schimbă în README.
-- Aplicația caută versiuni noi în ultimul release (`Update.java`). Release-ul are eticheta `vX.Y`, un singur fișier `.apk` și, în text, un titlu care începe cu „Nou”, cu o listă sub el. Pentru maghiară, titlul începe cu „Új”, iar pentru engleză cu „New”.
+- Aplicația caută versiuni noi în ultimul release (`Update.kt`). Release-ul are eticheta `vX.Y`, un singur fișier `.apk` și, în text, un titlu care începe cu „Nou”, cu o listă sub el. Pentru maghiară, titlul începe cu „Új”, iar pentru engleză cu „New”.
 
 ## Teste
 
-Toate datele din teste sunt inventate. Unele scripturi au căi fixe, de schimbat după caz.
+Toate datele din teste sunt inventate. Se rulează după `android/construire.sh`, cu Robolectric.
 
-- `teste/a1.py`, `teste/g1b.py`: pagina, în browser. `teste/T.java`: partea de telefon, cu Robolectric.
-- `teste/cert.js`, `teste/cert.py`: numărul certificatului și data de sfârșit. `teste/site.py`: formularele site-urilor, pe pagini imitate.
-- `teste/cap.py`, `teste/cmp.py`: capturi ale tuturor ecranelor și compararea lor. `teste/contrast.py`: contrastul textelor, prag 4,5.
-- `teste/sosire.py`, `teste/miscari.py`, `teste/pagini.py`, `teste/filme.py`, `teste/intoarcere.py`, `teste/miscare_tot.py`: mișcările.
-- `teste/versiune.py`: anunțul despre o versiune nouă, panoul lui și locul din setări.
-- `teste/permis.py`: permisul și buletinul, cu mai multe poze deodată. `teste/titluri.py`: titlul cardurilor de la Date, cu orice amestec de poze și PDF-uri. `teste/derulare.py`: cardurile care trec pe sub antet la derulare.
-- `teste/sterge.py`: ștergerea unei mașini, cu actele, pozele și notificările ei.
+- `teste/ruleaza.sh date`: datele, copia zip, notificările, trecerea de la 1.x, ștergerea unei mașini.
+- `teste/ruleaza.sh capturi zi 390 844`: capturi ale tuturor ecranelor, ziua sau noaptea, la lățimea și înălțimea cerute.
+- `teste/ruleaza.sh miscari`: cadre din mijlocul mișcărilor.
+- `teste/ruleaza.sh apk`: o plimbare prin aplicație cu clasele care chiar ajung în APK, după ProGuard.
+- `python3 teste/api.py classes.dex android-all.jar java8.jar`: ce metode cere APK-ul și nu există într-o anumită versiune de Android.

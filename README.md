@@ -1,11 +1,11 @@
-<p align="center"><img src="ui/logo.svg" width="96" alt=""></p>
+<p align="center"><img src="docs/logo.svg" width="96" alt=""></p>
 <h1 align="center">Pistonel</h1>
 <p align="center">Actele mașinii, cu expirare, și istoricul de service. Pentru Android, în română, maghiară și engleză, fără cont.</p>
 <p align="center" lang="hu">Az autó iratai, lejárattal, és a szerviztörténet. Androidra, magyarul is, fiók nélkül.</p>
 <p align="center" lang="en">Car documents with expiry dates, and the service history. For Android, also in English, no account.</p>
 
 <p align="center">
-  <a href="https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-1.26.apk"><b>Descarcă Pistonel 1.26</b></a>
+  <a href="https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-2.2.apk"><b>Descarcă Pistonel 2.2</b></a>
 </p>
 
 <p align="center">
@@ -34,6 +34,7 @@
 
 ## Ce e nou
 
+- **2.2:** aplicația e rescrisă în Kotlin, ca aplicație Android nativă, cu același aspect și aceleași date. Pe prima pagină, setările și donațiile stau libere sus, iar în locul roții e un piston.
 - **1.26:** titlul cardului se vede și când pui un PDF la permis sau la buletin.
 - **1.25:** aplicația e și în engleză, cu tot cu ghid și notificări.
 - **1.24:** locuri separate pentru permis și buletin; mai multe poze deodată la orice document; cardurile goale nu mai sunt transparente când derulezi.
@@ -45,14 +46,14 @@
 
 Merge pe Android 8 sau mai nou.
 
-1. Pe telefon, descarcă [Pistonel-1.26.apk](https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-1.26.apk) (4 MB).
+1. Pe telefon, descarcă [Pistonel-2.2.apk](https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-2.2.apk) (5 MB).
 2. Deschide fișierul. Dacă telefonul întreabă, permite instalarea din browser.
-3. O versiune nouă se instalează peste cea veche și datele rămân. Până la 1.21 o descarci tot de aici; de la 1.22 o poți lua din aplicație, iar Android îți cere o dată voie ca Pistonel să instaleze aplicații.
+3. O versiune nouă se instalează peste cea veche și datele rămân. Înainte de trecerea de la 1.x la 2.2, fă o copie din Setări, „Salvează o copie”: la 1.x te poți întoarce doar dezinstalând, iar asta șterge datele. Până la 1.21 o descarci tot de aici; de la 1.22 o poți lua din aplicație, iar Android îți cere o dată voie ca Pistonel să instaleze aplicații.
 
-SHA-256 al fișierului `Pistonel-1.26.apk`:
+SHA-256 al fișierului `Pistonel-2.2.apk`:
 
 ```
-babdbf436e31111e47b7681e5f752bf1643339018fb866cf459ff1f5a586dbba
+a5b9f2764b930a12d70ecd9c49a5f6d5fb40816daa8f63699d0ac7b534fc6f31
 ```
 
 Semnătura certificatului cu care e semnată aplicația (SHA-256):
@@ -76,7 +77,7 @@ Aplicația e gratuită și fără reclame. Dacă îți e de folos, poți dona c�
 
 ## Cod
 
-Pagina e în `ui/`, partea de Android în `android/`. Pașii de compilare sunt în [DEZVOLTARE.md](DEZVOLTARE.md), iar componentele altora în [licente/](licente/README.md).
+Aplicația e scrisă în Kotlin, cu componentele proprii ale Android, și e toată în `android/`. Pagini web sunt doar site-urile oficiale și, ascuns, cititorul de text pentru talon. Pașii de compilare sunt în [DEZVOLTARE.md](DEZVOLTARE.md), iar componentele altora în [licente/](licente/README.md).
 
 ## Licență
 

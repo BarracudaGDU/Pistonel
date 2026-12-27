@@ -1,0 +1,164 @@
+package ro.pistonel.app
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.LocalDate
+import java.time.LocalDateTime
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class Shots {
+    private val w = Integer.getInteger("w", 390)
+    private val h = Integer.getInteger("h", 844)
+    private val night = System.getProperty("night") == "1"
+    private val kind = System.getProperty("kind", "full")
+    private val out = File(System.getProperty("out", "/tmp/shot/x")).apply { mkdirs() }
+    private val only = Regex(System.getProperty("only", "."))
+    private val lang = System.getProperty("lang", "ro")
+    private lateinit var a: MainActivity
+    private val s get() = a.shell
+    private var n = 0
+
+    private val move = System.getProperty("move") != null
+    private fun idle() = if (move) Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(1600)) else repeat(3) { Shadows.shadowOf(Looper.getMainLooper()).idle() }
+
+    private fun shot(name: String) {
+        idle()
+        val f = "%02d-%s".format(n++, name)
+        if (!only.containsMatchIn(name)) return
+        val b = Bitmap.createBitmap(w * 2, h * 2, Bitmap.Config.ARGB_8888)
+        s.draw(Canvas(b))
+        File(out, "$f.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 30, it) }
+    }
+
+    private fun all(v: View, ok: (View) -> Boolean, to: MutableList<View> = ArrayList()): List<View> {
+        if (v.visibility != View.VISIBLE) return to
+        if (ok(v)) to += v
+        if (v is ViewGroup) for (i in 0 until v.childCount) all(v.getChildAt(i), ok, to)
+        return to
+    }
+
+    private fun root(): View = s.years ?: if (s.sites.isOpen) s.sites else if (s.panel.isOpen) s.panel else s.top() ?: s.home
+
+    private fun has(ok: (View) -> Boolean) = all(root(), ok).isNotEmpty()
+
+    private fun tap(ok: (View) -> Boolean, i: Int = 0) {
+        val v = all(root(), ok).getOrNull(i) ?: throw AssertionError("nu e pe ecran după ${n - 1}")
+        v.performClick()
+        idle()
+    }
+
+    private fun mark(m: String) = { v: View -> v.getTag(R.id.mark) == m }
+    private fun tag(m: String) = { v: View -> v.tag == m }
+    private fun said(m: String) = { v: View -> v.isClickable && v.contentDescription?.toString() == tr(m) }
+    private fun back() { a.onBackPressed(); idle() }
+    private fun down() {
+        val y = s.top()?.scroll ?: all(s.home, { it is Scroll })[0] as Scroll
+        y.scrollTo(0, 100000); idle()
+    }
+
+    private fun fill(v: View, text: String) = (all(v, { it is android.widget.EditText })[0] as android.widget.EditText).setText(text)
+
+    @Test
+    fun run() {
+        Kit.still = !move
+        Day.clock = { LocalDateTime.of(2026, 12, 26, 12, 0) }
+        RuntimeEnvironment.setQualifiers("ro-rRO-w${w}dp-h${h}dp-${if (night) "night" else "notnight"}-xhdpi")
+        val app = RuntimeEnvironment.getApplication()
+        if (lang != "ro") Lang.set(app, lang)
+        app.getSharedPreferences("aplicatie", 0).edit().putString("ghid", if (kind == "ghid") "" else "gata").apply()
+        if (kind != "new" && kind != "ghid") File(app.filesDir, "date.json").writeText(File("date/$kind.json").readText())
+        if (kind == "odd") app.getSharedPreferences("versiune", 0).edit().putString("found", "{\"version\":\"2.5\",\"size\":5400000,\"url\":\"x\",\"digest\":\"\",\"notes\":\"**Nou în 2.5**\\n- Prima noutate\\n- A doua noutate, ceva mai lungă, ca să treacă pe al doilea rând\"}").apply()
+        Update.latest = "http://127.0.0.1:9/"
+        if (kind == "odd") org.robolectric.Shadows.shadowOf(app.getSystemService(android.app.NotificationManager::class.java)).setNotificationsEnabled(false)
+        val c = Robolectric.buildActivity(MainActivity::class.java).setup()
+        a = c.get()
+        idle()
+        System.getProperty("cut")?.let { s.cutout((it.toInt() * 2), System.getProperty("right") != null); idle() }
+        when (kind) {
+            "new" -> fresh()
+            "ghid" -> guide()
+            else -> cars()
+        }
+        println("$out $n")
+    }
+
+    private fun fresh() {
+        shot("hello")
+        tap(said("Începe")); shot("gol")
+        tap(mark("give")); shot("dona"); back()
+        tap(mark("new")); shot("nou")
+        tap(said("Completez eu")); shot("scris"); back()
+        tap(mark("gear")); shot("setari"); down(); shot("setari-jos")
+        tap(said("Adu o copie")); shot("adu")
+    }
+
+    private fun guide() {
+        tap(said("Începe"))
+        for (i in 0 until 60) {
+            for (q in 0 until 400) { idle(); if (!s.guide.on || !s.guide.busy) break; Thread.sleep(5); Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(60)) }
+            if (!s.guide.on) break
+            shot("ghid-${s.guide.at}")
+            val go = all(s.guide, { v -> v.isClickable && v.contentDescription != null }).last()
+            go.performClick()
+        }
+        shot("dupa")
+    }
+
+    private fun cars() {
+        shot("start"); down(); shot("start-jos")
+        val many = s.garage.cars.size
+        for (i in 0 until many) {
+            val t = "m$i-"
+            tap(mark("car"), i); shot(t + "vedere")
+            tap(mark("go:Service")); shot(t + "service"); down(); shot(t + "service-jos")
+            val bell = { v: View -> v.isClickable && Bell.entries.any { b -> v.contentDescription?.toString() == tr(b.row) } }
+            if (has(bell)) { tap(bell); shot(t + "clopot"); back() }
+            for (q in listOf("rev" to "log", "fix" to "fixlog")) if (has(mark("log ${q.first}"))) {
+                tap(mark("log ${q.first}")); shot(t + q.second)
+                val works = all(s.panel, mark("works"))[0] as ViewGroup
+                ((works.getChildAt(0) as ViewGroup).getChildAt(0)).performClick(); idle(); shot(t + q.second + "-rand")
+                tap(mark("year button")); shot(t + q.second + "-ani"); back()
+                tap(said("Modifică")); shot(t + q.second + "-modifica"); back()
+            }
+            tap(mark("add rev")); shot(t + "rev1")
+            tap({ v -> (v as? Txt)?.text?.toString() == tr("Altă zi") })
+            fill(s.panel, "214860"); shot(t + "rev1b")
+            tap(said("Continuă")); shot(t + "rev2")
+            tap(said("Continuă")); shot(t + "rev3"); back()
+            tap(mark("add fix")); shot(t + "rep")
+            tap(said("Mai demult")); shot(t + "rep2"); back(); back()
+            tap(mark("go:Acte")); shot(t + "acte")
+            tap(mark("doc row")); shot(t + "act")
+            if (has(said("Modifică"))) { tap(said("Modifică")); shot(t + "corect"); back() }
+            tap(mark("renew")); shot(t + "innoire"); back()
+            if (has(tag("check"))) { tap(tag("check")); shot(t + "verifica"); back() }
+            if (has(said("Istoric"))) { tap(said("Istoric")); shot(t + "actlog"); back() }
+            back()
+            tap(mark("go:Costuri")); shot(t + "costuri")
+            if (has(mark("what"))) { tap(mark("what")); shot(t + "pece"); back(); tap(mark("year row")); shot(t + "an"); back() }
+            back()
+            tap(mark("go:Date")); shot(t + "date"); down(); shot(t + "date-jos")
+            tap(mark("shoot")); shot(t + "foto"); back()
+            val cats = CATS.filter { q -> s.garage.papersOf(s.car!!).any { it.cat == q } }
+            cats.forEachIndexed { q, x -> tap(tag("cat:$x")); shot(t + "cat$q"); back() }
+            tap({ v -> v.isClickable && v.contentDescription?.toString() in listOf(tr("Scrie datele mașinii"), tr("Modifică datele mașinii")) }); shot(t + "edit"); back(); back()
+            tap(said("Șterge mașina")); shot(t + "sterge"); back(); back()
+        }
+        if (kind == "odd") { s.news.open(); shot("versiune"); back() }
+        tap(mark("gear")); shot("setari")
+    }
+}
