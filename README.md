@@ -26,12 +26,14 @@
 - **Service:** revizii și reparații, cu dată, kilometri, preț, poze și facturi PDF.
 - **Costuri:** cât a costat mașina, pe luni și pe ani.
 - **Talon:** citește datele mașinii dintr-o poză a talonului, direct pe telefon.
+- **Documente:** poze sau PDF-uri pentru talon, permis, buletin, cartea mașinii, RCA, ITP și facturi, oricâte la fiecare. Permisul și buletinul se pun o dată și apar la toate mașinile.
 - **Mai multe mașini**, temă de zi și de noapte.
 - **Română și maghiară:** pornește în limba telefonului și se poate schimba din setări.
 - **Actualizări:** la fiecare pornire, aplicația caută o versiune nouă. Dacă există, te anunță și o descarcă de aici.
 
 ## Ce e nou
 
+- **1.24:** locuri separate pentru permis și buletin; mai multe poze deodată la orice document; cardurile goale nu mai sunt transparente când derulezi.
 - **1.23:** caută versiuni noi la fiecare pornire și te anunță de fiecare dată, până actualizezi.
 - **1.22:** aplicația e și în maghiară; pagină de setări cu limba, tema și copia de siguranță; actualizări direct din aplicație.
 - **1.20:** pictograma pentru donații.
@@ -60,7 +62,7 @@ Semnătura certificatului cu care e semnată aplicația (SHA-256):
 
 - Datele, pozele și facturile stau pe telefon. Aplicația nu are cont, server, reclame sau statistici.
 - Internetul e folosit în două situații. La fiecare pornire, aplicația întreabă GitHub care e ultima versiune, fără nimic despre tine sau despre mașini. Când deschizi un site oficial pentru verificare, acel site primește ce e completat în formular: numărul mașinii, seria de șasiu sau numărul certificatului.
-- „Salvează o copie” face un singur fișier zip, pe care îl pui unde vrei, inclusiv în Drive. Copia nu e criptată.
+- „Salvează o copie” face un singur fișier zip, pe care îl pui unde vrei, inclusiv în Drive. Copia nu e criptată și cuprinde toate pozele, deci și permisul și buletinul, dacă le-ai pus.
 - Dacă ai pornită copia de siguranță a telefonului, Android poate include și datele aplicației în ea.
 
 Pistonel nu are legătură cu RAR, AIDA sau CNAIR.

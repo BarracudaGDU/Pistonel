@@ -147,6 +147,23 @@ public class T {
     r.registerOutputStream(u, new OutputStream() { public void write(int x) throws IOException { throw new IOException("plin"); } }); t.exportCopy("x.zip"); ShadowLooper.idleMainLooper(); e = sa.getNextStartedActivityForResult().intent; sa.receiveResult(e, Activity.RESULT_OK, new Intent().setData(u)); assertEquals("{act:'export',ok:false}", said(s, "export',ok:false"));
   }
   static String said(ShadowWebView s, String what) throws Exception { for (int i = 0; i < 100; i++) { ShadowLooper.idleMainLooper(); String l = s.getLastEvaluatedJavascript(); if (l != null && l.contains(what)) return l.substring(l.indexOf("{act"), l.indexOf('}') + 1); Thread.sleep(20); } return "tăcere"; }
+  @Test public void severalPhotosOrTheCamera() throws Exception {
+    MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get(); ShadowActivity sa = Shadows.shadowOf(a); final List<Uri[]> got = new ArrayList<>();
+    WebChromeClient.FileChooserParams many = new WebChromeClient.FileChooserParams() {
+      public int getMode() { return MODE_OPEN_MULTIPLE; } public String[] getAcceptTypes() { return new String[] {"image/*", "application/pdf"}; } public boolean isCaptureEnabled() { return false; }
+      public CharSequence getTitle() { return null; } public String getFilenameHint() { return null; } public Intent createIntent() { return null; }
+    };
+    ValueCallback<Uri[]> cb = new ValueCallback<Uri[]>() { public void onReceiveValue(Uri[] u) { got.add(u); } };
+    java.lang.reflect.Method pick = MainActivity.class.getDeclaredMethod("pick", ValueCallback.class, WebChromeClient.FileChooserParams.class); pick.setAccessible(true);
+    assertEquals(true, pick.invoke(a, cb, many)); Intent e = sa.getNextStartedActivityForResult().intent, g = e.getParcelableExtra(Intent.EXTRA_INTENT);
+    assertEquals(Intent.ACTION_CHOOSER, e.getAction()); assertTrue(g.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false));
+    Intent camera = (Intent) e.getParcelableArrayExtra(Intent.EXTRA_INITIAL_INTENTS)[0]; assertEquals(android.provider.MediaStore.ACTION_IMAGE_CAPTURE, camera.getAction());
+    ClipData two = ClipData.newRawUri("", Uri.parse("content://x/1")); two.addItem(new ClipData.Item(Uri.parse("content://x/2"))); Intent r = new Intent(); r.setClipData(two);
+    sa.receiveResult(e, Activity.RESULT_OK, r); assertEquals(2, got.get(0).length);
+    assertEquals(true, pick.invoke(a, cb, many)); e = sa.getNextStartedActivityForResult().intent;
+    camera = (Intent) e.getParcelableArrayExtra(Intent.EXTRA_INITIAL_INTENTS)[0]; Uri place = camera.getParcelableExtra(android.provider.MediaStore.EXTRA_OUTPUT);
+    put(new File(new File(c().getCacheDir(), "camera"), place.getLastPathSegment()), "poza"); sa.receiveResult(e, Activity.RESULT_OK, null); assertArrayEquals(new Uri[] {place}, got.get(1));
+  }
   @Test public void fullScreenKeyboardAndCutout() throws Exception {
     MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get(); android.view.ViewGroup root = (android.view.ViewGroup) ((android.view.ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);
     WebView w = (WebView) root.getChildAt(0); MainActivity.Bridge t = (MainActivity.Bridge) Shadows.shadowOf(w).getJavascriptInterface("Telefon"); float d = a.getResources().getDisplayMetrics().density;

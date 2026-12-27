@@ -309,8 +309,7 @@ public class MainActivity extends Activity {
                 ? Lang.pick(this, "Fă o poză sau alege un fișier", "Készíts fotót, vagy válassz egy fájlt")
                 : Lang.pick(this, "Fă o poză sau alege una", "Készíts fotót, vagy válassz egyet"))
                 .putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[] {camera});
-        boolean many = params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE;
-        Intent[] tries = params.isCaptureEnabled() ? new Intent[] {camera, gallery} : many ? new Intent[] {gallery} : new Intent[] {both, gallery};
+        Intent[] tries = params.isCaptureEnabled() ? new Intent[] {camera, gallery} : new Intent[] {both, gallery};
         for (Intent intent : tries) {
             try {
                 startActivityForResult(intent, PICK);

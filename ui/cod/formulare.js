@@ -20,19 +20,24 @@ const shrink = (file) =>
     im.src = url;
   });
 async function addPhoto(input) {
-  const f = input.files[0],
+  const list = [...input.files],
     cat = input.dataset.cat;
-  if (!f) return;
+  if (!list.length) return;
   input.value = "";
-  const { ok } = await readFiles([f]);
+  const { ok, bad } = await readFiles(list);
   if (!ok.length) return sheet(tr("Nu am putut deschide fișierul"), `<p class="hint">${tr("Merg poze și PDF-uri. Încearcă alt fișier.")}</p>`);
-  const p = { ...ok[0], cat, fresh: true };
+  const got = ok.map((p) => ({ ...p, cat, fresh: true }));
   shut();
-  cars[k].photos.push(p);
+  (OWN.includes(cat) ? driver : cars[k].photos).push(...got);
   refresh();
-  p.fresh = false;
+  got.forEach((p) => (p.fresh = false));
   buzz(14);
   $(`[data-cats="${CATS.indexOf(cat)}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+  if (bad.length)
+    setTimeout(
+      () => sheet(tr("Nu am putut deschide fișierul"), `<p class="hint">${tr("Nu am putut deschide {0}. Merg poze și PDF-uri.", esc(bad.join(", ")))}</p>`),
+      350,
+    );
 }
 
 /* ---------- new car, read from the registration certificate ---------- */
@@ -52,7 +57,7 @@ const TALON = [
 ];
 const FACTS = ["Serie șasiu", "Serie CIV", CERT, "Prima înmatriculare", "Motor", "Putere", "Culoare"];
 const again = (t) =>
-  `<label class="btn ghost press file"><input type="file" accept="image/*,application/pdf" data-cat="${t}" aria-label="${tr("Fotografiază: {0}", tr(t))}">${ic("cam")}${tr("Mai fotografiază una")}</label>`;
+  `<label class="btn ghost press file"><input ${PICK} data-cat="${t}" aria-label="${tr("Fotografiază: {0}", tr(t))}">${ic("cam")}${tr("Mai fotografiază una")}</label>`;
 const scanStart = () =>
   sheet(
     tr("Mașină nouă"),

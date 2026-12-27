@@ -339,12 +339,12 @@ const acts = {
   shoot() {
     sheet(
       tr("Ce document fotografiezi?"),
-      `<div class="cats">${CATS.map((t) => `<label class="press"><input type="file" accept="image/*,application/pdf" data-cat="${t}" aria-label="${tr(t)}"><img class="paper" src="${PIC[PAPER[t]]}" alt=""><span>${tr(t)}</span>${pic("cam")}</label>`).join("")}</div>`,
+      `<div class="cats">${CATS.map((t) => `<label class="press"><input ${PICK} data-cat="${t}" aria-label="${tr(t)}"><img class="paper" src="${PIC[PAPER[t]]}" alt=""><span>${tr(t)}</span>${pic("cam")}</label>`).join("")}</div>`,
     );
   },
   cats(i) {
     const t = CATS[i],
-      l = cars[k].photos.map((p, q) => ({ ...p, q })).filter((p) => p.cat === t);
+      l = papersOf(cars[k]).map((p, q) => ({ ...p, q })).filter((p) => p.cat === t);
     if (l.length === 1) return acts.photo(l[0].q);
     // invoices are told apart by the service they belong to
     if (t === INVOICES)
@@ -360,11 +360,11 @@ const acts = {
       );
     sheet(
       tr(t),
-      `<div class="rack">${l.map((p) => `<button class="shot press" data-photo="${p.q}" aria-label="${tr(t)}">${thumb(p)}</button>`).join("")}</div>${again(t)}`,
+      `<div class="rack${OWN.includes(t) ? " own" : ""}">${l.map((p) => `<button class="shot press" data-photo="${p.q}" aria-label="${tr(t)}">${thumb(p)}</button>`).join("")}</div>${again(t)}`,
     );
   },
   photo(v, b) {
-    const p = cars[k].photos[v],
+    const p = papersOf(cars[k])[v],
       log = b?.closest(".log"),
       from = log ? `${log.dataset.kind} ${log.dataset.y}` : "";
     sheet(
@@ -374,13 +374,15 @@ const acts = {
   },
   unphoto(v, b) {
     const from = b.dataset.from;
-    cars[k].photos.splice(+v, 1);
+    const p = papersOf(cars[k])[v],
+      l = driver.includes(p) ? driver : cars[k].photos;
+    l.splice(l.indexOf(p), 1);
     refresh();
     if (from) return acts.relog(from);
     shut();
   },
   show(v) {
-    const p = cars[k].photos[v];
+    const p = papersOf(cars[k])[v];
     tel.openFile(nameOf(p.src), p.name || tr(p.cat));
   },
   editcar() {
@@ -393,11 +395,13 @@ const acts = {
   // what goes away is named before anything is deleted
   wipe() {
     const c = cars[k],
+      last = cars.length === 1, // without a car there is no page left for the driver's papers
       docs = DOCS.filter((_, i) => c.docs[i].left != null || c.docs[i].hist.length),
       rows = [
         docs.length && [tr("Acte"), docs.map((n) => tr(n)).join(", ")],
         c.work.length && [tr("Service"), count2(c.work.length, "lucrare", "lucrări")],
         c.photos.length && [tr("Poze și PDF-uri"), count2(c.photos.length, "document", "documente")],
+        last && driver.length && [tr("Permis și buletin"), count2(driver.length, "document", "documente")],
         c.facts.length && [tr("Date din talon"), tr("toate")],
         docs.length || c.work.length ? [tr("Notificări"), tr("toate")] : 0,
       ].filter(Boolean);
@@ -410,9 +414,15 @@ const acts = {
   uncar() {
     const i = k,
       c = cars[i],
-      face = sheetOf(c);
+      face = sheetOf(c),
+      own = driver;
     cars.splice(i, 1);
-    if (!persist()) return cars.splice(i, 0, c); // nothing was written, so nothing is deleted
+    if (!cars.length) driver = [];
+    // nothing was written, so nothing is deleted
+    if (!persist()) {
+      driver = own;
+      return cars.splice(i, 0, c);
+    }
     sweep();
     tel.forget?.();
     buzz(14);

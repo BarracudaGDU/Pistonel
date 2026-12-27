@@ -279,6 +279,11 @@ html.night .chart4 {
     var(--face) padding-box,
     var(--rim) border-box;
 }
+/* the documents still missing pass under the green top of the page, so they are solid too */
+html.night .gaps > * {
+  background: #33433e;
+  border-color: #54685f;
+}
 /* the panels, and the bench in a warmer light */
 html.night #sheet,
 html.night .pop9 {

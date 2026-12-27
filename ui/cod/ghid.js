@@ -674,7 +674,7 @@ const guide = (() => {
     $("#app").inert = false;
     setup = false;
     if (example) {
-      ({ cars, k, view, an, front } = example);
+      ({ cars, driver, k, view, an, front } = example);
       example = null;
       draw(true);
     }
@@ -711,8 +711,9 @@ const guide = (() => {
   }
   function open() {
     if (box) return;
-    example = { cars, k, view, an, front };
+    example = { cars, driver, k, view, an, front };
     cars = [sample()];
+    driver = [];
     plan(cars[0]);
     k = -1;
     view = "";

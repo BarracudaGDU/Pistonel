@@ -116,7 +116,7 @@ let setup = false;
 // A copy is one file with everything in it. The phone's own file picker decides where it goes: Drive, the phone, a card.
 const FINDDRIVE = "Pentru Google Drive, deschide meniul din stânga sus și alege Drive.";
 const copyBox = () => {
-  const docs = cars.reduce((a, c) => a + c.photos.length, 0);
+  const docs = cars.reduce((a, c) => a + c.photos.length, driver.length);
   return `<h2>${tr("Copie de siguranță")}</h2><p class="hint">${tr("Un singur fișier cu tot ce ai aici, inclusiv pozele și PDF-urile. {0}", tr(FINDDRIVE))}</p><div class="fact"><span>${tr("Ultima copie")}</span><b data-last>${me.last ? clock9(me.last) : tr("încă nu")}</b></div>${me.last ? `<div class="fact"><span>${tr("De atunci")}</span><b>${tr(dirty ? "ai schimbat date" : "nimic nou")}</b></div>` : ""}<div class="fact"><span>${tr("Cuprinde")}</span><b>${count2(cars.length, "mașină", "mașini")}, ${count2(docs, "document", "documente")}</b></div><div class="keep9"><button class="btn press" data-export>${tr("Salvează o copie")}</button><button class="btn ghost press" data-import>${tr("Adu o copie")}</button></div>`;
 };
 // "tel" follows the phone, for as long as nothing else is picked.

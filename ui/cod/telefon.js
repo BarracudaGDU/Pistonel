@@ -10,6 +10,7 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 let example = null,
   dirty = false; // example: the person's own data, set aside while the guide shows a made-up car
 // The screens count in days from today; the file keeps real dates, so nothing drifts when a day passes.
+const packPhoto = (p) => ({ cat: p.cat, src: p.src, pdf: p.pdf, name: p.name, size: p.size });
 const pack = () => ({
   version: 1,
   dirty,
@@ -34,8 +35,9 @@ const pack = () => ({
       hist: d.hist.map((h) => [isoOf(at(-h[0])), h[1], h[2], h[3]]),
     })),
     work: c.work.map((w) => ({ date: isoOf(at(-w.ago)), kind: w.kind, km: w.km, cost: w.cost, shop: w.shop, note: w.note })),
-    photos: c.photos.map((p) => ({ cat: p.cat, src: p.src, pdf: p.pdf, name: p.name, size: p.size, w: p.w ? c.work.indexOf(p.w) : -1 })),
+    photos: c.photos.map((p) => ({ ...packPhoto(p), w: p.w ? c.work.indexOf(p.w) : -1 })),
   })),
+  driver: driver.map(packPhoto),
   // read by the phone every morning, for the notifications
   reminders: cars.flatMap((c) => {
     const text = [c.name, c.plate].filter(Boolean).join(", "),
@@ -79,6 +81,7 @@ function oneInsurance(docs) {
 function unpack(o) {
   me = o.me ? { last: o.me.last ? new Date(o.me.last) : null } : null;
   dirty = !!o.dirty;
+  driver = o.driver || [];
   cars = (o.cars || []).map((c) => {
     const byOld = c.work.map((w) => ({ ...w, ago: -daysTo(w.date) })),
       work = [...byOld].sort((a, b) => a.ago - b.ago);
@@ -98,6 +101,7 @@ function unpack(o) {
       })),
       photos: c.photos.map(({ w, ...p }) => {
         if (p.cat === "Asigurare") p.cat = "RCA";
+        if (p.cat === "Carte de identitate") p.cat = "Cartea mașinii"; // its name until version 1.23, too close to the driver's own card
         return w >= 0 && byOld[w] ? { ...p, w: byOld[w] } : p;
       }),
     };
@@ -113,7 +117,8 @@ function persist() {
   const o = pack(),
     now = JSON.stringify({ ...o, dirty: 0 });
   if (now === kept) return;
-  const changed = kept && JSON.stringify(JSON.parse(kept).cars) !== JSON.stringify(o.cars);
+  const data = (x) => JSON.stringify([x.cars, x.driver]),
+    changed = kept && data(JSON.parse(kept)) !== data(JSON.parse(now));
   if (changed) dirty = o.dirty = true;
   if (!tel.save(JSON.stringify(o))) {
     sheet(
@@ -125,7 +130,7 @@ function persist() {
   kept = now;
   return true;
 }
-const sweep = () => tel.clean(JSON.stringify(cars.flatMap((c) => c.photos.map((p) => nameOf(p.src))).filter(Boolean))); // files no car uses any more
+const sweep = () => tel.clean(JSON.stringify([...cars.flatMap((c) => c.photos), ...driver].map((p) => nameOf(p.src)).filter(Boolean))); // files nothing uses any more
 // The app was left open and it is another day now: the real dates are taken out first, then counted again from the new day.
 function newDay() {
   const now = new Date();

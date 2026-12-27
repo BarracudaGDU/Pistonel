@@ -24,7 +24,8 @@ const PAGES = {
   },
   // One card for each kind of document that has a photo; the kinds still missing are short rows under them.
   Date: (c) => {
-    const of = (t) => c.photos.filter((p) => p.cat === t),
+    const all = papersOf(c),
+      of = (t) => all.filter((p) => p.cat === t),
       have = CATS.filter((t) => of(t).length),
       gaps = CATS.filter((t) => !of(t).length);
     return `${
@@ -32,13 +33,13 @@ const PAGES = {
         ? `<div class="shelf">${have
             .map((t, i) => {
               const l = of(t);
-              return `<button class="cat press ${l.some((p) => p.fresh) ? "new" : ""}" data-cats="${CATS.indexOf(t)}" style="--i:${i}"><span><b>${tr(t)}</b>${l.length > 1 ? `<small>${l.length}</small>` : ""}</span><span class="papers n${Math.min(3, l.length)}">${l.slice(-3).map(thumb).join("")}</span></button>`;
+              return `<button class="cat press ${l.some((p) => p.fresh) ? "new" : ""}" data-cats="${CATS.indexOf(t)}" style="--i:${i}"><span><b>${tr(t)}</b>${l.length > 1 ? `<small>${l.length}</small>` : ""}</span><span class="papers n${Math.min(3, l.length)}${OWN.includes(t) ? " own" : ""}">${l.slice(-3).map(thumb).join("")}</span></button>`;
             })
             .join("")}</div>`
         : ""
     }
-    ${gaps.length ? `<div class="gaps" style="--i:3">${gaps.map((t) => `<label class="press"><input type="file" accept="image/*,application/pdf" data-cat="${t}" aria-label="${tr("Fotografiază: {0}", tr(t))}"><span>${tr(t)}</span>${ic("cam")}</label>`).join("")}</div>` : ""}
-    ${c.facts.length ? `<h2 class="mon"><span>${tr("Date din talon")}</span></h2><div class="box">${c.facts.map((f) => `<div class="fact"><span>${tr(f[0])}</span><b>${esc(trFact(f[1]))}</b></div>`).join("")}</div>` : ""}<button class="did plain press" data-editcar>${c.facts.length ? tr("Modifică datele mașinii") : tr("Scrie datele mașinii")}</button><div class="foot"><button class="btn press" data-shoot>${ic("cam")}${tr("Fotografiază un document")}</button></div>`;
+    ${gaps.length ? `<div class="gaps" style="--i:3">${gaps.map((t) => `<label class="press"><input ${PICK} data-cat="${t}" aria-label="${tr("Fotografiază: {0}", tr(t))}"><span>${tr(t)}</span>${ic("cam")}</label>`).join("")}</div>` : ""}
+    ${c.facts.length ? `<div class="box"><h2>${tr("Date din talon")}</h2>${c.facts.map((f) => `<div class="fact"><span>${tr(f[0])}</span><b>${esc(trFact(f[1]))}</b></div>`).join("")}</div>` : ""}<button class="did plain press" data-editcar>${c.facts.length ? tr("Modifică datele mașinii") : tr("Scrie datele mașinii")}</button><div class="foot"><button class="btn press" data-shoot>${ic("cam")}${tr("Fotografiază un document")}</button></div>`;
   },
 };
 const dayWord = (s) => {

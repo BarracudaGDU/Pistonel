@@ -65,7 +65,9 @@ const PIC = IMAGES.parts,
   },
   PAPER = {
     Talon: "act",
-    "Carte de identitate": "carte",
+    Permis: "permis",
+    Buletin: "buletin",
+    "Cartea mașinii": "carte",
     RCA: "polita",
     ITP: "itp",
     "Facturi service": "factura",
@@ -73,7 +75,9 @@ const PIC = IMAGES.parts,
   };
 const pic = (n) => `<img class="pic" src="${PIC[PARTPIC[n] || n] || PIC.altceva}" alt="">`;
 const INVOICES = "Facturi service";
-const CATS = ["Talon", "Carte de identitate", "RCA", "ITP", "Altele", "Facturi service"];
+// The driver's own papers: kept once and shown on the page of every car.
+const OWN = ["Permis", "Buletin"];
+const CATS = ["Talon", ...OWN, "Cartea mașinii", "RCA", "ITP", "Altele", "Facturi service"];
 // Who keeps the public record of each document.
 const SITE = ["RAR", "AIDA", "CNAIR"];
 const doc = (left, cost, firm, hist = []) => ({
@@ -85,7 +89,9 @@ const doc = (left, cost, firm, hist = []) => ({
   seen: left == null ? "" : isoOf(at(-1)),
 });
 const work = (ago, kind, km, cost, shop = "", note = "") => ({ ago, kind, km, cost, shop, note });
-let cars = [];
+let cars = [],
+  driver = []; // the photos of the driver's own papers
+const papersOf = (c) => [...c.photos, ...driver];
 // A made-up car, shown only while the guide runs.
 const sample = () => {
   const c = {
@@ -156,7 +162,7 @@ const sample = () => {
     ],
     photos: [
       ["Talon", 0],
-      ["Carte de identitate", 0],
+      ["Cartea mașinii", 0],
       ["RCA", 0],
       ["ITP", 0],
       ["Facturi service", 0],

@@ -43,6 +43,7 @@ window.pistonel = {
         console.error("copy", e); // it is a copy, but what is in it cannot be used: nothing is written over it
         broken = true;
         cars = [];
+        driver = [];
         q.ok = false;
       }
       me = { last: new Date() };
@@ -72,9 +73,10 @@ try {
   console.error("data", e);
   broken = true;
   cars = [];
+  driver = [];
   me = { last: null };
 }
-if (cars.length) sweep();
+if (cars.length || driver.length) sweep();
 window.Telefon.bars(night());
 draw();
 opened();

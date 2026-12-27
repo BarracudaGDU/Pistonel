@@ -2564,6 +2564,32 @@ form.fix .kinds :checked + span {
 .papers.n3 img + img {
   margin-left: -56px;
 }
+/* a licence and an identity card lie on their long side; the middle of the photo is where the card is */
+.papers.own {
+  align-items: center;
+  padding: 0 0 8px;
+}
+.papers.own > * {
+  width: 128px;
+  height: 81px;
+  margin-top: 0;
+  object-position: center;
+}
+.papers.own:is(.n2, .n3) > * {
+  width: 100px;
+  height: 64px;
+}
+.papers.own.n2 > * + * {
+  margin-left: -56px;
+  translate: 0 14px;
+}
+.papers.own.n3 > * + * {
+  margin-left: -76px;
+  translate: 0 12px;
+}
+.papers.own.n3 > * + * + * {
+  translate: 0 24px;
+}
 :is(.papers.n2, .papers.n3) > :first-child {
   rotate: -4deg;
 }
@@ -2617,6 +2643,18 @@ form.fix .kinds :checked + span {
   width: auto;
   height: auto;
   aspect-ratio: 3 / 4;
+}
+.rack.own {
+  grid-template-columns: 1fr 1fr;
+}
+.rack.own .shot {
+  aspect-ratio: 8 / 5;
+}
+.page > .box h2 {
+  margin: 0;
+  padding: 12px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
 }
 /* the car page fills a tall phone */
 .over .panel {
