@@ -253,7 +253,7 @@ class History private constructor(private val app: Shell, private val kind: Log)
         private fun drop(c: Car, w: Work) {
             val end = {
                 c.work.remove(w)
-                c.photos.forEach { if (it.work === w) it.work = null } // Its invoices stay in "Date".
+                c.photos.forEach { if (it.work === w) it.work = null } // Its invoices stay in "Documente".
                 c.plan()
                 app.refresh()
                 again()

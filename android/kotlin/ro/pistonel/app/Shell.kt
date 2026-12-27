@@ -17,6 +17,9 @@ abstract class Page(val app: Shell) : Pile() {
 
     /** After it has arrived on the screen. */
     open fun arrived() = Unit
+
+    /** It takes the place of the same page: what moves there goes on. */
+    open fun follow(old: Page) = Unit
 }
 
 /**
@@ -67,6 +70,8 @@ class Shell(val host: MainActivity, val garage: Garage) : Pile() {
     /** The car whose page is open. */
     val car: Car? get() = garage.cars.firstOrNull { it.id == carId }
     val view: String get() = layers.lastOrNull()?.id ?: ""
+    /** Something is over the pages. */
+    val busy: Boolean get() = guide.on || sites.isOpen || years != null || panel.isOpen
     fun top(): Page? = layers.lastOrNull()?.page
     fun save(): Boolean {
         if (garage.persist()) return true
@@ -152,6 +157,7 @@ class Shell(val host: MainActivity, val garage: Garage) : Pile() {
         val y = layer.page.scroll.scrollY
         val now = layer.make()
         now.scroll.startAt = y
+        now.follow(layer.page)
         layer.morph.swap(now)
         layer.stale = false
     }
@@ -269,10 +275,15 @@ class Shell(val host: MainActivity, val garage: Garage) : Pile() {
         val c = car ?: return
         val i = garage.cars.indexOf(c)
         val own = garage.driver
+        val licence = garage.licence
         garage.cars.removeAt(i)
-        if (garage.cars.isEmpty()) garage.driver = mutableListOf()
+        if (garage.cars.isEmpty()) {
+            garage.driver = mutableListOf()
+            garage.licence = Doc()
+        }
         if (!save()) { // Nothing was written, so nothing is deleted.
             garage.driver = own
+            garage.licence = licence
             garage.cars.add(i, c)
             return
         }
@@ -418,9 +429,9 @@ class Shell(val host: MainActivity, val garage: Garage) : Pile() {
     companion object {
         const val CAR = "car"
         const val SERVICE = "Service"
-        const val ACTS = "Acte"
+        const val ACTS = "Expirări"
         const val COSTS = "Costuri"
-        const val PAPERS = "Date"
+        const val PAPERS = "Documente"
         const val YEAR = "An"
         const val SETUP = "setup"
         private val SPREAD = PathInterpolator(.4f, 0f, .2f, 1f)

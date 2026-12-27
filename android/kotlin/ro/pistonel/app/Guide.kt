@@ -37,6 +37,7 @@ class Guide(private val app: Shell) : Pile() {
     private var tip: Stack? = null
     private var cars = mutableListOf<Car>()
     private var driver = mutableListOf<Paper>()
+    private var licence = Doc()
 
     init {
         visibility = INVISIBLE
@@ -54,10 +55,12 @@ class Guide(private val app: Shell) : Pile() {
         on = true
         cars = app.garage.cars
         driver = app.garage.driver
+        licence = app.garage.licence
         val car = sampleCar()
         app.garage.example = true
         app.garage.cars = mutableListOf(car)
         app.garage.driver = mutableListOf()
+        app.garage.licence = Doc(Day.today.plusDays(1990))
         app.reset()
         steps = STOPS.filter { it.fits(car) }
         here = emptyList()
@@ -83,6 +86,7 @@ class Guide(private val app: Shell) : Pile() {
         app.garage.example = false
         app.garage.cars = cars
         app.garage.driver = driver
+        app.garage.licence = licence
         app.reset()
         app.behindGuide(false)
         val end = {

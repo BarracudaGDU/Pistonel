@@ -6,7 +6,7 @@
 <p align="center" lang="en">Car documents with expiry dates, and the service history. For Android, also in English, no account.</p>
 
 <p align="center">
-  <a href="https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-2.4.apk"><b>Descarcă Pistonel 2.4</b></a>
+  <a href="https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-2.5.apk"><b>Descarcă Pistonel 2.5</b></a>
 </p>
 
 <p align="center">
@@ -27,7 +27,8 @@
 
 ## Ce face
 
-- **Acte:** câte zile mai sunt până expiră ITP-ul, RCA-ul și rovinieta, cu notificări înainte, și pe ecranul de blocare.
+- **Expirări:** câte zile mai sunt până expiră ITP-ul, RCA-ul, rovinieta și permisul, cu notificări înainte, și pe ecranul de blocare.
+- **Permis:** data până la care e valabil se citește singură din poza permisului, chiar pe telefon. Poza pusă la Expirări apare și la Documente.
 - **Widget:** pune pe ecranul telefonului actul care expiră primul, câte zile mai sunt și datele celorlalte. Îl adaugi din Setări sau din lista de widgeturi a telefonului.
 - **Verificare online:** deschide în aplicație site-urile oficiale (RAR, AIDA, CNAIR) și completează formularul cu datele mașinii. Codul de verificare îl scrii tu.
 - **Service:** revizii și reparații, cu dată, kilometri, preț, poze și facturi PDF.
@@ -36,10 +37,11 @@
 - **Documente:** poze sau PDF-uri pentru talon, permis, buletin, cartea mașinii, RCA, ITP și facturi, oricâte la fiecare. Permisul și buletinul se pun o dată și apar la toate mașinile.
 - **Mai multe mașini**, temă de zi și de noapte.
 - **Română, maghiară și engleză:** pornește în limba telefonului și se poate schimba din setări. Dacă telefonul e în altă limbă, pornește în română.
-- **Actualizări:** la fiecare pornire, aplicația caută o versiune nouă. Dacă există, te anunță și o descarcă de aici.
+- **Actualizări:** aplicația caută o versiune nouă la fiecare pornire și o dată pe zi, seara, în jur de ora 22, chiar dacă nu o deschizi. Dacă există, primești o notificare și o poți descărca din aplicație.
 
 ## Ce e nou
 
+- **2.5:** notificare pe telefon când apare o versiune nouă; permisul apare la expirări, cu data citită din poza lui; cardul Acte se numește acum Expirări, iar Date se numește Documente; animațiile de pe cardurile Service și Documente merg din nou; verificările online se deschid și pe telefoane cu Android 8, 9 sau 10.
 - **2.4:** talonul se citește mult mai exact, și dintr-o poză din telefon; dacă nu se poate citi, afli din ce cauză; textele din Date se schimbă odată cu limba; cod curățat și buguri mici reparate. Aplicația are acum 22 MB, din cauza cititorului nou.
 - **2.3:** widget pentru ecranul telefonului; notificările se văd întregi și pe ecranul de blocare, iar din Setări poți trimite una de probă.
 - **2.2:** aplicația e rescrisă în Kotlin, ca aplicație Android nativă, cu același aspect și aceleași date. Pe prima pagină, setările și donațiile stau libere sus, iar în locul roții e un piston.
@@ -54,14 +56,14 @@
 
 Merge pe Android 8 sau mai nou.
 
-1. Pe telefon, descarcă [Pistonel-2.4.apk](https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-2.4.apk) (22 MB).
+1. Pe telefon, descarcă [Pistonel-2.5.apk](https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-2.5.apk) (22 MB).
 2. Deschide fișierul. Dacă telefonul întreabă, permite instalarea din browser.
 3. O versiune nouă se instalează peste cea veche și datele rămân. Înainte de trecerea de la 1.x la 2.x, fă o copie din Setări, „Salvează o copie”: la 1.x te poți întoarce doar dezinstalând, iar asta șterge datele. Până la 1.21 o descarci tot de aici; de la 1.22 o poți lua din aplicație, iar Android îți cere o dată voie ca Pistonel să instaleze aplicații.
 
-SHA-256 al fișierului `Pistonel-2.4.apk`:
+SHA-256 al fișierului `Pistonel-2.5.apk`:
 
 ```
-683594a9f61541e457b4fd3d9e0e901322367df3dda14fcdb3eff07180d9820a
+dc52ef306b67426b5ba96817664a219b611e52baf96bcada141c8331f5838cac
 ```
 
 Semnătura certificatului cu care e semnată aplicația (SHA-256):
@@ -73,7 +75,7 @@ Semnătura certificatului cu care e semnată aplicația (SHA-256):
 ## Datele tale
 
 - Datele, pozele și facturile stau pe telefon. Aplicația nu are cont, server, reclame sau statistici.
-- Internetul e folosit în două situații. La fiecare pornire, aplicația întreabă GitHub care e ultima versiune, fără nimic despre tine sau despre mașini. Când deschizi un site oficial pentru verificare, acel site primește ce e completat în formular: numărul mașinii, seria de șasiu sau numărul certificatului.
+- Internetul e folosit în două situații. La fiecare pornire și o dată pe zi, seara, aplicația întreabă GitHub care e ultima versiune, fără nimic despre tine sau despre mașini. Când deschizi un site oficial pentru verificare, acel site primește ce e completat în formular: numărul mașinii, seria de șasiu sau numărul certificatului.
 - „Salvează o copie” face un singur fișier zip, pe care îl pui unde vrei, inclusiv în Drive. Copia nu e criptată și cuprinde toate pozele, deci și permisul și buletinul, dacă le-ai pus.
 - Dacă ai pornită copia de siguranță a telefonului, Android poate include și datele aplicației în ea.
 
@@ -85,7 +87,7 @@ Aplicația e gratuită și fără reclame. Dacă îți e de folos, poți dona c�
 
 ## Cod
 
-Aplicația e scrisă în Kotlin, cu componentele proprii ale Android, și e toată în `android/`. Singurele pagini web sunt site-urile oficiale, deschise într-un panou. Talonul e citit de două rețele mici, chiar pe telefon. Pașii de compilare sunt în [DEZVOLTARE.md](DEZVOLTARE.md), iar componentele altora în [licente/](licente/README.md).
+Aplicația e scrisă în Kotlin, cu componentele proprii ale Android, și e toată în `android/`. Singurele pagini web sunt site-urile oficiale, deschise într-un panou. Talonul și permisul sunt citite de două rețele mici, chiar pe telefon. Pașii de compilare sunt în [DEZVOLTARE.md](DEZVOLTARE.md), iar componentele altora în [licente/](licente/README.md).
 
 ## Licență
 

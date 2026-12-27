@@ -42,6 +42,7 @@ class SiteLayer(private val app: Shell) : Pile() {
     private var cert = ""
     private var went = false
     private var asks = 0
+    private var mute = 0 // How many times in a row the site gave no text: an engine too old for it shows an empty page.
     private var reading: Car? = null
     private val tried = HashSet<String>()
     private var web: WebView? = null
@@ -113,6 +114,7 @@ class SiteLayer(private val app: Shell) : Pile() {
         cert = ""
         went = false
         asks = 0
+        mute = 0
         day = c.docs[i].end
         build(c, n)
         postDelayed({
@@ -281,6 +283,7 @@ class SiteLayer(private val app: Shell) : Pile() {
     private fun look() {
         removeCallbacks(ask)
         val c = car ?: return
+        if (hasWindowFocus() && ++mute > MUTE) return failed()
         val data = JSONArray(dataOf(c, i).map { JSONArray(listOf(it.first, it.second)) })
         run(JSONObject().put("data", data).put("one", i == 0).put("go", if (i == 1 && !went) "polite-rca" else ""))
         postDelayed(ask, 1200)
@@ -331,9 +334,13 @@ class SiteLayer(private val app: Shell) : Pile() {
         } catch (e: JSONException) {
             return // The site was changing its page.
         }
-        if (q.optBoolean("went")) went = true
+        if (q.optBoolean("went")) {
+            went = true
+            mute = 0
+        }
         if (!q.has("text")) return
         val text = q.optString("text")
+        if (text.isNotBlank()) mute = 0
         val form = q.optBoolean("form")
         if (!form && NO.containsMatchIn(text)) return refused()
         if (form && before == null) before = SiteText.dates(text).map { it.day }.toSet()
@@ -441,6 +448,7 @@ class SiteLayer(private val app: Shell) : Pile() {
     companion object {
         val ROUND = listOf(1, 0, 2)
         private const val LINE = 18f / 13
+        private const val MUTE = 12 // About 15 seconds.
         private const val RCA = "https://www.aida.info.ro/polite-rca"
         private val LINKS = listOf(
             "https://prog.rarom.ro/rarpol/rarpol.asp",

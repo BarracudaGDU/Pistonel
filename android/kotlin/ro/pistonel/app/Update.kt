@@ -24,7 +24,7 @@ object Update {
     /** The newer version found by the last search. */
     class Newer(val version: String, val size: Long, val notes: String, val ready: Boolean)
 
-    private fun prefs(context: Context) = context.getSharedPreferences("versiune", Context.MODE_PRIVATE)
+    fun prefs(context: Context) = context.getSharedPreferences("versiune", Context.MODE_PRIVATE)
 
     fun folder(context: Context) = File(context.cacheDir, "versiune").apply { mkdirs() }
 

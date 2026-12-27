@@ -1,6 +1,7 @@
 // Runs in the site, so it stands alone: fills in what it recognises and answers with the text on the screen.
 // `one`: a single one of the data is enough. `go`: the address of the form, when the site opens on another page.
 // `put`: writes this in the field the person touched, or in the first empty one.
+// Written for the browser engine an Android 8 phone may have been left with (Chrome 58): no ?., ||=, flatMap or catch without a name.
 function probe({ data, one, go, put }) {
   const plain = (s) =>
       (s || "")
@@ -23,15 +24,16 @@ function probe({ data, one, go, put }) {
     for (const f of d.querySelectorAll("iframe, frame")) {
       try {
         open(f.contentDocument);
-      } catch {
+      } catch (e) {
         /* another site's frame, such as the one with the code */
       }
     }
   })(document);
-  const all = (q) => docs.flatMap((d) => [...d.querySelectorAll(q)]),
+  const all = (q) => docs.reduce((a, d) => a.concat([...d.querySelectorAll(q)]), []),
+    said = (n) => (n && n.textContent) || "",
     seen = (e) => e.getClientRects().length > 0,
-    text = docs.map((d) => d.body?.innerText || "").join("\n"),
-    keep = (window.pistonel ||= { tries: new Map(), docs: [], last: null, shown: false }),
+    text = docs.map((d) => (d.body && d.body.innerText) || "").join("\n"),
+    keep = (window.pistonel = window.pistonel || { tries: new Map(), docs: [], last: null, shown: false }),
     write = (e, v) => {
       const win = e.ownerDocument.defaultView;
       Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, "value").set.call(e, v);
@@ -42,7 +44,7 @@ function probe({ data, one, go, put }) {
     if (keep.docs.includes(d)) continue;
     keep.docs.push(d);
     d.addEventListener("focusin", (e) => (keep.last = e.target));
-    keep.last ||= d.activeElement;
+    keep.last = keep.last || d.activeElement;
   }
   if (put) {
     const e = fields.includes(keep.last) ? keep.last : fields.find((x) => !x.value);
@@ -66,7 +68,7 @@ function probe({ data, one, go, put }) {
         e.title,
         e.getAttribute("aria-label"),
         e.getAttribute("formcontrolname"),
-        ...(e.getAttribute("aria-labelledby") || "").split(" ").map((i) => i && e.ownerDocument.getElementById(i)?.textContent),
+        ...(e.getAttribute("aria-labelledby") || "").split(" ").map((i) => i && said(e.ownerDocument.getElementById(i))),
         ...[...(e.labels || [])].map((l) => l.textContent),
       ]
         .map(plain)
@@ -95,7 +97,7 @@ function probe({ data, one, go, put }) {
     free = fields.filter((e, n) => !kinds[n].includes("code") && !kinds[n].includes("none") && !(e.value && !keep.tries.has(e)));
   // The choice between plate and chassis comes before the field.
   for (const r of all("input[type=radio]")) {
-    const k = named(about(r) + " | " + plain(r.nextSibling?.textContent));
+    const k = named(about(r) + " | " + plain(said(r.nextSibling)));
     if (data[0] && k[0] === data[0][0] && !keep.tries.has(r)) {
       keep.tries.set(r, 1);
       if (!r.checked) r.click();
@@ -116,7 +118,7 @@ function probe({ data, one, go, put }) {
       all("button, input[type=submit], input[type=button], input[type=image]").length
     )
       fit = data[0];
-    form ||= !!fit || kinds[n].length > 0;
+    form = form || !!fit || kinds[n].length > 0;
     if (kinds[n][0] === "cert") cert = e.value;
     if (!fit) return;
     const tries = keep.tries.get(e) || 0;
@@ -128,7 +130,8 @@ function probe({ data, one, go, put }) {
   });
   if (form && !keep.shown) {
     keep.shown = true;
-    (fields[kinds.findIndex((k) => k[0] === "code")] || free[0] || fields[0])?.scrollIntoView({ block: "center" });
+    const first = fields[kinds.findIndex((k) => k[0] === "code")] || free[0] || fields[0];
+    if (first) first.scrollIntoView({ block: "center" });
   }
   return JSON.stringify({ form, filled, fields: fields.length, cert, text: text.slice(0, 30000) });
 }

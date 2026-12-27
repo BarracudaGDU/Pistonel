@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Older phones do not know the newer certificate authorities. RAR and CNAIR use certSIGN's root from 2017, which came with Android 11;
+     GitHub, where the new versions are, uses roots of the same kind. They are added for these sites only; everything else is as the phone has it. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">rarom.ro</domain>
+        <domain includeSubdomains="true">etoll.ro</domain>
+        <domain includeSubdomains="true">erovinieta.ro</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/certsign_g2" />
+        </trust-anchors>
+    </domain-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">github.com</domain>
+        <domain includeSubdomains="true">githubusercontent.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/github" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

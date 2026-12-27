@@ -20,6 +20,7 @@ import java.time.temporal.ChronoUnit
 object Reminders {
     const val CHANNEL = "expirari"
     const val HOUR = 9
+    private const val ID = 1
     const val NO_STAGE = Int.MAX_VALUE
     const val PROBE_WAIT = 10_000L // Enough to lock the phone.
     private const val PROBE = "proba"
@@ -70,24 +71,26 @@ object Reminders {
         else -> romanian(name, service, daysLeft)
     }
 
-    fun nextRun(now: ZonedDateTime): ZonedDateTime {
-        val today = now.truncatedTo(ChronoUnit.DAYS).withHour(HOUR)
+    fun nextRun(now: ZonedDateTime, hour: Int = HOUR): ZonedDateTime {
+        val today = now.truncatedTo(ChronoUnit.DAYS).withHour(hour)
         return if (today.isAfter(now)) today else today.plusDays(1)
     }
 
+    /** The two alarms of the day: the deadlines in the morning, a newer version of the app in the evening. */
     fun schedule(context: Context) {
-        val intent = Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.CHECK)
+        val now = ZonedDateTime.now()
+        alarm(context, ReminderReceiver.CHECK, nextRun(now).toInstant().toEpochMilli())
+        alarm(context, ReminderReceiver.SEARCH, nextRun(now, UpdateJob.HOUR).toInstant().toEpochMilli())
+    }
+
+    private fun alarm(context: Context, action: String, at: Long) {
+        val intent = Intent(context, ReminderReceiver::class.java).setAction(action)
         val pending = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val at = nextRun(ZonedDateTime.now()).toInstant().toEpochMilli()
         context.getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
     }
 
     /** A notification asked for in the settings. It comes the same way as the real ones, so it shows whether they get through. */
-    fun probe(context: Context) {
-        val intent = Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.PROBE)
-        val pending = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        context.getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + PROBE_WAIT, pending)
-    }
+    fun probe(context: Context) = alarm(context, ReminderReceiver.PROBE, System.currentTimeMillis() + PROBE_WAIT)
 
     fun showProbe(context: Context) {
         createChannel(context)
@@ -98,10 +101,10 @@ object Reminders {
         )
     }
 
-    /** Neither the app nor its only channel is turned off in the phone. */
-    fun allowed(context: Context): Boolean {
+    /** Neither the app nor this channel is turned off in the phone. */
+    fun allowed(context: Context, channel: String = CHANNEL): Boolean {
         val manager = context.getSystemService(NotificationManager::class.java)
-        return manager.areNotificationsEnabled() && manager.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
+        return manager.areNotificationsEnabled() && manager.getNotificationChannel(channel)?.importance != NotificationManager.IMPORTANCE_NONE
     }
 
     private fun items(context: Context): List<JSONObject> {
@@ -148,7 +151,7 @@ object Reminders {
     fun forget(context: Context) {
         val live = items(context).map { it.getString("id") }.toSet()
         val manager = context.getSystemService(NotificationManager::class.java)
-        for (shown in manager.activeNotifications) if (shown.tag != null && shown.tag !in live) manager.cancel(shown.tag, shown.id)
+        for (shown in manager.activeNotifications) if (shown.id == ID && shown.tag != null && shown.tag !in live) manager.cancel(shown.tag, shown.id)
         val sent = sent(context)
         val editor = sent.edit()
         for (key in sent.all.keys) if (key.substringBeforeLast('|') !in live) editor.remove(key)
@@ -164,18 +167,21 @@ object Reminders {
 
     private fun notify(context: Context, manager: NotificationManager, id: String, title: String, text: String) {
         val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val notification = Notification.Builder(context, CHANNEL)
+        manager.notify(id, ID, build(context, CHANNEL, title, text, text, open))
+    }
+
+    /** [more] is what shows when the notification is opened out. */
+    fun build(context: Context, channel: String, title: String, text: String, more: String, open: PendingIntent): Notification =
+        Notification.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(context.getColor(R.color.accent))
             .setContentTitle(title)
             .setContentText(text)
-            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setStyle(Notification.BigTextStyle().bigText(more))
             .setCategory(Notification.CATEGORY_REMINDER)
             .setVisibility(Notification.VISIBILITY_PUBLIC) // The whole text on the lock screen too, not only "hidden content".
             .setShowWhen(true)
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()
-        manager.notify(id, 1, notification)
-    }
 }

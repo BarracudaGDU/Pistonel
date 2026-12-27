@@ -22,7 +22,7 @@ import java.time.LocalDateTime
 
 /** The widget, drawn while the app is closed, and what keeps it up to date. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "ro-rRO-w390dp-h844dp-xhdpi")
+@Config(sdk = [26, 27, 28, 29, 30, 31, 32, 33, 34, 35], qualifiers = "ro-rRO-w390dp-h844dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class Widgets {
     private val c get() = RuntimeEnvironment.getApplication()

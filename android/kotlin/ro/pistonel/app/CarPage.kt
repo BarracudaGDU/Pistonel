@@ -30,6 +30,8 @@ class CarPage(app: Shell, private val c: Car) : Page(app) {
 
     override fun arrived() = films.forEach { it.roll() }
 
+    override fun follow(old: Page) = films.zip((old as CarPage).films).forEach { (now, was) -> now.follow(was) }
+
     // ---------------------------------------------------------------- the calendar
 
     private fun dial() = pile {
@@ -60,7 +62,7 @@ class CarPage(app: Shell, private val c: Car) : Page(app) {
                 }
             }, 0, left = 20, share = 1f)
         }.mark("dial"), FILL, WRAP, at = Gravity.CENTER_VERTICAL)
-        contentDescription = words().ifBlank { tr("Acte") }
+        contentDescription = words().ifBlank { tr(Shell.ACTS) }
         tag = "dial"
     }.press(.98f) { app.go(Shell.ACTS, it) }
 
@@ -115,10 +117,11 @@ class CarPage(app: Shell, private val c: Car) : Page(app) {
         head(Shell.ACTS)
         val tall = (.033f * Kit.tall).coerceIn(21f, 28f)
         add(col {
-            c.docs.indices.sortedBy { c.docs[it].left ?: Int.MAX_VALUE }.forEachIndexed { q, i ->
-                val d = c.docs[i].left
+            val own = app.garage.licence.takeIf { it.end != null } // Only once its day is known: here is room for what is written.
+            (c.docs + listOfNotNull(own)).withIndex().sortedBy { it.value.left ?: Int.MAX_VALUE }.forEachIndexed { q, (i, doc) ->
+                val d = doc.left
                 val state = level(d)
-                val value = if (d == null) tr("adaugă") else if (d < 0) tr("expirat") else if (d == 0) tr("azi") else if (d <= 30) "$d ${Say.days(d)}" else Say.short(c.docs[i].end!!)
+                val value = if (d == null) tr("adaugă") else if (d < 0) tr("expirat") else if (d == 0) tr("azi") else if (d <= 30) "$d ${Say.days(d)}" else if (d > 366) "${doc.end!!.year}" else Say.short(doc.end!!)
                 val on = if (state == "bad") Tone.of("ffffff") else if (state == "soon") Tone.of("1a0a02") else 0
                 add(pile {
                     background = Face(
@@ -135,7 +138,7 @@ class CarPage(app: Shell, private val c: Car) : Page(app) {
                     }
                     add(row {
                         pad(9, 0)
-                        add(Txt(tr(DOCS[i]), Look.t(12, 500, if (on != 0) on else Look.c("3a404c", "f3f8f4")), 1f, 1), 0, right = 6, share = 1f)
+                        add(Txt(tr(if (i == DOCS.size) LICENCE else DOCS[i]), Look.t(12, 500, if (on != 0) on else Look.c("3a404c", "f3f8f4")), 1f, 1), 0, right = 6, share = 1f)
                         add(Txt(value, Look.t(12, 500, if (on != 0) on else Look.ink), 1f, 1))
                     }, FILL, FILL)
                 }, FILL, tall, top = if (q > 0) (.007f * Kit.tall).coerceIn(3f, 6f) else 0)

@@ -38,6 +38,7 @@ class News(private val app: Shell) {
             }.press(.98f) { open() }.apply { contentDescription = words() }, 0, 64, share = 1f)
             add(roundButton("close", tr("Nu acum"), 46, 20, null, Tone.of("f4f1e6/.8")) { hush() }, 46, 64)
         }
+        UpdateNotice.seen(app.host, v.version)
         home.add(bar!!, FILL, 64, 16, 0, 16, 14, at = Gravity.BOTTOM)
     }
 
@@ -70,6 +71,15 @@ class News(private val app: Shell) {
         app.home.stale = true
         if (app.view.isEmpty()) app.home.renewIfStale()
         bar?.slideIn(dy = 24.dpf, time = 520)
+    }
+
+    /** The notification was touched: its panel comes over whatever page is open, but never in place of a form. */
+    fun openFromNotice() {
+        if (app.moving) return Unit.also { app.postDelayed(::openFromNotice, 200) }
+        val was = fresh?.version
+        fresh = Update.newer(app.host)
+        if (was != fresh?.version) slide()
+        if (app.garage.met && !app.garage.example && !app.busy) open()
     }
 
     fun look() {

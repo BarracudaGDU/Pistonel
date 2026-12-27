@@ -14,13 +14,17 @@ val SITES = listOf("RAR", "AIDA", "CNAIR") // Who keeps the public record of eac
 val PARTS = listOf("Ulei", "Filtru ulei", "Filtru aer", "Filtru habitaclu", "Filtru combustibil", "Lichid de frână")
 val KINDS = listOf("Frâne", "Baterie", "Anvelope", "Distribuție", "Altceva")
 const val REV = "Revizie"
+const val LICENCE = "Permis"
 const val INVOICES = "Facturi service"
 const val VIN = "Serie șasiu"
 const val CIV = "Serie CIV"
 const val CERT = "Nr. certificat"
-val OWN = listOf("Permis", "Buletin") // The driver's own papers: kept once and shown on the page of every car.
+val OWN = listOf(LICENCE, "Buletin") // The driver's own papers: kept once and shown on the page of every car.
 val CATS = listOf("Talon") + OWN + listOf("Cartea mașinii", "RCA", "ITP", "Altele", INVOICES)
 val FACTS = listOf(VIN, CIV, CERT, "Prima înmatriculare", "Motor", "Putere", "Culoare")
+
+/** What stands in [Doc.seen] of the licence when its date was read from the photo. */
+const val FROM_PHOTO = "poza"
 
 /** A period that has been paid for and is over. */
 class Past(val end: LocalDate, val cost: Long, val firm: String, val len: Int)
@@ -132,12 +136,18 @@ fun Car.paid(): List<Paid> = work.map { Paid(it.date, it.cost, it.kind, false) }
 class Garage(private val context: Context) {
     var cars = mutableListOf<Car>()
     var driver = mutableListOf<Paper>()
+    var licence = Doc() // The driver's licence: one for all the cars, with only a last day and its notifications.
     var met = false // The first page has been left once.
     var lastCopy: LocalDateTime? = null
     var dirty = false // Something changed after the last copy.
     var broken = false // The file is there but could not be read: nothing is written over it.
     var example = false // The made-up car of the guide is shown; nothing of it is saved.
     private var kept = ""
+
+    val licencePhotos: List<Paper> get() = driver.filter { it.cat == LICENCE && !it.pdf && it.file != null }
+
+    /** There is something to announce. */
+    val hasDates: Boolean get() = licence.end != null || cars.any { it.hasDates }
 
     fun papersOf(car: Car): List<Paper> = car.photos + driver
 
@@ -167,18 +177,21 @@ class Garage(private val context: Context) {
                 .put("photos", array(c.photos) { p -> pack(p).put("w", p.work?.let { c.work.indexOf(it) } ?: -1) })
         })
         o.put("driver", array(driver) { pack(it) })
+        o.put("licence", licence.run { JSONObject().put("end", end?.toString() ?: JSONObject.NULL).put("seen", seen).put("bell", bell).put("from", from) })
         // Read by the phone every morning, for the notifications.
-        o.put("reminders", array(cars.flatMap(::remindersOf)) { it })
+        val own = licence.end?.let { line("driver-licence", LICENCE, tr("Permisul de conducere"), it, false, licence) }
+        o.put("reminders", array(cars.flatMap(::remindersOf) + listOfNotNull(own)) { it })
         return o
     }
 
+    private fun line(id: String, name: String, text: String, date: LocalDate, service: Boolean, x: Rings) =
+        JSONObject().put("id", id).put("name", tr(name)).put("text", text).put("date", date.toString()).put("service", service)
+            .put("days", JSONArray(Bell.of(x).days)).put("from", x.from)
+
     private fun remindersOf(c: Car): List<JSONObject> {
         val text = listOf(c.name, c.plate).filter { it.isNotEmpty() }.joinToString(", ")
-        fun line(id: String, name: String, date: LocalDate, service: Boolean, x: Rings) =
-            JSONObject().put("id", "${c.id}-$id").put("name", tr(name)).put("text", text).put("date", date.toString()).put("service", service)
-                .put("days", JSONArray(Bell.of(x).days)).put("from", x.from)
-        return c.docs.mapIndexedNotNull { i, d -> d.end?.let { line("$i", DOCS[i], it, false, d) } } +
-            listOfNotNull(c.lastRev?.let { line("rev", REV, it.date.plusDays(365), true, c) })
+        return c.docs.mapIndexedNotNull { i, d -> d.end?.let { line("${c.id}-$i", DOCS[i], text, it, false, d) } } +
+            listOfNotNull(c.lastRev?.let { line("${c.id}-rev", REV, text, it.date.plusDays(365), true, c) })
     }
 
     private fun paper(o: JSONObject, work: List<Work>): Paper {
@@ -205,6 +218,7 @@ class Garage(private val context: Context) {
         lastCopy = me?.text("last")?.let { LocalDateTime.ofInstant(Instant.parse(it), ZoneId.systemDefault()) }
         dirty = o.optBoolean("dirty")
         driver = o.optJSONArray("driver").list { a, i -> paper(a.getJSONObject(i), emptyList()) }.toMutableList()
+        licence = o.optJSONObject("licence")?.let(::doc) ?: Doc()
         cars = o.optJSONArray("cars").list { a, i -> car(a.getJSONObject(i), o.optInt("version")) }.toMutableList()
     }
 
@@ -258,6 +272,7 @@ class Garage(private val context: Context) {
         if (text.isEmpty()) {
             cars = mutableListOf()
             driver = mutableListOf()
+            licence = Doc()
             return
         }
         val o = JSONObject(text)
@@ -274,7 +289,7 @@ class Garage(private val context: Context) {
         if (text.isNotEmpty()) unpack(JSONObject(text))
     }
 
-    private fun bare(o: JSONObject) = JSONObject(o, arrayOf("version", "me", "cars", "driver", "reminders")).toString()
+    private fun bare(o: JSONObject) = JSONObject(o, arrayOf("version", "me", "cars", "driver", "licence", "reminders")).toString()
 
     /** False when the phone did not write the data. */
     fun persist(): Boolean {
@@ -284,7 +299,7 @@ class Garage(private val context: Context) {
         if (now == kept) return true
         if (kept.isNotEmpty()) {
             val old = JSONObject(kept)
-            if (old.opt("cars")?.toString() != o.get("cars").toString() || old.opt("driver")?.toString() != o.get("driver").toString()) {
+            if (listOf("cars", "driver", "licence").any { old.opt(it)?.toString() != o.get(it).toString() }) {
                 dirty = true
                 o.put("dirty", true)
             }

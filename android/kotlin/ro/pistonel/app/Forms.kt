@@ -253,6 +253,78 @@ class Forms(private val app: Shell) {
         }) }
     }
 
+    // ---------------------------------------------------------------- the driving licence
+
+    /** Only its last day. A new photo of it fills the day by itself. */
+    fun licence(c: Car) {
+        val d = garage.licence
+        val end = DayField(tr("Valabil până pe"), d.end ?: Day.today.plusYears(10), Look.sage, null)
+        panel.show(tr(if (d.end == null) "Adaugă {0}" else "Modifică {0}", tr("permisul"))) { add(col {
+            add(end)
+            saver(tr("Salvează"), top = 16) { b ->
+                done(b) {
+                    expires(end.day, "")
+                    app.front = DOCS.size
+                    app.refresh()
+                    host.askNotify()
+                }
+            }
+            if (d.end != null) add(sureButton(tr("Șterge data"), tr("Apasă încă o dată ca să ștergi"), { text, tap -> ghostButton(text, bad = true, tap = tap) }) {
+                garage.licence = Doc(bell = d.bell)
+                panel.shut()
+                app.front = -1
+                app.refresh()
+            }, FILL, 52, top = 10)
+        }) }
+    }
+
+    private fun expires(day: LocalDate, seen: String) = garage.licence.run {
+        if (end != day) from = Bell.from()
+        end = day
+        this.seen = seen
+    }
+
+    /** Its photos that are already in the app, each group of them read only once: a day deleted by the person does not come back. */
+    fun readLicence() {
+        val photos = garage.licencePhotos
+        val names = photos.joinToString(" ") { it.file!! }
+        if (garage.example || names.isEmpty() || names == host.store.getString(LICENCE_READ, "")) return
+        host.store.edit().putString(LICENCE_READ, names).apply()
+        find(photos) { day -> if (day != null) settle(day) }
+    }
+
+    private fun find(photos: List<Paper>, got: (LocalDate?) -> Unit) = host.reader.until(photos.mapNotNull { Files.photo(host, it.file) }.map(Uri::fromFile), got)
+
+    /** Written once nothing is open over the page, so that nothing changes under a finger; an older licence never replaces a newer one. */
+    private fun settle(day: LocalDate) {
+        if (app.moving || app.busy) return Unit.also { app.postDelayed({ settle(day) }, 500) }
+        if (garage.driver.none { it.cat == LICENCE } || garage.licence.end.let { it != null && it >= day }) return
+        expires(day, FROM_PHOTO)
+        app.refresh()
+        host.askNotify()
+    }
+
+    /** Asked for by the person, so the answer is said also when nothing was found. */
+    fun askLicence(c: Car) {
+        host.store.edit().putString(LICENCE_READ, garage.licencePhotos.joinToString(" ") { it.file!! }).apply()
+        panel.show(tr(LICENCE)) { add(hint(tr("Citesc permisul. Durează câteva secunde.")), left = 2, right = 2) }
+        val mine = panel.body
+        find(garage.licencePhotos) { day ->
+            if (panel.body !== mine || !panel.isOpen) return@find
+            if (day == null) return@find panel.show(tr(LICENCE)) {
+                add(wrong(tr("Nu am găsit data în poză. Scrie-o tu sau fotografiază din nou fața permisului.")), bottom = 16, left = 2, right = 2)
+                add(mainButton(tr("Scrie data")) { licence(c) }, FILL, 52)
+                add(ghostButton(tr("Mai fotografiază una"), "cam") { shoot(c, LICENCE, true) }, FILL, 52, top = 10)
+            }
+            Kit.buzz(app)
+            expires(day, FROM_PHOTO)
+            app.front = DOCS.size
+            panel.shut()
+            app.refresh()
+            host.askNotify()
+        }
+    }
+
     // ---------------------------------------------------------------- notifications
 
     private var allow: View? = null
@@ -398,13 +470,16 @@ class Forms(private val app: Shell) {
         } }.mark("kinds of papers"))
     }
 
-    /** New photos or PDFs of a document. */
-    fun shoot(c: Car, t: String) = take(false, true, t) { good, bad ->
+    /** New photos or PDFs of a document. [ask]: a photo of the licence, taken for its date. */
+    fun shoot(c: Car, t: String, ask: Boolean = false) = take(false, true, t) { good, bad ->
         if (good.isEmpty()) return@take panel.show(tr("Nu am putut deschide fișierul")) { add(hint(tr("Merg poze și PDF-uri. Încearcă alt fișier.")), left = 2, right = 2) }
-        panel.shut()
+        if (!ask) panel.shut()
         (if (t in OWN) garage.driver else c.photos).addAll(good)
         app.refresh()
         Kit.buzz(app)
+        if (ask && garage.licencePhotos.isNotEmpty()) return@take askLicence(c)
+        if (t == LICENCE) readLicence()
+        if (ask) panel.shut()
         app.top()?.let { page -> page.post { page.findViewWithTag<View>("cat:$t")?.let { page.scroll.reveal(it) } } }
         if (bad.isNotEmpty()) app.postDelayed({ panel.show(tr("Nu am putut deschide fișierul")) { add(hint(notOpened(bad)), left = 2, right = 2) } }, 350)
     }
@@ -528,13 +603,16 @@ class Forms(private val app: Shell) {
     fun wipe(c: Car) {
         val docs = c.docs.indices.filter { c.docs[it].end != null || c.docs[it].hist.isNotEmpty() }
         val rows = ArrayList<Pair<String, String>>()
-        if (docs.isNotEmpty()) rows += tr("Acte") to docs.joinToString(", ") { tr(DOCS[it]) }
+        if (docs.isNotEmpty()) rows += tr(Shell.ACTS) to docs.joinToString(", ") { tr(DOCS[it]) }
         if (c.work.isNotEmpty()) rows += tr("Service") to Say.count(c.work.size, "lucrare", "lucrări")
         if (c.photos.isNotEmpty()) rows += tr("Poze și PDF-uri") to Say.count(c.photos.size, "document", "documente")
         // Without a car there is no page left for the driver's papers.
-        if (garage.cars.size == 1 && garage.driver.isNotEmpty()) rows += tr("Permis și buletin") to Say.count(garage.driver.size, "document", "documente")
+        val last = garage.cars.size == 1
+        val until = garage.licence.end.takeIf { last }
+        if (last && garage.driver.isNotEmpty()) rows += tr("Permis și buletin") to Say.count(garage.driver.size, "document", "documente")
+        else if (until != null) rows += tr(LICENCE) to tr("până pe {0}", Say.full(until))
         if (c.facts.isNotEmpty()) rows += tr("Date din talon") to tr("toate")
-        if (docs.isNotEmpty() || c.work.isNotEmpty()) rows += tr("Notificări") to tr("toate")
+        if (docs.isNotEmpty() || c.work.isNotEmpty() || until != null) rows += tr("Notificări") to tr("toate")
         panel.show(tr("Ștergi {0}?", c.name)) {
             add(hint(if (rows.isEmpty()) tr("Mașina nu are încă nimic scris.") else tr("Odată cu mașina se șterg de pe telefon:")), left = 2, right = 2)
             if (rows.isNotEmpty()) {
@@ -691,6 +769,7 @@ class Forms(private val app: Shell) {
                 garage.broken = true
                 garage.cars = mutableListOf()
                 garage.driver = mutableListOf()
+                garage.licence = Doc()
                 good = false
             }
             garage.met = true
@@ -699,7 +778,8 @@ class Forms(private val app: Shell) {
             app.reset()
             app.save()
             Kit.buzz(app)
-            if (garage.cars.any { it.hasDates }) host.askNotify()
+            if (garage.hasDates) host.askNotify()
+            readLicence()
         }
         say(if (good) tr("Copia e pusă") else tr("Nu a mers"), if (good) tr("Ai din nou {0}, cu tot cu documente.", Say.count(garage.cars.size, "mașină", "mașini")) else tr("Fișierul ales nu e o copie făcută de Pistonel."))
     }
@@ -707,6 +787,7 @@ class Forms(private val app: Shell) {
     private fun say(title: String, text: String) = app.postDelayed({ panel.show(title) { add(hint(text), left = 2, right = 2) } }, if (Kit.lively) 350 else 0)
 
     companion object {
+        private const val LICENCE_READ = "permis"
         const val DRIVE = "Pentru Google Drive, deschide meniul din stânga sus și alege Drive."
     }
 }

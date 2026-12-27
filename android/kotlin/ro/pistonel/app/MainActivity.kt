@@ -56,6 +56,7 @@ class MainActivity : Activity() {
             garage.broken = true
             garage.cars = mutableListOf()
             garage.driver = mutableListOf()
+            garage.licence = Doc()
             garage.met = true
         }
         if (!garage.broken && (garage.cars.isNotEmpty() || garage.driver.isNotEmpty())) garage.sweep()
@@ -70,13 +71,33 @@ class MainActivity : Activity() {
         shell = Shell(this, garage)
         setContentView(shell)
         fillScreen()
-        Reminders.createChannel(this)
+        createChannels()
         Reminders.schedule(this)
         shell.news.opened()
-        if (garage.cars.any { it.hasDates }) askNotify()
+        if (garage.hasDates) askNotify()
         if (garage.broken) shell.panel.show(tr("Nu am putut citi datele")) {
             add(hint(tr("Fișierul cu datele tale e pe telefon, dar nu s-a deschis. Nu scriu nimic peste el. Închide aplicația și deschide-o din nou.")), left = 2, right = 2)
         }
+        openNews()
+        shell.postDelayed(shell.forms::readLicence, 1500) // Once the first page is still.
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (ready) openNews()
+    }
+
+    /** The notification about a newer version was touched. Coming back later from the list of recent apps does not count. */
+    private fun openNews() {
+        if (intent?.action != UpdateNotice.OPEN || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        intent = Intent(this, javaClass)
+        shell.postDelayed(shell.news::openFromNotice, 400) // After the first picture.
+    }
+
+    private fun createChannels() {
+        Reminders.createChannel(this)
+        UpdateNotice.createChannel(this)
     }
 
     private val ready get() = this::shell.isInitialized
@@ -139,7 +160,7 @@ class MainActivity : Activity() {
     fun pickLanguage(language: String) {
         Lang.set(this, language)
         Say.lang = language
-        Reminders.createChannel(this) // The channel's name in the phone's settings follows it.
+        createChannels() // Their names in the phone's settings follow it.
     }
 
     /** "zi", "noapte", or "tel" for as long as nothing else is picked. */

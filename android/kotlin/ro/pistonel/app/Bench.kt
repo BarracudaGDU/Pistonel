@@ -390,18 +390,67 @@ class Bench(private val top: () -> Int, private val clear: () -> Float) : Pile()
  * The two short films on the car's page: the wrench that tightens, the camera that comes into focus. Their first frame is on the page from the moment
  * the page is seen, and the film goes on from exactly there, so it never jumps. The last frame stays.
  */
+private class Reel(private val name: String, var seen: View) {
+    private val numbers = if (name == "cheie") (0..41).toList() else (0..26 step 2) + 29
+    private val end = numbers.size - 1
+    private val time = if (name == "cheie") 2100L else 1900L
+    val frames = arrayOfNulls<Bitmap>(numbers.size).also { it[end] = Pics.asset(file(end)) }
+
+    @Volatile var place = end.toFloat()
+        private set
+    var zoom = 1f
+        private set
+    var gleam = -1f
+        private set
+
+    private fun file(i: Int) = "filme/$name-${"%02d".format(numbers[i])}.webp"
+
+    fun poise() {
+        if (!Kit.lively) return
+        frames[0] = Pics.asset(file(0))
+        place = 0f
+        zoom = 1.14f
+    }
+
+    /** The frame to be seen now, or the nearest one before it if a slow phone has not read it yet. */
+    fun at(): Int = (place.toInt() downTo 0).first { frames[it] != null }
+
+    /** The next frames are read while the film runs and dropped once a later one can be seen. */
+    fun roll() {
+        if (place != 0f) return
+        Thread {
+            for (i in 1 until end) {
+                while (i > place + 6) Thread.sleep(8)
+                if (i >= place.toInt()) frames[i] = Kit.context.assets.open(file(i)).use { BitmapFactory.decodeStream(it) }
+            }
+        }.start()
+        glide(time + 500, PathInterpolator(.45f, 0f, .25f, 1f)) {
+            zoom = 1.14f - .14f * it
+            seen.invalidate()
+        }
+        glide(time, null, end = ::sparkle) {
+            place = it * it * (3 - 2 * it) * end
+            for (i in 1 until at()) frames[i] = null
+            seen.invalidate()
+        }
+    }
+
+    private fun sparkle() {
+        glide(if (name == "cheie") 1300 else 640, PathInterpolator(0f, 0f, .58f, 1f), end = { gleam = -1f }) {
+            gleam = it
+            seen.invalidate()
+        }
+    }
+}
+
+/** Shows one of them on its card. */
 class Cine(private val name: String) : View(Kit.context) {
     override fun draw(canvas: Canvas) {
         cut(canvas)
         super.draw(canvas)
     }
 
-    private val numbers = if (name == "cheie") (0..41).toList() else (0..26 step 2) + 29
-    private val time = if (name == "cheie") 2100L else 1900L
-    private var frames = arrayOfNulls<Bitmap>(numbers.size)
-    private var place = numbers.size - 1f
-    private var zoom = 1f
-    private var gleam = -1f
+    private var reel = Reel(name, this)
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val over = Paint().apply { isDither = true }
     private val warm = Paint().apply { isDither = true }
@@ -411,15 +460,10 @@ class Cine(private val name: String) : View(Kit.context) {
     private val low = if (name == "aparat") 22.dpf else 0f
 
     init {
-        frames[frames.size - 1] = frame(numbers.last())
         if (Look.night) paint.colorFilter = if (name == "cheie") Pics.dim(.92f, 1.02f) else Pics.dim(.78f, 1.03f)
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         rounded(25)
     }
-
-    private fun frame(n: Int) = Pics.asset("filme/$name-${"%02d".format(n)}.webp")
-
-    private fun read(n: Int): Bitmap = Kit.context.assets.open("filme/$name-${"%02d".format(n)}.webp").use { BitmapFactory.decodeStream(it)!! }
 
     override fun onSizeChanged(w: Int, h: Int, oldW: Int, oldH: Int) {
         val W = w.toFloat()
@@ -443,49 +487,15 @@ class Cine(private val name: String) : View(Kit.context) {
     }
 
     /** Before the page is seen: the film stands on its first frame. */
-    fun poise() {
-        if (!Kit.lively) return
-        frames[0] = frame(numbers.first())
-        place = 0f
-        zoom = 1.14f
-    }
+    fun poise() = reel.poise()
 
-    /** After the page has arrived. The next frames are read while the film runs and dropped after they were seen. */
-    fun roll() {
-        if (place != 0f || !Kit.lively) return
-        val all = frames
-        val reader = Thread {
-            for (i in 1 until numbers.size - 1) {
-                while (i > place + 6 && isAttachedToWindow) Thread.sleep(8)
-                if (!isAttachedToWindow) return@Thread
-                all[i] = read(numbers[i])
-            }
-        }
-        reader.start()
-        glide(time + 500, PathInterpolator(.45f, 0f, .25f, 1f)) {
-            zoom = 1.14f - .14f * it
-            invalidate()
-        }
-        glide(time, null, end = ::sparkle) {
-            val x = if (it < .5f) 4 * it * it * it else 1 - (2 - 2 * it).let { q -> q * q * q } / 2
-            place = x * (numbers.size - 1)
-            for (i in 1 until place.toInt() - 1) all[i] = null
-            invalidate()
-        }
-    }
+    /** After the page has arrived. */
+    fun roll() = reel.roll()
 
-    private fun sparkle() {
-        place = numbers.size - 1f
-        glide(if (name == "cheie") 1300 else 900, PathInterpolator(0f, 0f, .58f, 1f), end = { gleam = -1f }) {
-            gleam = it
-            invalidate()
-        }
-    }
-
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
-        place = numbers.size - 1f // Another page is open: when this one comes back it is already at rest.
-        zoom = 1f
+    /** The page was drawn again: the film goes on here from where it was. */
+    fun follow(old: Cine) {
+        reel = old.reel
+        reel.seen = this
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -493,17 +503,17 @@ class Cine(private val name: String) : View(Kit.context) {
         val h = height.toFloat()
         canvas.save()
         canvas.translate(0f, low)
-        canvas.scale(zoom, zoom, w * .45f, h * .6f)
-        val i = place.toInt().coerceAtMost(numbers.size - 1)
-        val here = (i downTo 0).firstNotNullOfOrNull { frames[it] } ?: frames.last()
+        canvas.scale(reel.zoom, reel.zoom, w * .45f, h * .6f)
+        val i = reel.at()
         paint.alpha = 255
-        here?.let { canvas.drawBitmap(it, null, at, paint) }
-        val part = place - i
-        if (part > 0) frames.getOrNull(i + 1)?.let {
+        reel.frames[i]?.let { canvas.drawBitmap(it, null, at, paint) }
+        val part = reel.place - i
+        if (part > 0 && part < 1) reel.frames.getOrNull(i + 1)?.let {
             paint.alpha = (255 * part).toInt()
             canvas.drawBitmap(it, null, at, paint)
         }
         if (Look.night) canvas.drawRect(0f, 0f, w, h, warm)
+        val gleam = reel.gleam
         if (gleam >= 0f) {
             if (name == "cheie") {
                 canvas.save()
@@ -511,7 +521,7 @@ class Cine(private val name: String) : View(Kit.context) {
                 canvas.drawRect(0f, 0f, w * .45f, h, glow)
                 canvas.restore()
             } else {
-                glow.alpha = (255 * .42f * if (gleam < .3f) gleam / .3f else 1 - (gleam - .3f) / .7f).toInt()
+                glow.alpha = (255 * .42f * if (gleam < .2f) gleam / .2f else 1 - (gleam - .2f) / .8f).toInt()
                 canvas.drawRect(0f, 0f, w, h, glow)
             }
         }

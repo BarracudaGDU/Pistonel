@@ -18,7 +18,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [26, 27, 28, 29, 30, 31, 32, 33, 34, 35])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class Shots {
     private val w = Integer.getInteger("w", 390)
@@ -82,7 +82,7 @@ class Shots {
         app.getSharedPreferences("aplicatie", 0).edit().putString("ghid", if (kind == "ghid") "" else "gata").apply()
         if (kind == "talon") File(app.filesDir, "date.json").writeText(File("date/full.json").readText())
         else if (kind != "new" && kind != "ghid") File(app.filesDir, "date.json").writeText(File("date/$kind.json").readText())
-        if (kind == "odd") app.getSharedPreferences("versiune", 0).edit().putString("found", "{\"version\":\"2.5\",\"size\":5400000,\"url\":\"x\",\"digest\":\"\",\"notes\":\"**Nou în 2.5**\\n- Prima noutate\\n- A doua noutate, ceva mai lungă, ca să treacă pe al doilea rând\"}").apply()
+        if (kind == "odd") app.getSharedPreferences("versiune", 0).edit().putString("found", "{\"version\":\"3.0\",\"size\":5400000,\"url\":\"x\",\"digest\":\"\",\"notes\":\"**Nou în 3.0**\\n- Prima noutate\\n- A doua noutate, ceva mai lungă, ca să treacă pe al doilea rând\"}").apply()
         Update.latest = "http://127.0.0.1:9/"
         if (kind == "odd") org.robolectric.Shadows.shadowOf(app.getSystemService(android.app.NotificationManager::class.java)).setNotificationsEnabled(false)
         if (kind == "full") org.robolectric.Shadows.shadowOf(android.appwidget.AppWidgetManager.getInstance(app)).setRequestPinAppWidgetSupported(true)
@@ -159,17 +159,18 @@ class Shots {
             tap(said("Continuă")); shot(t + "rev3"); back()
             tap(mark("add fix")); shot(t + "rep")
             tap(said("Mai demult")); shot(t + "rep2"); back(); back()
-            tap(mark("go:Acte")); shot(t + "acte")
+            tap(mark("go:Expirări")); shot(t + "acte")
             tap(mark("doc row")); shot(t + "act")
             if (has(said("Modifică"))) { tap(said("Modifică")); shot(t + "corect"); back() }
             tap(mark("renew")); shot(t + "innoire"); back()
+            tap(tag("doc:3")); shot(t + "permis"); tap(said(if (s.garage.licence.end == null) "Scrie data" else "Modifică")); shot(t + "permis-data"); back()
             if (has(tag("check"))) { tap(tag("check")); shot(t + "verifica"); back() }
             if (has(said("Istoric"))) { tap(said("Istoric")); shot(t + "actlog"); back() }
             back()
             tap(mark("go:Costuri")); shot(t + "costuri")
             if (has(mark("what"))) { tap(mark("what")); shot(t + "pece"); back(); tap(mark("year row")); shot(t + "an"); back() }
             back()
-            tap(mark("go:Date")); shot(t + "date"); down(); shot(t + "date-jos")
+            tap(mark("go:Documente")); shot(t + "date"); down(); shot(t + "date-jos")
             tap(mark("shoot")); shot(t + "foto"); back()
             val cats = CATS.filter { q -> s.garage.papersOf(s.car!!).any { it.cat == q } }
             cats.forEachIndexed { q, x -> tap(tag("cat:$x")); shot(t + "cat$q"); back() }

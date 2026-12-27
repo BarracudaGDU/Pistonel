@@ -13,9 +13,9 @@ val DOORS: Map<String, Door> = mapOf(
     "setari" to Door("gear", true),
     "masina" to Door("car", true),
     "Service" to Door("go:Service", true),
-    "Acte" to Door("go:Acte", true),
+    "Expirări" to Door("go:Expirări", true),
     "Costuri" to Door("go:Costuri", true),
-    "Date" to Door("go:Date", true),
+    "Documente" to Door("go:Documente", true),
     "an" to Door("year row", true),
     "revizie" to Door("add rev", false),
     "revizii" to Door("log rev", false),
@@ -31,9 +31,9 @@ val DOORS: Map<String, Door> = mapOf(
 
 private const val M = "masina"
 private val S = listOf(M, "Service")
-private val A = listOf(M, "Acte")
+private val A = listOf(M, "Expirări")
 private val C = listOf(M, "Costuri")
-private val D = listOf(M, "Date")
+private val D = listOf(M, "Documente")
 private val anyRev = { c: Car -> c.work.any { it.isRev } }
 private val anyFix = { c: Car -> c.work.any { !it.isRev } }
 private val anyCost = { c: Car -> c.paid().sumOf { it.cost } > 0 }
@@ -53,7 +53,7 @@ val STOPS = listOf(
         "Pistonel e gratuit și fără reclame. Dacă ți-e de folos, din colțul acesta poți dona cât vrei, pe Ko-fi. Semnul se aprinde puțin când deschizi o pagină.",
         next = "Deschide mașina", shine = true,
     ),
-    Stop("Început", listOf(M), "dial", "Ce expiră primul", "Ziua din calendar și câte zile mai ai. Portocaliu înseamnă că e aproape.", listOf("Apeși pe calendar" to "ajungi la Acte")),
+    Stop("Început", listOf(M), "dial", "Ce expiră primul", "Ziua din calendar și câte zile mai ai. Portocaliu înseamnă că e aproape.", listOf("Apeși pe calendar" to "ajungi la Expirări")),
     Stop("Service", listOf(M), "go:Service", "Cardul Service", "Aici sunt reviziile și reparațiile, fiecare cu partea ei.", next = "Deschide Service"),
     Stop(
         "Service", S, "slab rev", "Revizie periodică", "Câte zile mai sunt până la următoarea și la ce kilometraj vine.",
@@ -75,21 +75,21 @@ val STOPS = listOf(
         listOf("Butonul cu anul" to "alegi alt an"), "Alege anul", fits = anyFix,
     ),
     Stop("Service", S + "reparatii" + "ani", "years", "Alege anul", "Apeși pe un an și lista se schimbă. Graficul rămâne la fel.", fits = anyFix),
-    Stop("Acte", listOf(M), "go:Acte", "Cardul Acte", "Actele, de la cel mai apropiat de expirare la cel mai îndepărtat.", next = "Deschide Acte"),
+    Stop("Expirări", listOf(M), "go:Expirări", "Cardul Expirări", "Actele, de la cel mai apropiat de expirare la cel mai îndepărtat.", next = "Deschide Expirări"),
     Stop(
-        "Acte", A, "docs", "Lista actelor", "Data, zilele rămase și o linie care se scurtează pe măsură ce trece timpul.",
-        listOf("Apeși pe un act" to "se deschide rândul lui"), "Deschide un act",
+        "Expirări", A, "docs", "Lista actelor", "Data, zilele rămase și o linie care se scurtează pe măsură ce trece timpul.",
+        listOf("Apeși pe un act" to "se deschide rândul lui", "Permis" to "data se citește din poza lui"), "Deschide un act",
     ),
     Stop(
-        "Acte", A + "act", "doc open", "Un act deschis", "Firma, prețul și când l-ai verificat pe site.",
+        "Expirări", A + "act", "doc open", "Un act deschis", "Firma, prețul și când l-ai verificat pe site.",
         listOf(
             "Verifică online" to "completează site-ul oficial și ia data de acolo", "Reînnoiește" to "treci actul cel nou",
             "Clopoțelul" to "alegi când te anunț", "Modifică" to "corectezi datele",
         ), "Intră",
     ),
-    Stop("Acte", A + "act" + "innoire", "form", "Reînnoiește", "Alegi pe cât timp l-ai făcut. Data nouă se calculează singură, iar tu o poți schimba."),
+    Stop("Expirări", A + "act" + "innoire", "form", "Reînnoiește", "Alegi pe cât timp l-ai făcut. Data nouă se calculează singură, iar tu o poți schimba."),
     Stop(
-        "Acte", A, "docs buttons", "Butoanele de la Acte",
+        "Expirări", A, "docs buttons", "Butoanele de la Expirări",
         keys = listOf("Verifică toate online" to "deschide pe rând site-urile oficiale", "Istoric" to "tot ce ai plătit pe acte, pe ani"),
     ),
     Stop("Costuri", listOf(M), "go:Costuri", "Cardul Costuri", "Ultimele 12 luni, cu cea mai scumpă marcată, și totalul de până acum.", next = "Deschide Costuri"),
@@ -101,22 +101,22 @@ val STOPS = listOf(
     Stop("Costuri", C + "an", "month", "Un an, pe luni", "Fiecare plată, în luna ei.", listOf("Săgețile de sus" to "anul dinainte sau următorul"), fits = anyCost),
     Stop("Costuri", C, "what", "Pe ce s-au dus", "Butonul adună banii pe feluri de lucrări și acte.", next = "Intră", fits = anyCost),
     Stop("Costuri", C + "peCe", "where", "De la mare la mic", "Sus e lucrul pe care ai dat cel mai mult, cu numărul de plăți.", fits = anyCost),
-    Stop("Date", listOf(M), "go:Date", "Cardul Date", "Pozele actelor, facturile și datele din talon.", next = "Deschide Date"),
+    Stop("Documente", listOf(M), "go:Documente", "Cardul Documente", "Pozele actelor, facturile și datele din talon.", next = "Deschide Documente"),
     Stop(
-        "Date", D, "shelf", "Documentele tale", "Câte un card pentru fiecare fel de document. Cifra arată câte sunt înăuntru.",
+        "Documente", D, "shelf", "Documentele tale", "Câte un card pentru fiecare fel de document. Cifra arată câte sunt înăuntru.",
         listOf("Apeși pe card" to "vezi documentele"), fits = { it.photos.isNotEmpty() },
     ),
     Stop(
-        "Date", D + "facturi", "papers", "Facturile", "Cele puse la o revizie sau reparație ajung singure aici.",
+        "Documente", D + "facturi", "papers", "Facturile", "Cele puse la o revizie sau reparație ajung singure aici.",
         listOf("Apeși pe una" to "o deschizi", "Mai fotografiază una" to "adaugi alta"), fits = { c -> CATS.any { t -> c.photos.count { it.cat == t } > 1 } },
     ),
     Stop(
-        "Date", D, "gaps", "Ce lipsește", "Documentele pe care nu le ai încă.", listOf("Apeși pe unul" to "se deschide camera"),
+        "Documente", D, "gaps", "Ce lipsește", "Documentele pe care nu le ai încă.", listOf("Apeși pe unul" to "se deschide camera"),
         fits = { c -> CATS.any { t -> c.photos.none { it.cat == t } } },
     ),
-    Stop("Date", D, "facts", "Date din talon", "Seria de șasiu, motorul și restul, la îndemână când ți le cere cineva.", fits = { it.facts.isNotEmpty() }),
-    Stop("Date", D, "shoot", "Fotografiază un document", "Butonul te întreabă întâi ce document e.", next = "Intră"),
-    Stop("Date", D + "foto", "kinds of papers", "Alegi felul", "Apeși pe document, faci poza și ajunge direct la locul ei."),
+    Stop("Documente", D, "facts", "Date din talon", "Seria de șasiu, motorul și restul, la îndemână când ți le cere cineva.", fits = { it.facts.isNotEmpty() }),
+    Stop("Documente", D, "shoot", "Fotografiază un document", "Butonul te întreabă întâi ce document e.", next = "Intră"),
+    Stop("Documente", D + "foto", "kinds of papers", "Alegi felul", "Apeși pe document, faci poza și ajunge direct la locul ei."),
     Stop(
         "Mașina ta", emptyList(), "new", "Acum, mașina ta", "Fotografiezi talonul, iar aplicația citește datele de pe el.",
         next = "Adaugă mașina", skip = "Mai târziu", last = true,

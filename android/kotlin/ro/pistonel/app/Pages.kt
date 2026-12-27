@@ -135,14 +135,14 @@ class ServicePage(app: Shell, c: Car) : SubPage(app, tr("Service"), c.name, tr("
 // -------------------------------------------------------------------- documents
 
 /** The documents as a plain list, first to expire first, whose rows open. */
-class ActsPage(app: Shell, private val c: Car) : SubPage(app, tr("Acte"), c.name, tr("Înapoi la mașină")) {
+class ActsPage(app: Shell, private val c: Car) : SubPage(app, tr(Shell.ACTS), c.name, tr("Înapoi la mașină")) {
     private val rows = ArrayList<Row>()
 
     init {
         list.add(col {
             background = Look.card(32)
             pad(21, 7, 21, 23)
-            c.docs.indices.sortedBy { c.docs[it].left ?: Int.MAX_VALUE }.forEach { add(Row(it).also(rows::add)) }
+            (c.docs + app.garage.licence).withIndex().sortedBy { it.value.left ?: Int.MAX_VALUE }.forEach { (i, d) -> add(Row(i, d).also(rows::add)) }
         }.mark("docs"))
         list.add(col {
             if (c.plate.isNotEmpty() || c.fact(VIN).isNotEmpty()) add(wide(tr("Verifică toate online"), "sync", Look.main(24), Look.onMain) { app.sites.start(c, SiteLayer.ROUND) }.apply { tag = "check" }, FILL, 52, bottom = 10)
@@ -157,11 +157,13 @@ class ActsPage(app: Shell, private val c: Car) : SubPage(app, tr("Acte"), c.name
         rows.forEach { it.set(app.front == it.i) }
     }
 
-    private inner class Row(val i: Int) : Pile() {
-        private val d = c.docs[i]
+    /** The last one, after those of the car, is the driving licence. */
+    private inner class Row(val i: Int, private val d: Doc) : Pile() {
+        private val own = i == DOCS.size
+        private val title = tr(if (own) LICENCE else DOCS[i])
         private val rest = d.left
         private val state = level(rest)
-        private val name = Txt(tr(DOCS[i]), Look.t(17, 600, gap = -.025f))
+        private val name = Txt(title, Look.t(17, 600, gap = -.025f))
         private val date = Txt(if (rest == null) tr("fără dată") else tr(if (rest < 0) "expirat din {0}" else "până pe {0}", Say.fullLong(d.end!!)), Look.t(12, 400, Look.muted), 1.633f)
         private val days = Txt("", if (rest == null) Look.t(13) else Look.t(32, 500, gap = -.045f), 1.4f, 1)
         private val note = Txt(seen(), Look.t(12, 400, Look.faint))
@@ -193,7 +195,7 @@ class ActsPage(app: Shell, private val c: Car) : SubPage(app, tr("Acte"), c.name
             set(app.front == i, true)
         }
 
-        private fun seen() = if (rest == null) "" else if (d.seen.isEmpty()) tr("neverificat pe site") else tr("verificat la {0} {1}", SITES[i], dayWord(d.seen))
+        private fun seen() = if (rest == null) "" else if (own) (if (d.seen == FROM_PHOTO) tr("Data e citită din poză. Compar-o cu permisul.") else "") else if (d.seen.isEmpty()) tr("neverificat pe site") else tr("verificat la {0} {1}", SITES[i], dayWord(d.seen))
 
         fun set(open: Boolean, quick: Boolean = false) {
             fold.set(open, quick)
@@ -209,25 +211,38 @@ class ActsPage(app: Shell, private val c: Car) : SubPage(app, tr("Acte"), c.name
                 else -> if (rest == null) Look.ink else Look.c("0d3b2a", "c3e4d0")
             }
             val unit = Look.t(13, tone = if (open) Look.c("434b59", "98c5b9") else Look.faint)
-            if (rest != null && rest > 0) days.say("", "$rest" to Look.t(32, 500, tone, -.045f), " " to unit, Say.days(rest) to unit)
+            if (rest != null && rest > 0) days.say("", Say.nr(rest) to Look.t(32, 500, tone, -.045f), " " to unit, Say.days(rest) to unit)
             else days.say("", (if (rest == null) tr("Adaugă") else if (rest < 0) tr("Expirat") else tr("Azi")) to if (rest == null) unit else Look.t(20, 600, tone))
-            head.contentDescription = "${tr(DOCS[i])}, ${date.text}"
+            head.contentDescription = "$title, ${date.text}"
             head.isSelected = open
         }
 
         private fun more() = col {
             val paid = listOf(d.firm, if (d.cost > 0) Say.lei(d.cost) else "").filter { it.isNotEmpty() }.joinToString(" · ")
             if (paid.isNotEmpty()) add(Txt(paid, Look.t(14)), top = 14)
-            if (rest != null) add(note, top = if (paid.isEmpty()) 14 else 0)
-            if (rest != null) add(bellRow(app, d, tr(DOCS[i]), rest, false, Look.c("2b323e", "d5ded9")).pad(2, 0, 4, 0), top = 12)
+            if (note.text.isNotEmpty()) add(note, top = if (paid.isEmpty()) 14 else 0)
+            if (rest != null) add(bellRow(app, d, title, rest, false, Look.c("2b323e", "d5ded9")).pad(2, 0, 4, 0), top = 12)
+            if (own) return@col licence()
             val check = button(tr("Verifică online"), "sync", Look.main(22), Look.onMain, signSize = 17) { app.sites.start(c, listOf(i)) }
             if (rest != null) add(check, FILL, 48, top = 4)
-            val soft = { Face(22, Look.s("bg ffffff; line 1 bcc4d0", "bg 425751; line 1 526c65")) }
-            val tone = Look.c("0d3b2a", "dae2dd")
             add(row {
-                add(if (rest == null) check else button(tr("Modifică"), null, soft(), tone) { app.forms.document(c, i, true) }, 0, 48, right = 8, share = 1f)
-                add(button(if (rest == null) tr("Scrie data") else tr("Reînnoiește"), null, soft(), tone) { app.forms.document(c, i, false) }.mark("renew"), 0, 48, share = 1f)
+                add(if (rest == null) check else button(tr("Modifică"), null, soft, tone) { app.forms.document(c, i, true) }, 0, 48, right = 8, share = 1f)
+                add(button(if (rest == null) tr("Scrie data") else tr("Reînnoiește"), null, soft, tone) { app.forms.document(c, i, false) }.mark("renew"), 0, 48, share = 1f)
             }, FILL, WRAP, top = if (rest == null) 14 else 8, bottom = 14)
+        }
+
+        private val soft get() = Face(22, Look.s("bg ffffff; line 1 bcc4d0", "bg 425751; line 1 526c65"))
+        private val tone get() = Look.c("0d3b2a", "dae2dd")
+
+        /** A photo of it goes to the documents as well, and its date is read by itself. */
+        private fun Stack.licence() {
+            val photo = button(tr(if (rest == null) "Fotografiază" else "Poză nouă"), "cam", Look.main(22), Look.onMain, signSize = 17) { app.forms.shoot(c, LICENCE, true) }
+            val read = rest == null && app.garage.licencePhotos.isNotEmpty()
+            if (rest == null && !read) add(Txt(tr("Fotografiezi fața permisului și citesc de pe ea până când e valabil. Poza rămâne și la Documente."), Look.t(12, 400, Look.muted)), top = 14)
+            add(row {
+                add(if (read) button(tr("Citește din poză"), "doc", Look.main(22), Look.onMain, signSize = 17) { app.forms.askLicence(c) } else photo, 0, 48, right = 8, share = 1f)
+                add(button(tr(if (rest == null) "Scrie data" else "Modifică"), null, soft, tone) { app.forms.licence(c) }, 0, 48, share = 1f)
+            }, FILL, WRAP, top = if (rest == null) 14 else 4, bottom = 14)
         }
     }
 
@@ -408,7 +423,7 @@ class YearPage(app: Shell, c: Car, year: Int) : SubPage(app, "$year", tr("Costur
 // -------------------------------------------------------------------- photos and facts
 
 /** One card for each kind of document that has a photo; the kinds still missing are short rows under them. */
-class PapersPage(app: Shell, private val c: Car) : SubPage(app, tr("Date"), c.name, tr("Înapoi la mașină"), bottom = 114) {
+class PapersPage(app: Shell, private val c: Car) : SubPage(app, tr(Shell.PAPERS), c.name, tr("Înapoi la mașină"), bottom = 114) {
     init {
         val all = app.garage.papersOf(c)
         val have = CATS.filter { t -> all.any { it.cat == t } }

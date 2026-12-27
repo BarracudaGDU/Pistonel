@@ -27,7 +27,6 @@ class SettingsPage(app: Shell) : SubPage(app, tr("Setări"), "Pistonel", tr("În
             add(Txt("Pistonel", Look.t(13, tone = Look.faint)))
         }, FILL, 28, top = 22)
         showBell()
-        showVersion()
     }
 
     private inline fun box(build: Stack.() -> Unit) = col {
@@ -43,6 +42,7 @@ class SettingsPage(app: Shell) : SubPage(app, tr("Setări"), "Pistonel", tr("În
         bell.removeAllViews()
         bell.title("Notificări")
         if (app.host.canNotify()) bell.on() else bell.off()
+        showVersion()
     }
 
     private fun Stack.off() {
@@ -93,6 +93,7 @@ class SettingsPage(app: Shell) : SubPage(app, tr("Setări"), "Pistonel", tr("În
         val fresh = news.fresh
         removeAllViews()
         title("Versiunea")
+        if (Reminders.allowed(context, UpdateNotice.CHANNEL)) add(hint(tr("Când apare una nouă, primești o notificare seara, în jur de ora 22.")), top = 8)
         add(fact(tr("Pe telefonul tău"), Update.installed(context), false), top = 12)
         if (fresh != null) add(fact(tr("Cea mai nouă"), fresh.version, true)) else if (news.asked == "same") add(fact(tr("Cea mai nouă"), tr("o ai deja"), true))
         if (news.asked == "bad") add(wrong(tr("Nu am ajuns la GitHub. Verifică internetul.")), top = 4, bottom = 2)

@@ -225,7 +225,7 @@ fun dueTile(c: Car, i: Int, least: Number = 116, big: Number = 38, shade: Boolea
             else -> Look.s("bg ffffff/.1; line 1 ffffff/.2", "bg ffffff/.07; line 1 ffffff/.2")
         }.let { if (shade) it else it.substringBefore("; sh ") },
     )
-    add(Txt(if (left == null) tr("Acte") else tr(DOCS[i]), Look.t(13, tone = if (state.isEmpty()) Look.c("ffffff/.9", "f3f8f4") else tone)))
+    add(Txt(if (left == null) tr(Shell.ACTS) else tr(DOCS[i]), Look.t(13, tone = if (state.isEmpty()) Look.c("ffffff/.9", "f3f8f4") else tone)))
     space()
     if (left == null || left <= 0) {
         add(Txt(if (left == null) tr("Adaugă datele") else if (left < 0) tr("A expirat") else tr("Expiră azi"), Look.t(13, tone = tone)))

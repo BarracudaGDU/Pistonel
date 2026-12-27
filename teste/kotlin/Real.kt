@@ -34,7 +34,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [26, 27, 28, 29, 30, 31, 32, 33, 34, 35])
 class Real {
     private val c: Context get() = RuntimeEnvironment.getApplication()
     private val a1 = "{\"version\":1,\"cars\":[{\"n\":\"Mașină\"}],\"reminders\":[]}"
@@ -106,6 +106,48 @@ class Real {
         } finally { Update.files = f0; h.stop(0) }
     }
 
+    /** In the evening, with the app closed: one notification for each version, and none for one seen in the app. */
+    @Test fun newerVersionIsTold() {
+        var tag = "v99.1"; var code = 200; val h = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0); val at = "http://127.0.0.1:${h.address.port}/"
+        h.createContext("/") { x ->
+            val b = "{\"tag_name\":\"$tag\",\"body\":\"**Nou în 99**\\n- unu\\n- doi\\n\\n**New in 99**\\n- one\",\"assets\":[{\"browser_download_url\":\"${at}d/P.apk\",\"size\":9}]}".toByteArray()
+            x.sendResponseHeaders(code, b.size.toLong()); x.responseBody.write(b); x.close()
+        }
+        h.start(); val f0 = Update.files; Update.latest = at + "latest"; Update.files = at + "d/"
+        val m = c.getSystemService(NotificationManager::class.java); val jobs = c.getSystemService(android.app.job.JobScheduler::class.java)
+        fun told() = sent.getNotification(UpdateNotice.TAG, UpdateNotice.ID)?.let { shadowOf(it) }
+        fun night(): org.robolectric.shadows.ShadowJobService {
+            jobs.cancelAll(); ReminderReceiver().onReceive(c, Intent(ReminderReceiver.SEARCH)); assertEquals(android.app.job.JobInfo.NETWORK_TYPE_ANY, jobs.allPendingJobs.single().networkType)
+            val job = Robolectric.buildService(UpdateJob::class.java).create().get(); val s = org.robolectric.shadow.api.Shadow.extract<org.robolectric.shadows.ShadowJobService>(job)
+            assertTrue(job.onStartJob(org.robolectric.shadow.api.Shadow.newInstanceOf(android.app.job.JobParameters::class.java))); until("căutarea s-a încheiat") { s.isJobFinished }; return s
+        }
+        try {
+            val now = java.time.ZonedDateTime.parse("2026-12-27T21:59+02:00[Europe/Bucharest]"); assertEquals("2026-12-27T22:00", Reminders.nextRun(now, UpdateJob.HOUR).toLocalDateTime().toString()); assertEquals("2026-12-28T22:00", Reminders.nextRun(now.plusMinutes(1), UpdateJob.HOUR).toLocalDateTime().toString())
+            ReminderReceiver().onReceive(c, Intent(ReminderReceiver.CHECK)); assertEquals(0, jobs.allPendingJobs.size) // Not in the morning.
+            assertFalse(night().isRescheduleNeeded); told()!!.let { assertEquals("Pistonel 99.1 e gata", it.contentTitle); assertEquals("• unu\n• doi\nAtinge ca să vezi ce e nou și să actualizezi.", it.bigText.toString()) }
+            assertEquals(UpdateNotice.OPEN, shadowOf(sent.getNotification(UpdateNotice.TAG, UpdateNotice.ID).contentIntent).savedIntent.action)
+            Reminders.forget(c); assertNotNull(told()); m.cancelAll(); night(); assertNull(told()) // Told once.
+            Lang.set(c, "en"); tag = "v99.2"; night(); assertEquals("Pistonel 99.2 is out", told()!!.contentTitle); assertTrue(told()!!.bigText.startsWith("• one\n")); Lang.set(c, "ro")
+            tag = "v99.3"; code = 403; assertTrue(night().isRescheduleNeeded); code = 200
+            m.cancelAll(); sent.setNotificationsEnabled(false); night(); assertNull(told()); sent.setNotificationsEnabled(true); night(); assertNotNull(told()) // Once allowed, it is told after all.
+            Store.save(c, full); val s = app().shell; assertNull(told()); assertEquals("99.3", s.news.fresh!!.version); assertTrue(s.news.shown); night(); assertNull(told()) // Seen on the first page.
+            tag = "v0.1"; night(); assertNull(told()); assertNull(Update.newer(c))
+            m.deleteNotificationChannel(UpdateNotice.CHANNEL); m.createNotificationChannel(android.app.NotificationChannel(UpdateNotice.CHANNEL, "x", NotificationManager.IMPORTANCE_NONE)); tag = "v99.4"; night(); assertNull(told())
+        } finally { Update.files = f0; h.stop(0) }
+    }
+
+    @Test fun touchedNotificationOpensThePanel() {
+        Store.save(c, full); c.getSharedPreferences("versiune", 0).edit().putString("found", "{\"version\":\"99.1\",\"size\":9000000,\"url\":\"x\",\"notes\":\"**Nou**\\n- unu\"}").apply()
+        fun wait() = shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        val open = Intent(c, MainActivity::class.java).setAction(UpdateNotice.OPEN)
+        val a = Robolectric.buildActivity(MainActivity::class.java, open).setup(); wait(); val s = a.get().shell; assertTrue(s.panel.isOpen); assertTrue(s.panel.body.words(), "Pistonel 99.1" in s.panel.body.words() && "unu" in s.panel.body.words())
+        s.panel.shut(); wait(); assertFalse(s.panel.isOpen); a.pause().resume(); wait(); assertFalse(s.panel.isOpen)
+        s.openCar(0, null); wait(); a.newIntent(open); wait(); assertTrue(s.panel.isOpen); s.panel.shut(); wait()
+        s.panel.show("Formular") {}; a.newIntent(open); wait(); assertTrue("Formular" in s.panel.body.words()); s.panel.shut(); wait() // What was being written stays.
+        a.newIntent(Intent(open).addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)); wait(); assertFalse(s.panel.isOpen)
+        a.newIntent(Intent(c, MainActivity::class.java)); wait(); assertFalse(s.panel.isOpen)
+    }
+
     @Test fun reminders() {
         val m = c.getSystemService(NotificationManager::class.java); val d = LocalDate.of(2026, 12, 26)
         Store.save(c, "{\"cars\":[],\"reminders\":[{\"id\":\"a\",\"name\":\"RCA\",\"text\":\"Golf\",\"date\":\"2027-01-25\",\"service\":false},{\"id\":\"b\",\"name\":\"Revizie\",\"text\":\"Golf\",\"date\":\"2026-12-20\",\"service\":true}]}")
@@ -173,7 +215,7 @@ class Real {
 
     @Test fun testNotification() {
         val alarms = shadowOf(c.getSystemService(AlarmManager::class.java)); val before = System.currentTimeMillis()
-        Reminders.schedule(c); Reminders.probe(c); assertEquals(2, alarms.scheduledAlarms.size)
+        Reminders.schedule(c); Reminders.probe(c); assertEquals(3, alarms.scheduledAlarms.size)
         val next = alarms.scheduledAlarms.minByOrNull { it.triggerAtTime }!!; assertTrue(next.triggerAtTime - before in 10_000L..12_000L)
         val i = shadowOf(next.operation).savedIntent; assertEquals(ReminderReceiver.PROBE, i.action)
         ReminderReceiver().onReceive(c, i); assertEquals(1, sent.size()); assertEquals("Notificare de probă", title("proba")); assertEquals(android.app.Notification.VISIBILITY_PUBLIC, sent.getNotification("proba", 1).visibility)
@@ -214,6 +256,37 @@ class Real {
     }
 
     private fun webs(v: View): List<WebView> = if (v is WebView) listOf(v) else if (v is ViewGroup) (0 until v.childCount).flatMap { webs(v.getChildAt(it)) } else emptyList()
+
+    /** An engine too old for a site shows an empty page and gives no text: after a while the browser is offered. A site that answers stays. */
+    @Test fun emptySiteIsOfferedInTheBrowser() {
+        Store.save(c, full); val s = Robolectric.buildActivity(MainActivity::class.java).setup().windowFocusChanged(true).get().shell; idle(); val car = s.garage.cars[0]; assertTrue(s.hasWindowFocus())
+        fun wait(seconds: Long) = shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofSeconds(seconds))
+        for (alive in listOf(true, false)) {
+            s.sites.start(car, listOf(0)); wait(2); val web = webs(s).single();
+            shadowOf(web).webViewClient.onPageCommitVisible(web, "https://prog.rarom.ro/rarpol/rarpol.asp")
+            for (i in 1..20) { wait(1); if (alive) shadowOf(web).lastEvaluatedJavascriptCallback?.onReceiveValue(JSONObject.quote("{\"form\":true,\"filled\":1,\"fields\":3,\"cert\":\"\",\"text\":\"Verificare ITP\"}")) }
+            assertEquals(if (alive) 1 else 0, webs(s).size)
+            assertEquals(!alive, "Deschide în browser" in s.sites.words())
+            s.sites.end(); idle()
+        }
+    }
+
+    /** RAR and CNAIR stand under certSIGN's root from 2017, which Android 10 and older do not have; the app brings it, for them only. */
+    @Test fun olderPhonesTrustTheSites() {
+        val config = android.security.net.config.ApplicationConfig(android.security.net.config.ManifestConfigSource(c))
+        val root = c.resources.openRawResource(R.raw.certsign_g2).use { java.security.cert.CertificateFactory.getInstance("X.509").generateCertificate(it) } as java.security.cert.X509Certificate
+        fun brought(host: String): Boolean {
+            val f = android.security.net.config.NetworkSecurityConfig::class.java.getDeclaredField("mCertificatesEntryRefs").apply { isAccessible = true }
+            return (f.get(config.getConfigForHostname(host)) as List<*>).any { ref ->
+                val source = ref!!.javaClass.getDeclaredField("mSource").apply { isAccessible = true }.get(ref) as android.security.net.config.CertificateSource
+                source is android.security.net.config.ResourceCertificateSource && source.findBySubjectAndPublicKey(root) != null
+            }
+        }
+        for (host in listOf("prog.rarom.ro", "portal.etoll.ro")) assertTrue(host, brought(host))
+        for (host in listOf("www.aida.info.ro", "example.com", "github.com")) assertFalse(host, brought(host))
+        for (host in listOf("prog.rarom.ro", "example.com")) assertFalse("http la $host", config.getConfigForHostname(host).isCleartextTrafficPermitted)
+        c.resources.openRawResource(R.raw.github).use { assertEquals(3, java.security.cert.CertificateFactory.getInstance("X.509").generateCertificates(it).size) }
+    }
 
     @Test fun sitePanel() {
         Store.save(c, full); val act = app(); val s = act.shell; val car = s.garage.cars[0]
@@ -264,5 +337,32 @@ class Real {
         for (i in 0..1500) { idle(); if ("K322355" in words()) break; Thread.sleep(20) }
         assertEquals(listOf("Ford Focus", "VN 23 XMY", "VF1BZ149HHF740353", "K322355", "B00678462X", "2018", "1.560 cm³, motorină", "85 kW", "Verde"), words()); assertEquals("K822355", car.fact(CIV))
         press("Salvează"); until("datele sunt salvate") { car.fact(CIV) == "K322355" }
+    }
+
+    /** The licence among the deadlines: its day comes from a photo already in the app, or from one taken there, which goes to the documents too. */
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) @Test fun licence() {
+        val day = LocalDate.of(2029, 9, 4); val card = File("date/permis.jpg")
+        fun all(v: View): List<View> = listOf(v) + if (v is ViewGroup) (0 until v.childCount).flatMap { all(v.getChildAt(it)) } else emptyList()
+        fun reminder() = JSONObject(Store.load(c)).getJSONArray("reminders").let { a -> (0 until a.length()).map(a::getJSONObject).firstOrNull { it.getString("id") == "driver-licence" } }
+        fun press(s: Shell, text: String) = all(s).last { it.isClickable && all(it).size < 6 && all(it).any { q -> q is android.widget.TextView && q.text.toString() == tr(text) } }.performClick()
+        fun wait(ms: Long) = shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
+        fun read(s: Shell) { for (i in 0..1500) { wait(20); if (s.garage.licence.end == day) return; Thread.sleep(20) }; fail("permisul nu s-a citit") }
+        // Already in the app, from an older version.
+        val old = JSONObject(full); old.remove("licence"); val p = Files.newPhoto(c, "jpg"); card.copyTo(p, true)
+        old.put("driver", org.json.JSONArray().put(JSONObject().put("cat", "Permis").put("src", "/poze/${p.name}"))); Store.save(c, old.toString())
+        var s = app().shell; assertNull(s.garage.licence.end); read(s); assertEquals("2029-09-04", reminder()!!.getString("date")); assertEquals("Permisul de conducere", reminder()!!.getString("text")); assertEquals(FROM_PHOTO, s.garage.licence.seen)
+        s.openCar(0, null); idle(); assertTrue(s.top()!!.words(), "Permis 2029" in s.top()!!.words()); s.go(Shell.ACTS, null); idle(); (s.top() as ActsPage).pick(3); idle(); assertTrue(s.top()!!.words(), "citită din poză" in s.top()!!.words())
+        // A day written by hand stays; a deleted one does not come back by itself.
+        press(s, "Modifică"); idle(); press(s, "Salvează"); until("data e salvată") { s.garage.licence.seen == "" }; assertEquals(day, s.garage.licence.end)
+        press(s, "Modifică"); idle(); press(s, "Șterge data"); press(s, "Apasă încă o dată ca să ștergi"); idle(); assertNull(reminder())
+        s = app().shell; wait(3000); Thread.sleep(3000); wait(100); assertNull(s.garage.licence.end)
+        s.openCar(0, null); idle(); s.go(Shell.ACTS, null); idle(); (s.top() as ActsPage).pick(3); idle(); press(s, "Citește din poză"); read(s); assertTrue(s.garage.driver.size == 1)
+        // Nothing in the app yet.
+        old.put("driver", org.json.JSONArray()); Store.save(c, old.toString()); val a = app(); s = a.shell; s.openCar(0, null); idle(); s.go(Shell.ACTS, null); idle(); (s.top() as ActsPage).pick(3); idle()
+        val sa = shadowOf(a); while (sa.nextStartedActivityForResult != null) Unit
+        press(s, "Fotografiază"); sa.receiveResult(sa.nextStartedActivityForResult.intent, Activity.RESULT_OK, Intent().setData(Uri.fromFile(card.absoluteFile))); read(s)
+        assertEquals(listOf("Permis"), s.garage.driver.map { it.cat }); assertTrue(Files.photo(c, s.garage.driver[0].file)!!.exists()); s.back(); idle(); s.go(Shell.PAPERS, null); idle(); assertNotNull(s.top()!!.findViewWithTag<View>("cat:Permis"))
+        assertEquals("2029-09-04", JSONObject(Store.load(c)).getJSONObject("licence").getString("end"))
+        s.forgetCar(); idle(); assertNull(s.garage.licence.end); assertTrue(s.garage.driver.isEmpty()); assertNull(reminder())
     }
 }

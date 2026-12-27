@@ -63,10 +63,14 @@ object Intake {
     }
 
     private fun decode(context: Context, uri: Uri, side: Int): Bitmap {
-        if (Build.VERSION.SDK_INT >= 28) return ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
-            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-            val k = side / maxOf(info.size.width, info.size.height).toFloat()
-            if (k < 1) decoder.setTargetSize(maxOf(1, Math.round(info.size.width * k)), maxOf(1, Math.round(info.size.height * k)))
+        if (Build.VERSION.SDK_INT >= 28) try {
+            return ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                val k = side / maxOf(info.size.width, info.size.height).toFloat()
+                if (k < 1) decoder.setTargetSize(maxOf(1, Math.round(info.size.width * k)), maxOf(1, Math.round(info.size.height * k)))
+            }
+        } catch (e: ImageDecoder.DecodeException) {
+            android.util.Log.w("Pistonel", "Încerc poza ca pe un telefon mai vechi", e)
         }
         fun <T> open(act: (java.io.InputStream) -> T): T = (context.contentResolver.openInputStream(uri) ?: throw IOException("Nu se deschide")).use(act)
         val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }

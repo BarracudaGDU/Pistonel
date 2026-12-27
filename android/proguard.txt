@@ -6,6 +6,7 @@
 -keep class ro.pistonel.app.MainActivity { public *; }
 -keep class ro.pistonel.app.Files { public *; }
 -keep class ro.pistonel.app.ReminderReceiver { public *; }
+-keep class ro.pistonel.app.UpdateJob { public *; }
 -keep class ro.pistonel.app.WidgetProvider { public *; }
 -keep class ai.onnxruntime.** { *; } # Called by name from its native library.
 -dontwarn ai.onnxruntime.**
