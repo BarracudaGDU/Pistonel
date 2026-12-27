@@ -17,7 +17,7 @@ USED = """()=>{window.__u??=new Set;const st=s=>s.replace(/::?(before|after|acti
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell', args=['--no-sandbox'])
     g = b.new_page(viewport={"width":w,"height":h}, reduced_motion="reduce", color_scheme=sch, device_scale_factor=1.5, locale="hu-HU" if sys.argv[7:] == ["hu"] else "ro-RO"); g.set_default_timeout(5000); g.on("pageerror", lambda e: print("ERR", e))
-    g.add_init_script("window.Telefon={siteOpen(){},sitePlace(){},siteRun(){},siteClose(){},top:()=>31,corner:()=>false,load:()=>sessionStorage.d||'',save(s){sessionStorage.d=s;return true},night:()=>%s,bars(){},clean(){},askNotify(){},openSite(){},openFile(){},exportCopy(){},importCopy(){},saveFile(){return 'x.jpg'}};Date=class extends Date{constructor(...a){a.length?super(...a):super(2026,11,26,12)}static now(){return +new Date(2026,11,26,12)}}" % ("true" if sch=="dark" else "false"))
+    g.add_init_script("window.Telefon={siteOpen(){},sitePlace(){},siteRun(){},siteClose(){},top:()=>31,corner:()=>false,load:()=>sessionStorage.d||'',save(s){sessionStorage.d=s;return true},version:()=>"1.22",night:()=>%s,bars(){},clean(){},askNotify(){},openSite(){},openFile(){},exportCopy(){},importCopy(){},saveFile(){return 'x.jpg'}};Date=class extends Date{constructor(...a){a.length?super(...a):super(2026,11,26,12)}static now(){return +new Date(2026,11,26,12)}}" % ("true" if sch=="dark" else "false"))
     g.route("**/*", lambda r: r.fulfill(body=H if r.request.url.endswith("/") else "", content_type="text/html")); g.goto("https://x.test/")
     n = [0]; low = []
     def shot(name):

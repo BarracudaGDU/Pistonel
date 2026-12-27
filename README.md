@@ -1,6 +1,7 @@
 <p align="center"><img src="ui/logo.svg" width="96" alt=""></p>
 <h1 align="center">Pistonel</h1>
-<p align="center">Actele mașinii, cu expirare, și istoricul de service. Pentru Android, în română, fără cont.</p>
+<p align="center">Actele mașinii, cu expirare, și istoricul de service. Pentru Android, în română și maghiară, fără cont.</p>
+<p align="center" lang="hu">Az autó iratai, lejárattal, és a szerviztörténet. Androidra, magyarul is, fiók nélkül.</p>
 
 <p align="center">
   <a href="https://github.com/BarracudaGDU/Pistonel/releases/download/v1.20/Pistonel-1.20.apk"><b>Descarcă Pistonel 1.20</b></a>
@@ -26,6 +27,8 @@
 - **Costuri:** cât a costat mașina, pe luni și pe ani.
 - **Talon:** citește datele mașinii dintr-o poză a talonului, direct pe telefon.
 - **Mai multe mașini**, temă de zi și de noapte.
+- **Română și maghiară:** pornește în limba telefonului și se poate schimba din setări.
+- **Actualizări:** de la 1.22, aplicația te anunță când apare o versiune nouă și o descarcă de aici.
 
 ## Instalare
 
@@ -33,7 +36,7 @@ Merge pe Android 8 sau mai nou.
 
 1. Pe telefon, descarcă [Pistonel-1.20.apk](https://github.com/BarracudaGDU/Pistonel/releases/download/v1.20/Pistonel-1.20.apk) (4 MB).
 2. Deschide fișierul. Dacă telefonul întreabă, permite instalarea din browser.
-3. La o versiune nouă faci la fel; se instalează peste cea veche și datele rămân.
+3. O versiune nouă se instalează peste cea veche și datele rămân. Până la 1.21 o descarci tot de aici; de la 1.22 o poți lua din aplicație, iar Android îți cere o dată voie ca Pistonel să instaleze aplicații.
 
 SHA-256 al fișierului `Pistonel-1.20.apk`:
 
@@ -50,7 +53,7 @@ Semnătura certificatului cu care e semnată aplicația (SHA-256):
 ## Datele tale
 
 - Datele, pozele și facturile stau pe telefon. Aplicația nu are cont, server, reclame sau statistici.
-- Internetul e folosit doar când deschizi un site oficial pentru verificare. Acel site primește ce e completat în formular: numărul mașinii, seria de șasiu sau numărul certificatului.
+- Internetul e folosit în două situații. O dată pe zi, aplicația întreabă GitHub care e ultima versiune, fără nimic despre tine sau despre mașini. Când deschizi un site oficial pentru verificare, acel site primește ce e completat în formular: numărul mașinii, seria de șasiu sau numărul certificatului.
 - „Salvează o copie” face un singur fișier zip, pe care îl pui unde vrei, inclusiv în Drive. Copia nu e criptată.
 - Dacă ai pornită copia de siguranță a telefonului, Android poate include și datele aplicației în ea.
 
