@@ -1,10 +1,11 @@
 <p align="center"><img src="ui/logo.svg" width="96" alt=""></p>
 <h1 align="center">Pistonel</h1>
-<p align="center">Actele mașinii, cu expirare, și istoricul de service. Pentru Android, în română și maghiară, fără cont.</p>
+<p align="center">Actele mașinii, cu expirare, și istoricul de service. Pentru Android, în română, maghiară și engleză, fără cont.</p>
 <p align="center" lang="hu">Az autó iratai, lejárattal, és a szerviztörténet. Androidra, magyarul is, fiók nélkül.</p>
+<p align="center" lang="en">Car documents with expiry dates, and the service history. For Android, also in English, no account.</p>
 
 <p align="center">
-  <a href="https://github.com/BarracudaGDU/Pistonel/releases/download/v1.24/Pistonel-1.24.apk"><b>Descarcă Pistonel 1.24</b></a>
+  <a href="https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-1.25.apk"><b>Descarcă Pistonel 1.25</b></a>
 </p>
 
 <p align="center">
@@ -28,11 +29,12 @@
 - **Talon:** citește datele mașinii dintr-o poză a talonului, direct pe telefon.
 - **Documente:** poze sau PDF-uri pentru talon, permis, buletin, cartea mașinii, RCA, ITP și facturi, oricâte la fiecare. Permisul și buletinul se pun o dată și apar la toate mașinile.
 - **Mai multe mașini**, temă de zi și de noapte.
-- **Română și maghiară:** pornește în limba telefonului și se poate schimba din setări.
+- **Română, maghiară și engleză:** pornește în limba telefonului și se poate schimba din setări. Dacă telefonul e în altă limbă, pornește în română.
 - **Actualizări:** la fiecare pornire, aplicația caută o versiune nouă. Dacă există, te anunță și o descarcă de aici.
 
 ## Ce e nou
 
+- **1.25:** aplicația e și în engleză, cu tot cu ghid și notificări.
 - **1.24:** locuri separate pentru permis și buletin; mai multe poze deodată la orice document; cardurile goale nu mai sunt transparente când derulezi.
 - **1.23:** caută versiuni noi la fiecare pornire și te anunță de fiecare dată, până actualizezi.
 - **1.22:** aplicația e și în maghiară; pagină de setări cu limba, tema și copia de siguranță; actualizări direct din aplicație.
@@ -42,14 +44,14 @@
 
 Merge pe Android 8 sau mai nou.
 
-1. Pe telefon, descarcă [Pistonel-1.24.apk](https://github.com/BarracudaGDU/Pistonel/releases/download/v1.24/Pistonel-1.24.apk) (4 MB).
+1. Pe telefon, descarcă [Pistonel-1.25.apk](https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-1.25.apk) (4 MB).
 2. Deschide fișierul. Dacă telefonul întreabă, permite instalarea din browser.
 3. O versiune nouă se instalează peste cea veche și datele rămân. Până la 1.21 o descarci tot de aici; de la 1.22 o poți lua din aplicație, iar Android îți cere o dată voie ca Pistonel să instaleze aplicații.
 
-SHA-256 al fișierului `Pistonel-1.24.apk`:
+SHA-256 al fișierului `Pistonel-1.25.apk`:
 
 ```
-c263d007d8354cad9feb037ec3eaaf1476afae2025c32b86acef375bdca3d12c
+865903bf977e23b11e34aa087b1f15771fe4fbae08ee5794ec3aa187a08125d2
 ```
 
 Semnătura certificatului cu care e semnată aplicația (SHA-256):

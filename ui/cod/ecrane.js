@@ -146,7 +146,8 @@ const setupHtml = () =>
 const laneHtml = () => (me ? `<h1>${tr("Mașini")}</h1>${garage()}` : hello());
 const home = () =>
   `<div class="home">${me ? give("skin") + gear() : ""}<i class="film"></i><div class="lane">${laneHtml()}</div>${me ? news() : ""}</div>`;
-const count2 = (n, one, few) => (lang === "hu" ? `${n} ${tr(one)}` : `${n} ${n === 1 ? one : (n >= 20 ? "de " : "") + few}`);
+// 21 de mașini, 21 cars, and in Hungarian the word stays the same after any number: 21 autó
+const count2 = (n, one, few) => `${n} ${lang === "hu" ? tr(one) : n === 1 ? tr(one) : (lang === "ro" && n >= 20 ? "de " : "") + tr(few)}`;
 /* The two short films on the car's page: the wrench that tightens, the camera that comes into focus.
    Their first frame is on the page from the moment the page is seen, and the film goes on from exactly there, so it never jumps. */
 const FILMS = IMAGES.films,

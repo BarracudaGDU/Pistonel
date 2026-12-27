@@ -13,15 +13,21 @@ final class Lang {
     private Lang() {}
 
     static void set(Context context, String language) {
-        prefs(context).edit().putString(KEY, "hu".equals(language) ? "hu" : "ro").apply();
+        prefs(context).edit().putString(KEY, known(language)).apply();
     }
 
-    static boolean hungarian(Context context) {
-        return "hu".equals(prefs(context).getString(KEY, Locale.getDefault().getLanguage()));
+    /** "ro", "hu" or "en". */
+    static String now(Context context) {
+        return known(prefs(context).getString(KEY, Locale.getDefault().getLanguage()));
     }
 
-    static String pick(Context context, String romanian, String hungarian) {
-        return hungarian(context) ? hungarian : romanian;
+    static String pick(Context context, String romanian, String hungarian, String english) {
+        String language = now(context);
+        return "hu".equals(language) ? hungarian : "en".equals(language) ? english : romanian;
+    }
+
+    private static String known(String language) {
+        return "hu".equals(language) || "en".equals(language) ? language : "ro";
     }
 
     private static SharedPreferences prefs(Context context) {

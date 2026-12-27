@@ -1,6 +1,6 @@
 /* The documents page: a plain list, first to expire first, whose rows open. */
 let front = -1; // front: the row of the list that is open, -1 for none
-const MON = (i) => FULLM[i].toLowerCase(),
+const MON = (i) => (lang === "en" ? FULLM[i] : FULLM[i].toLowerCase()),
   paperPic = (i) => `<img class="pic" src="${PIC[PAPER[DOCS[i]]] || PIC.altele}" alt="">`;
 const byDate = (c) => c.docs.map((d, i) => ({ d, i })).sort((p, q) => (p.d.left ?? 1e6) - (q.d.left ?? 1e6));
 const daysOf = (d, big) =>

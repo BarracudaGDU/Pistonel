@@ -306,8 +306,8 @@ public class MainActivity extends Activity {
                 .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE);
         if (pdf) gallery.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"image/*", "application/pdf"});
         Intent both = Intent.createChooser(gallery, pdf
-                ? Lang.pick(this, "Fă o poză sau alege un fișier", "Készíts fotót, vagy válassz egy fájlt")
-                : Lang.pick(this, "Fă o poză sau alege una", "Készíts fotót, vagy válassz egyet"))
+                ? Lang.pick(this, "Fă o poză sau alege un fișier", "Készíts fotót, vagy válassz egy fájlt", "Take a photo or choose a file")
+                : Lang.pick(this, "Fă o poză sau alege una", "Készíts fotót, vagy válassz egyet", "Take a photo or choose one"))
                 .putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[] {camera});
         Intent[] tries = params.isCaptureEnabled() ? new Intent[] {camera, gallery} : new Intent[] {both, gallery};
         for (Intent intent : tries) {
@@ -319,7 +319,7 @@ public class MainActivity extends Activity {
             }
         }
         picking = null;
-        toast(Lang.pick(this, "Telefonul nu are o aplicație pentru poze", "A telefonon nincs alkalmazás a fotókhoz"));
+        toast(Lang.pick(this, "Telefonul nu are o aplicație pentru poze", "A telefonon nincs alkalmazás a fotókhoz", "This phone has no app for photos"));
         return false;
     }
 
@@ -398,7 +398,7 @@ public class MainActivity extends Activity {
                 try {
                     if (request == 0) startActivity(intent); else startActivityForResult(intent, request);
                 } catch (ActivityNotFoundException e) {
-                    toast(Lang.pick(MainActivity.this, "Telefonul nu are o aplicație pentru asta", "A telefonon nincs ehhez alkalmazás"));
+                    toast(Lang.pick(MainActivity.this, "Telefonul nu are o aplicație pentru asta", "A telefonon nincs ehhez alkalmazás", "This phone has no app for this"));
                 }
             }
         });
@@ -509,7 +509,7 @@ public class MainActivity extends Activity {
         public void openFile(String name, String title) {
             File file = Files.photo(MainActivity.this, name);
             if (file == null || !file.exists()) {
-                toast(Lang.pick(MainActivity.this, "Fișierul nu mai e pe telefon", "A fájl már nincs a telefonon"));
+                toast(Lang.pick(MainActivity.this, "Fișierul nu mai e pe telefon", "A fájl már nincs a telefonon", "The file is no longer on the phone"));
                 return;
             }
             Uri uri = Files.uri("poze", name);
@@ -525,7 +525,7 @@ public class MainActivity extends Activity {
             if (!SitePanel.isOfficial(uri)) return;
             if (copy != null && !copy.isEmpty()) {
                 getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Pistonel", copy));
-                toast(Lang.pick(MainActivity.this, "Am copiat ", "Kimásolva: ") + copy);
+                toast(Lang.pick(MainActivity.this, "Am copiat ", "Kimásolva: ", "Copied ") + copy);
             }
             Bundle tab = new Bundle();
             tab.putBinder("android.support.customtabs.extra.SESSION", null); // Asks for a tab; a browser without them opens as usual.

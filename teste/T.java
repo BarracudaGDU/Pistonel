@@ -80,16 +80,19 @@ public class T {
       for (String a : asked) assertTrue(a, a.endsWith(" Pistonel"));
     } finally { Update.latest = l0; Update.files = f0; h.stop(0); }
   }
-  @Test public void hungarian() throws Exception {
+  @Test public void languages() throws Exception {
     NotificationManager m = c().getSystemService(NotificationManager.class); ShadowNotificationManager s = Shadows.shadowOf(m);
     Store.save(c(), "{\"cars\":[],\"reminders\":[{\"id\":\"a\",\"name\":\"RCA\",\"text\":\"Golf\",\"date\":\"2027-01-25\",\"service\":false},{\"id\":\"b\",\"name\":\"Átvizsgálás\",\"text\":\"Golf\",\"date\":\"2026-12-26\",\"service\":true}]}");
     Lang.set(c(), "hu"); Reminders.check(c(), LocalDate.of(2026, 12, 26));
     assertEquals("RCA: 30 nap múlva lejár", Shadows.shadowOf(s.getNotification("a", 1)).getContentTitle());
     assertEquals("Átvizsgálás: ma esedékes", Shadows.shadowOf(s.getNotification("b", 1)).getContentTitle());
     assertEquals("Lejáratok és átvizsgálások", m.getNotificationChannel(Reminders.CHANNEL).getName().toString());
-    Lang.set(c(), "ro"); assertEquals("a", Lang.pick(c(), "a", "b"));
+    Lang.set(c(), "ro"); assertEquals("a", Lang.pick(c(), "a", "b", "c")); Lang.set(c(), "de"); assertEquals("ro", Lang.now(c()));
+    Lang.set(c(), "en"); assertEquals("c", Lang.pick(c(), "a", "b", "c")); Reminders.createChannel(c()); assertEquals("Expiry dates and services", m.getNotificationChannel(Reminders.CHANNEL).getName().toString());
+    assertEquals("RCA: expires in 30 days", Reminders.title("en", "RCA", false, 30)); assertEquals("RCA: expires tomorrow", Reminders.title("en", "RCA", false, 1)); assertEquals("RCA: expired", Reminders.title("en", "RCA", false, -1));
+    assertEquals("Service: due today", Reminders.title("en", "Service", true, 0)); assertEquals("Service: overdue", Reminders.title("en", "Service", true, -2));
   }
-  @Test public void remindersOncePerStage() throws Exception {
+  @Test public void remindersOncePerStage() throws Exception { Lang.set(c(), "ro");
     NotificationManager m = c().getSystemService(NotificationManager.class); ShadowNotificationManager s = Shadows.shadowOf(m);
     Store.save(c(), "{\"cars\":[],\"reminders\":[{\"id\":\"a\",\"name\":\"RCA\",\"text\":\"Golf\",\"date\":\"2027-01-25\",\"service\":false},{\"id\":\"b\",\"name\":\"Revizie\",\"text\":\"Golf\",\"date\":\"2026-12-20\",\"service\":true}]}");
     LocalDate d = LocalDate.of(2026, 12, 26); Reminders.check(c(), d); assertEquals(2, s.size());
@@ -101,7 +104,7 @@ public class T {
     new ReminderReceiver().onReceive(c(), new Intent(Intent.ACTION_BOOT_COMPLETED));
     assertNotNull(Shadows.shadowOf(c().getSystemService(AlarmManager.class)).getNextScheduledAlarm());
   }
-  @Test public void remindersOnChosenDays() throws Exception {
+  @Test public void remindersOnChosenDays() throws Exception { Lang.set(c(), "ro");
     NotificationManager m = c().getSystemService(NotificationManager.class); ShadowNotificationManager s = Shadows.shadowOf(m);
     String base = "{\"cars\":[],\"reminders\":[{\"id\":\"p\",\"name\":\"ITP\",\"text\":\"Golf\",\"date\":\"2027-03-01\",\"service\":false,\"days\":[14,3,0],\"from\":\"2026-12-27\"},{\"id\":\"q\",\"name\":\"RCA\",\"text\":\"Golf\",\"date\":\"2027-01-05\",\"service\":false,\"days\":[30,7,1],\"from\":\"2026-12-27\"},{\"id\":\"r\",\"name\":\"Revizie\",\"text\":\"Golf\",\"date\":\"2026-12-30\",\"service\":true,\"days\":[]}]}";
     Store.save(c(), base); StringBuilder got = new StringBuilder();

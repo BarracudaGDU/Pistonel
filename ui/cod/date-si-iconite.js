@@ -13,7 +13,10 @@ const short = (d, m = M[d.getMonth()]) => (lang === "hu" ? `${m} ${d.getDate()}.
   full = (d) => dated(d, short(d)),
   shortL = (d) => short(d, MON(d.getMonth())),
   fullL = (d) => dated(d, shortL(d));
-const nr = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, lang === "hu" ? "\u00a0" : ".");
+const GROUP = { ro: ".", hu: "\u00a0", en: "," };
+const nr = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, GROUP[lang]);
+// 4,2 MB, and in English 4.2 MB
+const mb = (n) => (n / 1048576).toFixed(1).replace(".", lang === "en" ? "." : ",");
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const zile = (n) => tr(n === 1 ? "zi" : n >= 20 && (n % 100 === 0 || n % 100 >= 20) ? "de zile" : "zile");
 const DOCS = ["ITP", "RCA", "Rovinietă"];

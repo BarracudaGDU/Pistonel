@@ -1,7 +1,8 @@
 /* ---------- the language ---------- */
-// The Romanian words stand in the code and are also the keys of the other language, see maghiara.js.
+// The Romanian words stand in the code and are also the keys of the other languages, see maghiara.js and engleza.js.
 // What is kept in the data (kinds of work, documents, names of facts) stays Romanian and is translated only when it is shown.
-const LANGS = { ro: "Română", hu: "Magyar" };
+const LANGS = { ro: "Română", hu: "Magyar", en: "English" };
+const WORDS = { hu: HU, en: EN };
 const CALENDAR = {
   ro: {
     M: ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sept", "oct", "nov", "dec"],
@@ -13,6 +14,11 @@ const CALENDAR = {
     FULLM: ["Január", "Február", "Március", "Április", "Május", "Június", "Július", "Augusztus", "Szeptember", "Október", "November", "December"],
     DAYS: ["vasárnap", "hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat"],
   },
+  en: {
+    M: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"],
+    FULLM: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    DAYS: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  },
 };
 let lang, M, FULLM, DAYS;
 function speak(l) {
@@ -21,7 +27,7 @@ function speak(l) {
   document.documentElement.lang = lang;
   window.Telefon.language?.(lang); // the notifications and the phone's own messages use the same language
 }
-// The phone's own language, for as long as nothing else is picked in the settings; Romanian if it is neither of the two.
+// The phone's own language, for as long as nothing else is picked in the settings; Romanian if it is none of these.
 speak(
   (() => {
     try {
@@ -40,7 +46,7 @@ function pickLang(l) {
   speak(l);
 }
 // {0}, {1} in the text are the places of the values.
-const tr = (s, ...v) => ((lang === "hu" && HU[s]) || s).replace(/\{(\d)\}/g, (_, i) => v[i]);
+const tr = (s, ...v) => (WORDS[lang]?.[s] || s).replace(/\{(\d)\}/g, (_, i) => v[i]);
 // Fuel and colour, as the app writes them from the certificate; what the person wrote otherwise stays as it is.
 const trFact = (v) =>
   v
@@ -48,6 +54,8 @@ const trFact = (v) =>
     .map((x) => {
       const big = x.charAt(0).toUpperCase() + x.slice(1),
         y = tr(big);
+      // 1.461 cm³ would read as one and a half in English
+      if (lang === "en" && /^\d\.\d{3} cm³$/.test(x)) return x.replace(".", ",");
       return y === big ? x : x === big ? y : y.toLowerCase();
     })
     .join(", ");

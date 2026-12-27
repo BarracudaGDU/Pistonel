@@ -50,9 +50,8 @@ function novelties(text) {
     else if (s) parts.push({ head: s, list: [] });
   }
   const under = (w) => parts.find((p) => p.list.length && p.head.replace(/^#+ /, "").startsWith(w));
-  return ((lang === "hu" && under("Új")) || under("Nou"))?.list.slice(0, 5) || [];
+  return (under({ hu: "Új", en: "New" }[lang] || "Nou") || under("Nou"))?.list.slice(0, 5) || [];
 }
-const mb = (n) => (n / 1048576).toFixed(1).replace(".", ",");
 const freshBody = (step) => {
   if (step === "load")
     return `<div class="load9" role="progressbar" aria-label="${tr("Se descarcă")}"><i></i></div><p class="hint" data-got>${tr("Se descarcă")}</p>`;

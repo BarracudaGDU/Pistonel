@@ -7,7 +7,7 @@ from noapte import pair
 
 # All the code runs in one scope, in this order.
 CODE = [
-    "maghiara", "limba", "date-si-iconite", "miscare", "film", "calcule", "calendar",
+    "maghiara", "engleza", "limba", "date-si-iconite", "miscare", "film", "calcule", "calendar",
     "ecrane", "istoric", "telefon", "notificari", "acte", "pagini",
     "panou", "versiune", "site", "formulare", "actiuni", "ghid", "pornire",
 ]

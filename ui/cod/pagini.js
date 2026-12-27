@@ -66,7 +66,7 @@ const dialTo = (c) => {
         f: Math.max(0, Math.min(1, n / d.len)),
         n: Math.abs(n),
         unit: lang === "hu" ? (n < 0 ? "napja" : n ? "nap múlva" : "nap") : zile(Math.abs(n)),
-        what: tr(n < 0 ? "{0} a expirat de" : "{0} expiră în", WHO[DOCS[j]]),
+        what: tr(n < 0 ? "{0} a expirat de" : "{0} expiră în", tr(WHO[DOCS[j]])),
         hot: n <= 30,
       };
 };

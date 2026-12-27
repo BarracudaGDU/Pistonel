@@ -99,7 +99,7 @@ const attach = () => {
   bag = [];
   return `<div class="att"><p>${tr("Factura, dacă o ai")}</p><div class="two"><label class="press"><input type="file" accept="image/*" capture="environment" data-bag aria-label="${tr("Fă o poză la factură")}">${ic("cam")}${tr("Fă o poză")}</label><label class="press"><input ${PICK} data-bag aria-label="${tr("Alege o poză sau un PDF")}">${ic("doc")}${tr("Poză sau PDF")}</label></div><div class="got" aria-live="polite"></div></div>`;
 };
-const kb = (n) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1).replace(".", ",")} MB`);
+const kb = (n) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${mb(n)} MB`);
 // Pictures are made smaller, a PDF is kept as it is; what is neither comes back by name.
 async function readFiles(list) {
   const ok = [],
