@@ -198,64 +198,64 @@ class Home(private val app: Shell) : Pile() {
         val first = c.nearest
         add(row {
             gravity = Gravity.TOP
-            add(due(c, first), 0, FILL, right = 8, share = 1f)
-            add(later(c, first), 0, FILL, share = 1.06f)
+            add(dueTile(c, first), 0, FILL, right = 8, share = 1f)
+            add(laterTile(c, first), 0, FILL, share = 1.06f)
         }, FILL, WRAP)
     }.press(.975f) { app.openCar(garage.cars.indexOf(c), it) }.apply {
         contentDescription = "${c.name}, ${c.plate}, ${getChildAt(1).words()}"
     }.mark("car")
+}
 
-    private fun due(c: Car, i: Int) = col {
-        val left = c.docs[i].left
-        val state = level(left)
-        val tone = when (state) {
-            "soon" -> Look.c("1a0a02", "45200c")
-            "bad" -> Tone.of("ffffff")
-            else -> Look.onGreen
-        }
-        minimumHeight = 116.dp
-        pad(15, 13, 15, 15)
-        background = Face(
-            23,
-            when (state) {
-                "soon" -> Look.s("lin 160 ff9258 ff6f2c; line 1 d9581a; in 1.5 ffecda/.85; sh 0 10 26 ff6a24/.42", "lin 160 fac5a8 ee9f79; line 1 f8c6aa; sh 0 8 20 08120f/.22")
-                "bad" -> Look.s("bg c2281c; line 1 8e1a12; in 1.5 ffdcd7/.6; sh 0 10 26 c83224/.4", "lin 160 b85a50 9f463d; line 1 dd8b81; sh 0 8 20 08120f/.22")
-                else -> Look.s("bg ffffff/.1; line 1 ffffff/.2", "bg ffffff/.07; line 1 ffffff/.2")
-            },
-        )
-        add(Txt(if (left == null) tr("Acte") else tr(DOCS[i]), Look.t(13, tone = if (state.isEmpty()) Look.c("ffffff/.9", "f3f8f4") else tone)))
-        space()
-        if (left == null || left <= 0) {
-            add(Txt(if (left == null) tr("Adaugă datele") else if (left < 0) tr("A expirat") else tr("Expiră azi"), Look.t(13, tone = tone)))
-        } else {
-            add(Txt("", Look.t(38, 500, tone, -.05f), 1.1f, 1).say("", nr(left) to Look.t(38, 500, tone, -.05f), " " to Look.t(20, tone = tone), Say.days(left) to Look.t(13, tone = tone)))
-        }
-        if (left != null) add(Bars(12, 3f, left / 30.4f, if (state.isEmpty()) Look.c("d9b468", "ecd59d") else Tone.of("1a0a02"), when (state) {
-            "" -> Look.c("ffffff/.28", "ffffff/.24")
-            else -> Tone.of("1a0a02/.2")
-        }), FILL, 5, top = 7)
+/** The document that runs out first: how many days are left. Also in the widget, where it takes the height it is given. */
+fun dueTile(c: Car, i: Int, least: Number = 116, big: Number = 38, shade: Boolean = true) = col {
+    val left = c.docs[i].left
+    val state = level(left)
+    val tone = when (state) {
+        "soon" -> Look.c("1a0a02", "45200c")
+        "bad" -> Tone.of("ffffff")
+        else -> Look.onGreen
     }
-
-    private fun later(c: Car, first: Int) = col {
-        background = Face(23, Look.s("bg fbf9f3; line 1 fbf9f3", "bg 182c25/.5; line 1 ffffff/.12"))
-        pad(14, 2)
-        val rest = c.docs.indices.filter { it != first }.sortedBy { c.docs[it].left ?: Int.MAX_VALUE }
-        rest.forEachIndexed { q, i ->
-            val d = c.docs[i]
-            if (q > 0) add(View(context).apply { setBackgroundColor(Look.c("dce3d6", "495955")) }, FILL, 1)
-            add(row {
-                add(Txt(tr(DOCS[i]), Look.t(13, tone = Look.muted), lines = 1), 0, right = 5, share = 1f)
-                val tone = when (level(d.left)) {
-                    "soon" -> Look.c("c2460e", "ff9c66")
-                    "bad" -> Look.c("c2281c", "ff8f84")
-                    else -> Look.ink
-                }
-                add(Txt(d.end?.let(Say::short) ?: "–", Look.t(13, 500, tone), lines = 1))
-            }, FILL, 0, share = 1f)
-        }
+    minimumHeight = least.dp
+    pad(15, 13, 15, 15)
+    background = Face(
+        23,
+        when (state) {
+            "soon" -> Look.s("lin 160 ff9258 ff6f2c; line 1 d9581a; in 1.5 ffecda/.85; sh 0 10 26 ff6a24/.42", "lin 160 fac5a8 ee9f79; line 1 f8c6aa; sh 0 8 20 08120f/.22")
+            "bad" -> Look.s("bg c2281c; line 1 8e1a12; in 1.5 ffdcd7/.6; sh 0 10 26 c83224/.4", "lin 160 b85a50 9f463d; line 1 dd8b81; sh 0 8 20 08120f/.22")
+            else -> Look.s("bg ffffff/.1; line 1 ffffff/.2", "bg ffffff/.07; line 1 ffffff/.2")
+        }.let { if (shade) it else it.substringBefore("; sh ") },
+    )
+    add(Txt(if (left == null) tr("Acte") else tr(DOCS[i]), Look.t(13, tone = if (state.isEmpty()) Look.c("ffffff/.9", "f3f8f4") else tone)))
+    space()
+    if (left == null || left <= 0) {
+        add(Txt(if (left == null) tr("Adaugă datele") else if (left < 0) tr("A expirat") else tr("Expiră azi"), Look.t(13, tone = tone)))
+    } else {
+        add(Txt("", Look.t(big, 500, tone, -.05f), 1.1f, 1).say("", Say.nr(left) to Look.t(big, 500, tone, -.05f), " " to Look.t(20, tone = tone), Say.days(left) to Look.t(13, tone = tone)))
     }
+    if (left != null) add(Bars(12, 3f, left / 30.4f, if (state.isEmpty()) Look.c("d9b468", "ecd59d") else Tone.of("1a0a02"), when (state) {
+        "" -> Look.c("ffffff/.28", "ffffff/.24")
+        else -> Tone.of("1a0a02/.2")
+    }), FILL, 5, top = 7)
+}
 
-    private fun nr(n: Number) = Say.nr(n)
+/** The other documents, each with its date. */
+fun laterTile(c: Car, first: Int) = col {
+    background = Face(23, Look.s("bg fbf9f3; line 1 fbf9f3", "bg 182c25/.5; line 1 ffffff/.12"))
+    pad(14, 2)
+    val rest = c.docs.indices.filter { it != first }.sortedBy { c.docs[it].left ?: Int.MAX_VALUE }
+    rest.forEachIndexed { q, i ->
+        val d = c.docs[i]
+        if (q > 0) add(View(context).apply { setBackgroundColor(Look.c("dce3d6", "495955")) }, FILL, 1)
+        add(row {
+            add(Txt(tr(DOCS[i]), Look.t(13, tone = Look.muted), lines = 1), 0, right = 5, share = 1f)
+            val tone = when (level(d.left)) {
+                "soon" -> Look.c("c2460e", "ff9c66")
+                "bad" -> Look.c("c2281c", "ff8f84")
+                else -> Look.ink
+            }
+            add(Txt(d.end?.let(Say::short) ?: "–", Look.t(13, 500, tone), lines = 1))
+        }, FILL, 0, share = 1f)
+    }
 }
 
 /** Time as small bars, the ones still to come lit. */

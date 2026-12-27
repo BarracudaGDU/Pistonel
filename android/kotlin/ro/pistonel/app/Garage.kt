@@ -60,6 +60,9 @@ class Car(
      */
     val revLeft: Int? get() = lastRev?.let { Day.left(it.date.plusDays(365)) }
 
+    /** There is something to announce. */
+    val hasDates: Boolean get() = lastRev != null || docs.any { it.end != null }
+
     fun fact(name: String): String = facts.firstOrNull { it.first == name }?.second ?: ""
 
     fun setFact(name: String, value: String) {
@@ -262,6 +265,12 @@ class Garage(private val context: Context) {
         val now = pack()
         kept = bare(now)
         if (now.toString() != text) Store.save(context, now.toString()) // Written by an older version: the notifications need the new form at once.
+    }
+
+    /** Only looks at what is saved, for the widget; nothing is written. */
+    fun peek(): Garage = apply {
+        val text = Store.load(context)
+        if (text.isNotEmpty()) unpack(JSONObject(text))
     }
 
     private fun bare(o: JSONObject) = JSONObject(o, arrayOf("version", "me", "cars", "driver", "reminders")).toString()

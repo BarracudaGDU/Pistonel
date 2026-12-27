@@ -1,7 +1,6 @@
 package ro.pistonel.app
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Matrix
@@ -35,7 +34,7 @@ const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 /** What every view of the app needs: the screen, the letters, the ways things move. */
 @SuppressLint("StaticFieldLeak")
 object Kit {
-    lateinit var context: Activity
+    lateinit var context: Context
     var wide = 360f // The app's place on the screen, in dp.
     var tall = 780f
     var density = 1f
@@ -43,13 +42,44 @@ object Kit {
     private val faces = HashMap<Int, Typeface>()
     val OUT: Interpolator = PathInterpolator(.2f, .8f, .2f, 1f)
 
-    fun at(activity: Activity) {
-        context = activity
-        val config = activity.resources
+    fun at(place: Context) {
+        context = place
+        val config = place.resources
         density = config.displayMetrics.density
         letters = config.configuration.fontScale.coerceIn(.85f, 1.15f)
         wide = config.displayMetrics.widthPixels / density
         tall = config.displayMetrics.heightPixels / density
+    }
+
+    /**
+     * For what is drawn outside the app's window, such as the widget: everything the views count on is set for it and put back after, so that an open window
+     * notices nothing. Only on the main thread. The system's letter size is not followed: a widget can't grow with its text.
+     */
+    fun <T> apart(place: Context, night: Boolean, draw: () -> T): T {
+        val was = if (this::context.isInitialized) context else null
+        val sizes = floatArrayOf(wide, tall, density, letters)
+        val look = Look.night
+        val lang = Say.lang
+        val day = Day.today
+        try {
+            at(place)
+            letters = 1f
+            Look.night = night
+            Say.lang = Lang.now(place)
+            Day.today = Day.clock().toLocalDate()
+            return draw()
+        } finally {
+            if (was != null) {
+                context = was
+                wide = sizes[0]
+                tall = sizes[1]
+                density = sizes[2]
+                letters = sizes[3]
+            }
+            Look.night = look
+            Say.lang = lang
+            Day.today = day
+        }
     }
 
     /** False when the person has turned animations off in the phone's settings. */

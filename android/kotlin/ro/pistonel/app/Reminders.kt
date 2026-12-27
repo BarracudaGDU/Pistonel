@@ -21,6 +21,8 @@ object Reminders {
     const val CHANNEL = "expirari"
     const val HOUR = 9
     const val NO_STAGE = Int.MAX_VALUE
+    const val PROBE_WAIT = 10_000L // Enough to lock the phone.
+    private const val PROBE = "proba"
     private const val SENT = "notificari_trimise"
 
     /** The last of the chosen days (so many before the end) that was reached, or NO_STAGE when none was. */
@@ -80,6 +82,28 @@ object Reminders {
         context.getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
     }
 
+    /** A notification asked for in the settings. It comes the same way as the real ones, so it shows whether they get through. */
+    fun probe(context: Context) {
+        val intent = Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.PROBE)
+        val pending = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        context.getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + PROBE_WAIT, pending)
+    }
+
+    fun showProbe(context: Context) {
+        createChannel(context)
+        notify(
+            context, context.getSystemService(NotificationManager::class.java), PROBE,
+            Lang.pick(context, "Notificare de probă", "Próbaértesítés", "Test notification"),
+            Lang.pick(context, "Așa te anunț când expiră un act sau vine revizia.", "Így szólok, ha lejár egy irat vagy esedékes az átvizsgálás.", "This is how I tell you when a document expires or a service is due."),
+        )
+    }
+
+    /** Neither the app nor its only channel is turned off in the phone. */
+    fun allowed(context: Context): Boolean {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        return manager.areNotificationsEnabled() && manager.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
+    }
+
     private fun items(context: Context): List<JSONObject> {
         val json = Store.load(context)
         val list = (if (json.isEmpty()) null else JSONObject(json).optJSONArray("reminders")) ?: return emptyList()
@@ -92,7 +116,7 @@ object Reminders {
     fun check(context: Context, today: LocalDate) {
         val manager = context.getSystemService(NotificationManager::class.java)
         createChannel(context)
-        if (!manager.areNotificationsEnabled()) return
+        if (!allowed(context)) return
         val language = Lang.now(context)
         val sent = sent(context)
         val editor = sent.edit()
@@ -145,6 +169,10 @@ object Reminders {
             .setColor(context.getColor(R.color.accent))
             .setContentTitle(title)
             .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .setVisibility(Notification.VISIBILITY_PUBLIC) // The whole text on the lock screen too, not only "hidden content".
+            .setShowWhen(true)
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()

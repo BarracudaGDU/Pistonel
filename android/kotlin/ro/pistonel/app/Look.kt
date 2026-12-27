@@ -58,6 +58,9 @@ object Look {
     /** The green top of a page. */
     fun top() = Face(0, 0, 38, 38, GREEN + s("; sh 0 14 30 0d3b2a/.24", "; sh 0 14 30 08120f/.26"))
 
+    /** The same card with nothing falling outside it, for the widget. */
+    fun carFlat(radius: Number) = Face(radius, GREEN + s("; line 1 0b3425; in 1.5 fff/.24", "; line 1 6f9c87; in 1 fff/.2"))
+
     fun car() = Face(32, GREEN + s("; line 1 0b3425; in 1.5 fff/.24; sh 0 18 34 0b3425/.36", "; line 1 6f9c87; in 1 fff/.2; sh 0 1 0 000/.2; sh 0 14 28 08120f/.3"))
 
     // The buttons. Green is the app's own, forest the periodic service, navy the repairs.

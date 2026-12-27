@@ -111,6 +111,7 @@ class Real {
         Reminders.check(c, d); assertEquals("RCA: expiră în 30 de zile", title("a")); assertEquals("Revizie: termen depășit", title("b"))
         m.cancelAll(); Reminders.check(c, d.plusDays(1)); assertEquals(0, sent.size())
         Reminders.check(c, LocalDate.of(2027, 1, 18)); assertEquals("RCA: expiră în 7 zile", title("a")); Reminders.check(c, LocalDate.of(2027, 1, 26)); assertEquals("RCA: a expirat", title("a"))
+        assertEquals(android.app.Notification.VISIBILITY_PUBLIC, sent.getNotification("a", 1).visibility) // Whole on the lock screen.
         ReminderReceiver().onReceive(c, Intent(Intent.ACTION_BOOT_COMPLETED)); assertNotNull(shadowOf(c.getSystemService(AlarmManager::class.java)).nextScheduledAlarm)
         Store.save(c, "{\"cars\":[],\"reminders\":[{\"id\":\"p\",\"name\":\"ITP\",\"text\":\"Golf\",\"date\":\"2027-03-01\",\"service\":false,\"days\":[14,3,0],\"from\":\"2026-12-27\"},{\"id\":\"q\",\"name\":\"RCA\",\"text\":\"Golf\",\"date\":\"2027-01-05\",\"service\":false,\"days\":[30,7,1],\"from\":\"2026-12-27\"},{\"id\":\"r\",\"name\":\"Revizie\",\"text\":\"Golf\",\"date\":\"2026-12-30\",\"service\":true,\"days\":[]}]}")
         val got = StringBuilder(); var x = LocalDate.of(2026, 12, 27)
@@ -166,6 +167,23 @@ class Real {
         val camera = e.getParcelableArrayExtra(Intent.EXTRA_INITIAL_INTENTS)!![0] as Intent; assertEquals(MediaStore.ACTION_IMAGE_CAPTURE, camera.action); val place = camera.getParcelableExtra<Uri>(MediaStore.EXTRA_OUTPUT)!!
         File(File(c.cacheDir, "camera"), place.lastPathSegment!!).writeText("poza"); sa.receiveResult(e, Activity.RESULT_OK, null); assertEquals(listOf(place), got[1])
         act.pick(false, true, false) { got += it }; assertEquals(MediaStore.ACTION_IMAGE_CAPTURE, sa.nextStartedActivityForResult.intent.action)
+    }
+
+    @Test fun testNotification() {
+        val alarms = shadowOf(c.getSystemService(AlarmManager::class.java)); val before = System.currentTimeMillis()
+        Reminders.schedule(c); Reminders.probe(c); assertEquals(2, alarms.scheduledAlarms.size)
+        val next = alarms.scheduledAlarms.minByOrNull { it.triggerAtTime }!!; assertTrue(next.triggerAtTime - before in 10_000L..12_000L)
+        val i = shadowOf(next.operation).savedIntent; assertEquals(ReminderReceiver.PROBE, i.action)
+        ReminderReceiver().onReceive(c, i); assertEquals(1, sent.size()); assertEquals("Notificare de probă", title("proba")); assertEquals(android.app.Notification.VISIBILITY_PUBLIC, sent.getNotification("proba", 1).visibility)
+        val m = c.getSystemService(NotificationManager::class.java); assertTrue(Reminders.allowed(c))
+        m.deleteNotificationChannel(Reminders.CHANNEL); m.createNotificationChannel(android.app.NotificationChannel(Reminders.CHANNEL, "x", NotificationManager.IMPORTANCE_NONE)); assertFalse(Reminders.allowed(c))
+    }
+
+    /** The phone was off at nine: what was due that morning comes when it starts. */
+    @Test fun phoneOffAtNine() {
+        val end = LocalDate.now().plusDays(7); val late = java.time.LocalTime.now().hour >= Reminders.HOUR
+        Store.save(c, "{\"cars\":[],\"reminders\":[{\"id\":\"a\",\"name\":\"RCA\",\"text\":\"Golf\",\"date\":\"$end\",\"service\":false}]}")
+        repeat(2) { ReminderReceiver().onReceive(c, Intent(Intent.ACTION_BOOT_COMPLETED)); assertEquals(if (late && it == 0) 1 else 0, sent.size()); c.getSystemService(NotificationManager::class.java).cancelAll() }
     }
 
     @Test fun otherAppsAndNotifications() {

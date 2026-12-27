@@ -7,4 +7,11 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
+    <!-- The widget carries both pictures; the launcher shows the one of its own theme. -->
+    <style name="WidgetDay">
+        <item name="android:visibility">visible</item>
+    </style>
+    <style name="WidgetNight">
+        <item name="android:visibility">gone</item>
+    </style>
 </resources>

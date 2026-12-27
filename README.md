@@ -6,7 +6,7 @@
 <p align="center" lang="en">Car documents with expiry dates, and the service history. For Android, also in English, no account.</p>
 
 <p align="center">
-  <a href="https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-2.2.apk"><b>Descarcă Pistonel 2.2</b></a>
+  <a href="https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-2.3.apk"><b>Descarcă Pistonel 2.3</b></a>
 </p>
 
 <p align="center">
@@ -19,11 +19,16 @@
   <img src="docs/acte-zi.png" width="200" alt="Actele: ITP, RCA, rovinietă">
   <img src="docs/service-noapte.png" width="200" alt="Service, tema de noapte">
 </p>
+<p align="center">
+  <img src="docs/widget-zi.png" width="340" alt="Widgetul lat: RCA expiră în 12 zile, ITP și rovinieta cu data lor">
+  <img src="docs/widget-noapte.png" width="158" alt="Widgetul mic, tema de noapte">
+</p>
 <p align="center"><sub>Mașina și cifrele din capturi sunt inventate.</sub></p>
 
 ## Ce face
 
-- **Acte:** câte zile mai sunt până expiră ITP-ul, RCA-ul și rovinieta, cu notificări înainte.
+- **Acte:** câte zile mai sunt până expiră ITP-ul, RCA-ul și rovinieta, cu notificări înainte, și pe ecranul de blocare.
+- **Widget:** pune pe ecranul telefonului actul care expiră primul, câte zile mai sunt și datele celorlalte. Îl adaugi din Setări sau din lista de widgeturi a telefonului.
 - **Verificare online:** deschide în aplicație site-urile oficiale (RAR, AIDA, CNAIR) și completează formularul cu datele mașinii. Codul de verificare îl scrii tu.
 - **Service:** revizii și reparații, cu dată, kilometri, preț, poze și facturi PDF.
 - **Costuri:** cât a costat mașina, pe luni și pe ani.
@@ -35,6 +40,7 @@
 
 ## Ce e nou
 
+- **2.3:** widget pentru ecranul telefonului; notificările se văd întregi și pe ecranul de blocare, iar din Setări poți trimite una de probă.
 - **2.2:** aplicația e rescrisă în Kotlin, ca aplicație Android nativă, cu același aspect și aceleași date. Pe prima pagină, setările și donațiile stau libere sus, iar în locul roții e un piston.
 - **1.26:** titlul cardului se vede și când pui un PDF la permis sau la buletin.
 - **1.25:** aplicația e și în engleză, cu tot cu ghid și notificări.
@@ -47,14 +53,14 @@
 
 Merge pe Android 8 sau mai nou.
 
-1. Pe telefon, descarcă [Pistonel-2.2.apk](https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-2.2.apk) (5 MB).
+1. Pe telefon, descarcă [Pistonel-2.3.apk](https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-2.3.apk) (5 MB).
 2. Deschide fișierul. Dacă telefonul întreabă, permite instalarea din browser.
-3. O versiune nouă se instalează peste cea veche și datele rămân. Înainte de trecerea de la 1.x la 2.2, fă o copie din Setări, „Salvează o copie”: la 1.x te poți întoarce doar dezinstalând, iar asta șterge datele. Până la 1.21 o descarci tot de aici; de la 1.22 o poți lua din aplicație, iar Android îți cere o dată voie ca Pistonel să instaleze aplicații.
+3. O versiune nouă se instalează peste cea veche și datele rămân. Înainte de trecerea de la 1.x la 2.x, fă o copie din Setări, „Salvează o copie”: la 1.x te poți întoarce doar dezinstalând, iar asta șterge datele. Până la 1.21 o descarci tot de aici; de la 1.22 o poți lua din aplicație, iar Android îți cere o dată voie ca Pistonel să instaleze aplicații.
 
-SHA-256 al fișierului `Pistonel-2.2.apk`:
+SHA-256 al fișierului `Pistonel-2.3.apk`:
 
 ```
-a5b9f2764b930a12d70ecd9c49a5f6d5fb40816daa8f63699d0ac7b534fc6f31
+cd37867716d2ff4be2bd7ca828ae58b33ddbe65e9f3624f0920dcfdfb410dada
 ```
 
 Semnătura certificatului cu care e semnată aplicația (SHA-256):

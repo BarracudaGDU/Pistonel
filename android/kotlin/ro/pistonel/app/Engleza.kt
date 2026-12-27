@@ -269,6 +269,13 @@ val EN: Map<String, String> = hashMapOf(
     ", de la următoarea reînnoire" to ", from the next renewal",
     "Notificările Pistonel sunt oprite în telefon." to "Pistonel notifications are turned off on this phone.",
     "Pornește-le" to "Turn on",
+    "Vin la 9 dimineața, în zilele alese la fiecare act, și pe ecranul de blocare. Dacă acolo nu apar, permite-le din setările telefonului." to "They come at 9 in the morning, on the days chosen for each document, on the lock screen too. If they don't show there, allow them in the phone's settings.",
+    "Trimite una de probă" to "Send a test one",
+    "Blochează telefonul, vine imediat" to "Lock the phone, it's on its way",
+    "Setările telefonului" to "Phone settings",
+    "Ce act expiră primul, direct pe ecranul telefonului. Îl găsești și în lista de widgeturi a telefonului." to "Which document expires first, right on your phone's screen. You'll also find it in the phone's widget list.",
+    "Pune-l pe ecran" to "Put it on the screen",
+    "Deschide Pistonel și adaugă o mașină." to "Open Pistonel and add a car.",
     // Costuri
     "de când ții evidența" to "since you started tracking",
     "Pe ce s-au dus" to "Where it went",

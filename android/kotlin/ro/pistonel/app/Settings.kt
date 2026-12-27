@@ -2,9 +2,11 @@ package ro.pistonel.app
 
 import android.view.View
 
-/** The language, the theme, the copy and the version, each in its card. */
+/** The language, the theme, the notifications, the widget, the copy and the version, each in its card. */
 class SettingsPage(app: Shell) : SubPage(app, tr("Setări"), "Pistonel", tr("Înapoi la mașini"), right = Pile()) {
     private val version = box {}
+    private val bell = box {}
+    private var waiting = false // A test notification is on its way.
 
     init {
         list.add(box {
@@ -15,6 +17,8 @@ class SettingsPage(app: Shell) : SubPage(app, tr("Setări"), "Pistonel", tr("În
             title("Tema")
             add(lightSeg(listOf("tel" to tr("Ca telefonul"), "zi" to tr("Zi"), "noapte" to tr("Noapte")), app.host.theme) { theme, from -> app.host.pickTheme(theme, from) }, FILL, 52, top = 12)
         }, bottom = 12)
+        list.add(bell, bottom = 12)
+        list.add(box { widget() }, bottom = 12)
         list.add(box { copy() }.mark("copy"), bottom = 12)
         list.add(version, bottom = 14)
         list.add(wide(tr("Arată-mi cum funcționează")) { app.guide.open() }, FILL, 52)
@@ -23,6 +27,7 @@ class SettingsPage(app: Shell) : SubPage(app, tr("Setări"), "Pistonel", tr("În
             add(Logo(8), 28, 28, right = 9)
             add(Txt("Pistonel", Look.t(13, tone = Look.faint)))
         }, FILL, 28, top = 22)
+        showBell()
         showVersion()
     }
 
@@ -33,6 +38,43 @@ class SettingsPage(app: Shell) : SubPage(app, tr("Setări"), "Pistonel", tr("În
     }
 
     private fun Stack.title(name: String) = add(Txt(tr(name), Look.t(15, 600)).pad(0, 12, 0, 4), FILL, 37)
+
+    /** Drawn again when the person comes back from the phone's own settings. */
+    fun showBell() {
+        bell.removeAllViews()
+        bell.title("Notificări")
+        if (app.host.canNotify()) bell.on() else bell.off()
+    }
+
+    private fun Stack.off() {
+        add(wrong(tr("Notificările Pistonel sunt oprite în telefon.")), top = 8, bottom = 8)
+        add(mainButton(tr("Pornește-le")) { app.host.allowNotify() }, FILL, 52, top = 10)
+    }
+
+    private fun Stack.on() {
+        add(hint(tr("Vin la 9 dimineața, în zilele alese la fiecare act, și pe ecranul de blocare. Dacă acolo nu apar, permite-le din setările telefonului.")), top = 8, bottom = 8)
+        add(ghostButton(tr(if (waiting) "Blochează telefonul, vine imediat" else "Trimite una de probă")) { probe() }.apply {
+            isEnabled = !waiting // Not faded: now it says what to do.
+        }.mark("probe"), FILL, 52, top = 10)
+        add(ghostButton(tr("Setările telefonului")) { app.host.openNotify() }, FILL, 52, top = 10)
+    }
+
+    private fun probe() {
+        Reminders.probe(context)
+        waiting = true
+        showBell()
+        app.postDelayed({
+            waiting = false
+            showBell()
+        }, 2 * Reminders.PROBE_WAIT)
+    }
+
+    private fun Stack.widget() {
+        title("Widget")
+        add(hint(tr("Ce act expiră primul, direct pe ecranul telefonului. Îl găsești și în lista de widgeturi a telefonului.")), top = 8, bottom = 8)
+        Widget.first(app.garage)?.let { add(Widget.card(it, 28, true), FILL, 172, top = 8, bottom = 6) }
+        if (Widget.canPin(context)) add(ghostButton(tr("Pune-l pe ecran")) { Widget.pin(context) }.mark("pin"), FILL, 52, top = 10)
+    }
 
     private fun Stack.copy() {
         val g = app.garage

@@ -84,6 +84,7 @@ class Shots {
         if (kind == "odd") app.getSharedPreferences("versiune", 0).edit().putString("found", "{\"version\":\"2.5\",\"size\":5400000,\"url\":\"x\",\"digest\":\"\",\"notes\":\"**Nou în 2.5**\\n- Prima noutate\\n- A doua noutate, ceva mai lungă, ca să treacă pe al doilea rând\"}").apply()
         Update.latest = "http://127.0.0.1:9/"
         if (kind == "odd") org.robolectric.Shadows.shadowOf(app.getSystemService(android.app.NotificationManager::class.java)).setNotificationsEnabled(false)
+        if (kind == "full") org.robolectric.Shadows.shadowOf(android.appwidget.AppWidgetManager.getInstance(app)).setRequestPinAppWidgetSupported(true)
         val c = Robolectric.buildActivity(MainActivity::class.java).setup()
         a = c.get()
         idle()
@@ -160,5 +161,8 @@ class Shots {
         }
         if (kind == "odd") { s.news.open(); shot("versiune"); back() }
         tap(mark("gear")); shot("setari")
+        if (has(mark("probe"))) { tap(mark("probe")); shot("proba") }
+        if (has(mark("pin"))) { s.top()!!.scroll.scrollTo(0, 380.dp); shot("setari-widget") }
+        down(); shot("setari-jos")
     }
 }

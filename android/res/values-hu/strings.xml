@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Mi jár le elsőként</string>
+    <string name="widget_about">Az autó elsőként lejáró irata és a hátralévő napok</string>
+</resources>

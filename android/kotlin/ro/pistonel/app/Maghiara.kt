@@ -261,6 +261,13 @@ val HU: Map<String, String> = hashMapOf(
     ", de la următoarea reînnoire" to ", a következő megújítástól",
     "Notificările Pistonel sunt oprite în telefon." to "A Pistonel értesítései ki vannak kapcsolva a telefonon.",
     "Pornește-le" to "Bekapcsolás",
+    "Vin la 9 dimineața, în zilele alese la fiecare act, și pe ecranul de blocare. Dacă acolo nu apar, permite-le din setările telefonului." to "Reggel 9-kor jönnek, az iratonként kiválasztott napokon, a zárolási képernyőn is. Ha ott nem látszanak, engedélyezd őket a telefon beállításaiban.",
+    "Trimite una de probă" to "Próbaértesítés küldése",
+    "Blochează telefonul, vine imediat" to "Zárold a telefont, mindjárt jön",
+    "Setările telefonului" to "A telefon beállításai",
+    "Ce act expiră primul, direct pe ecranul telefonului. Îl găsești și în lista de widgeturi a telefonului." to "Melyik irat jár le elsőként, közvetlenül a telefon képernyőjén. A telefon widgetlistájában is megtalálod.",
+    "Pune-l pe ecran" to "Kitétel a képernyőre",
+    "Deschide Pistonel și adaugă o mașină." to "Nyisd meg a Pistonelt, és adj hozzá egy autót.",
     // Costuri
     "de când ții evidența" to "mióta vezeted",
     "Pe ce s-au dus" to "Mire ment el",

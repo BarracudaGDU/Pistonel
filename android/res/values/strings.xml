@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Pistonel</string>
+    <string name="widget_name">Ce expiră primul</string>
+    <string name="widget_about">Actul mașinii care expiră primul și câte zile mai sunt</string>
 </resources>

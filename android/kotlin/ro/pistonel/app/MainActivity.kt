@@ -74,6 +74,7 @@ class MainActivity : Activity() {
         Reminders.createChannel(this)
         Reminders.schedule(this)
         shell.news.opened()
+        if (garage.cars.any { it.hasDates }) askNotify()
         if (garage.broken) shell.panel.show(tr("Nu am putut citi datele")) {
             add(hint(tr("Fișierul cu datele tale e pe telefon, dar nu s-a deschis. Nu scriu nimic peste el. Închide aplicația și deschide-o din nou.")), left = 2, right = 2)
         }
@@ -88,11 +89,18 @@ class MainActivity : Activity() {
         shell.shine(500)
         shell.news.opened()
         shell.forms.bellAllowed()
+        (shell.top() as? SettingsPage)?.showBell()
     }
 
     override fun onWindowFocusChanged(focused: Boolean) {
         super.onWindowFocusChanged(focused)
         if (focused) hideBars() // The notification shade, a file picker or a dialog may have brought them back.
+    }
+
+    /** The widget is seen again only now, so it is redrawn once, with whatever changed. */
+    override fun onStop() {
+        super.onStop()
+        if (ready) Widget.refresh(this)
     }
 
     override fun onDestroy() {
@@ -342,7 +350,7 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Asked once, right after the first date is written, when it is clear what the notifications are for. */
+    /** Asked once, when there is a first date and it is clear what the notifications are for. */
     fun askNotify() {
         val asked = getPreferences(MODE_PRIVATE)
         if (Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED || asked.getBoolean("asked", false)) return
@@ -350,13 +358,15 @@ class MainActivity : Activity() {
         requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
     }
 
-    fun canNotify() = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+    fun canNotify() = Reminders.allowed(this)
 
     /** The phone's own question the first time, then its settings page for this app. */
     fun allowNotify() {
         if (Build.VERSION.SDK_INT >= 33 && !getPreferences(MODE_PRIVATE).getBoolean("asked", false)) askNotify()
-        else start(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+        else openNotify()
     }
+
+    fun openNotify() = start(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
 
     companion object {
         private const val TAG = "Pistonel"

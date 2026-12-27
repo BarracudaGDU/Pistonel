@@ -401,7 +401,7 @@ class SiteLayer(private val app: Shell) : Pile() {
         } else visibility = INVISIBLE
         if (list.size > 1) app.front = -1 // After a single check its row stays open.
         app.refresh()
-        if (c.docs.any { it.end != null }) host.askNotify()
+        if (c.hasDates) host.askNotify()
     }
 
     private inner class Client : WebViewClient() {

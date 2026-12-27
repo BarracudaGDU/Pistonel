@@ -43,6 +43,10 @@ class Smoke {
         tap("Istoric", false); back(); back(); tap("Acte"); tap("RCA"); tap("Reînnoiește"); tap("Salvează"); settle(3000); back()
         tap("Costuri"); tap("Pe ce"); back(); back(); tap("Date"); tap("Fotografiază"); back(); back(); back()
         tap("Setări"); tap("Noapte"); settle(3000); draw("noapte"); tap("English"); settle(3000); draw("engleza"); back()
+        val m = android.appwidget.AppWidgetManager.getInstance(c); val id = shadowOf(m).createWidget(Class.forName("ro.pistonel.app.WidgetProvider") as Class<out android.appwidget.AppWidgetProvider>, c.resources.getIdentifier("widget", "layout", c.packageName))
+        assertTrue(shadowOf(m).getViewFor(id).findViewById<View>(android.R.id.background).contentDescription.startsWith("Volkswagen Golf Variant"))
+        val receiver = Class.forName("ro.pistonel.app.ReminderReceiver").newInstance() as android.content.BroadcastReceiver; for (q in listOf("CHECK", "PROBE")) receiver.onReceive(c, android.content.Intent("ro.pistonel.app.$q"))
+        assertNotNull(shadowOf(c.getSystemService(android.app.NotificationManager::class.java)).getNotification("proba", 1))
         println("ecrane $n")
     }
 }

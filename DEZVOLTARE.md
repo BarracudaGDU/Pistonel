@@ -4,6 +4,7 @@
 - `Kit.kt` are cutiile, textele și atingerile, `Look.kt` culorile (ziua și noaptea), `Face.kt` suprafețele cu lumini și umbre, `Morph.kt` deschiderea paginilor.
 - `Shell.kt` ține paginile una peste alta. `Home.kt` și `Bench.kt` sunt prima pagină, `CarPage.kt` pagina mașinii, `Pages.kt` Acte, Service, Costuri și Date, `Forms.kt` formularele, `Guide.kt` ghidul.
 - `Garage.kt` are datele și calculele, `Store.kt` fișierul `date.json`, `Backup.kt` copia zip, `Reminders.kt` notificările.
+- `Widget.kt` desenează widgetul cu aceleași cutii ca prima pagină și îl trimite ca imagine, fiindcă fereastra altei aplicații nu poate arăta cutiile noastre. Se redesenează când ieși din aplicație, la miezul nopții și la schimbarea mărimii.
 - `Sites.kt` și `assets/site/completare.js` deschid site-urile oficiale și completează formularele. `TalonReader.kt` și `assets/ocr/` citesc talonul.
 - `Maghiara.kt` și `Engleza.kt` au textele în maghiară și engleză. Cheia e textul românesc din cod; un text nou primește un rând în amândouă.
 - `OldPage.kt` ia o singură dată tema, limba și ghidul din versiunile 1.x, care erau o pagină HTML.
@@ -21,5 +22,6 @@ Toate datele din teste sunt inventate. Se rulează după `android/construire.sh`
 - `teste/ruleaza.sh date`: datele, copia zip, notificările, trecerea de la 1.x, ștergerea unei mașini.
 - `teste/ruleaza.sh capturi zi 390 844`: capturi ale tuturor ecranelor, ziua sau noaptea, la lățimea și înălțimea cerute.
 - `teste/ruleaza.sh miscari`: cadre din mijlocul mișcărilor.
+- `teste/ruleaza.sh widget`: widgetul în toate mărimile și actualizarea lui.
 - `teste/ruleaza.sh apk`: o plimbare prin aplicație cu clasele care chiar ajung în APK, după ProGuard.
 - `python3 teste/api.py classes.dex android-all.jar java8.jar`: ce metode cere APK-ul și nu există într-o anumită versiune de Android.

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">What expires first</string>
+    <string name="widget_about">The car document that expires first and the days left</string>
+</resources>

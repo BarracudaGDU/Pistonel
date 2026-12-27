@@ -628,6 +628,7 @@ class Forms(private val app: Shell) {
             app.reset()
             app.save()
             Kit.buzz(app)
+            if (garage.cars.any { it.hasDates }) host.askNotify()
         }
         say(if (good) tr("Copia e pusă") else tr("Nu a mers"), if (good) tr("Ai din nou {0}, cu tot cu documente.", Say.count(garage.cars.size, "mașină", "mașini")) else tr("Fișierul ales nu e o copie făcută de Pistonel."))
     }

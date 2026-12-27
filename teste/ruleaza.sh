@@ -1,5 +1,5 @@
 #!/bin/bash
-# ruleaza.sh date | capturi [zi|noapte] [390 844] | miscari | apk : runs one kind of test on what android/construire.sh has just built in OUT.
+# ruleaza.sh date | capturi [zi|noapte] [390 844] | miscari | widget | apk : runs one kind of test on what android/construire.sh has just built in OUT.
 # LIBS as in construire.sh; ROBO holds lib/ (the jars from pom.xml) and dep/ (android-all 14 and 15, org.robolectric), both from Maven Central.
 set -euo pipefail
 unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS
@@ -13,6 +13,7 @@ case $kind in
   date) test=ro.pistonel.app.Real;;
   capturi) test=ro.pistonel.app.Shots; more=(-Dnight=$([ "${2:-zi}" = noapte ] && echo 1 || echo 0) -Dw="${3:-390}" -Dh="${4:-844}" -Dkind=full -Dout="$W/capturi-${2:-zi}");;
   miscari) test=ro.pistonel.app.Film;;
+  widget) test=ro.pistonel.app.Widgets; more=(-Dout="$W/widget");;
   apk) test=Smoke; code="$OUT/small"; src=apk; more=(-XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote);; # What ProGuard left, as it is in the APK.
 esac
 javac -nowarn -d "$W/cls" -cp "$JARS$ANDROID" $(find stub -name '*.java') 2>&1 | grep -v "^Note" || true
