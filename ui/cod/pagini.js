@@ -33,7 +33,7 @@ const PAGES = {
         ? `<div class="shelf">${have
             .map((t, i) => {
               const l = of(t);
-              return `<button class="cat press ${l.some((p) => p.fresh) ? "new" : ""}" data-cats="${CATS.indexOf(t)}" style="--i:${i}"><span><b>${tr(t)}</b>${l.length > 1 ? `<small>${l.length}</small>` : ""}</span><span class="papers n${Math.min(3, l.length)}${OWN.includes(t) ? " own" : ""}">${l.slice(-3).map(thumb).join("")}</span></button>`;
+              return `<button class="cat press ${l.some((p) => p.fresh) ? "new" : ""}" data-cats="${CATS.indexOf(t)}" style="--i:${i}"><span><b>${tr(t)}</b>${l.length > 1 ? `<small>${l.length}</small>` : ""}</span><span class="papers n${Math.min(3, l.length)}${OWN.includes(t) && l.slice(-3).some((p) => !p.pdf) ? " own" : ""}">${l.slice(-3).map(thumb).join("")}</span></button>`;
             })
             .join("")}</div>`
         : ""

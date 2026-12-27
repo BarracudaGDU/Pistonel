@@ -2564,30 +2564,31 @@ form.fix .kinds :checked + span {
 .papers.n3 img + img {
   margin-left: -56px;
 }
-/* a licence and an identity card lie on their long side; the middle of the photo is where the card is */
+/* A licence and an identity card lie on their long side; the middle of the photo is where the card is.
+   A PDF beside a photo takes the same shape, so .own is doubled to win over the sizes a PDF has elsewhere. */
 .papers.own {
   align-items: center;
   padding: 0 0 8px;
 }
-.papers.own > * {
+.papers.own.own > * {
   width: 128px;
   height: 81px;
-  margin-top: 0;
+  margin: 0;
   object-position: center;
 }
-.papers.own:is(.n2, .n3) > * {
+.papers.own.own:is(.n2, .n3) > * {
   width: 100px;
   height: 64px;
 }
-.papers.own.n2 > * + * {
+.papers.own.own.n2 > * + * {
   margin-left: -56px;
   translate: 0 14px;
 }
-.papers.own.n3 > * + * {
+.papers.own.own.n3 > * + * {
   margin-left: -76px;
   translate: 0 12px;
 }
-.papers.own.n3 > * + * + * {
+.papers.own.own.n3 > * + * + * {
   translate: 0 24px;
 }
 :is(.papers.n2, .papers.n3) > :first-child {

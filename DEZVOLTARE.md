@@ -20,5 +20,5 @@ Toate datele din teste sunt inventate. Unele scripturi au căi fixe, de schimbat
 - `teste/cap.py`, `teste/cmp.py`: capturi ale tuturor ecranelor și compararea lor. `teste/contrast.py`: contrastul textelor, prag 4,5.
 - `teste/sosire.py`, `teste/miscari.py`, `teste/pagini.py`, `teste/filme.py`, `teste/intoarcere.py`, `teste/miscare_tot.py`: mișcările.
 - `teste/versiune.py`: anunțul despre o versiune nouă, panoul lui și locul din setări.
-- `teste/permis.py`: permisul și buletinul, cu mai multe poze deodată. `teste/derulare.py`: cardurile care trec pe sub antet la derulare.
+- `teste/permis.py`: permisul și buletinul, cu mai multe poze deodată. `teste/titluri.py`: titlul cardurilor de la Date, cu orice amestec de poze și PDF-uri. `teste/derulare.py`: cardurile care trec pe sub antet la derulare.
 - `teste/sterge.py`: ștergerea unei mașini, cu actele, pozele și notificările ei.

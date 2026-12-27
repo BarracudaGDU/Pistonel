@@ -5,7 +5,7 @@
 <p align="center" lang="en">Car documents with expiry dates, and the service history. For Android, also in English, no account.</p>
 
 <p align="center">
-  <a href="https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-1.25.apk"><b>Descarcă Pistonel 1.25</b></a>
+  <a href="https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-1.26.apk"><b>Descarcă Pistonel 1.26</b></a>
 </p>
 
 <p align="center">
@@ -34,6 +34,7 @@
 
 ## Ce e nou
 
+- **1.26:** titlul cardului se vede și când pui un PDF la permis sau la buletin.
 - **1.25:** aplicația e și în engleză, cu tot cu ghid și notificări.
 - **1.24:** locuri separate pentru permis și buletin; mai multe poze deodată la orice document; cardurile goale nu mai sunt transparente când derulezi.
 - **1.23:** caută versiuni noi la fiecare pornire și te anunță de fiecare dată, până actualizezi.
@@ -44,14 +45,14 @@
 
 Merge pe Android 8 sau mai nou.
 
-1. Pe telefon, descarcă [Pistonel-1.25.apk](https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-1.25.apk) (4 MB).
+1. Pe telefon, descarcă [Pistonel-1.26.apk](https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-1.26.apk) (4 MB).
 2. Deschide fișierul. Dacă telefonul întreabă, permite instalarea din browser.
 3. O versiune nouă se instalează peste cea veche și datele rămân. Până la 1.21 o descarci tot de aici; de la 1.22 o poți lua din aplicație, iar Android îți cere o dată voie ca Pistonel să instaleze aplicații.
 
-SHA-256 al fișierului `Pistonel-1.25.apk`:
+SHA-256 al fișierului `Pistonel-1.26.apk`:
 
 ```
-865903bf977e23b11e34aa087b1f15771fe4fbae08ee5794ec3aa187a08125d2
+babdbf436e31111e47b7681e5f752bf1643339018fb866cf459ff1f5a586dbba
 ```
 
 Semnătura certificatului cu care e semnată aplicația (SHA-256):
