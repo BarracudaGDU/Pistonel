@@ -6,7 +6,7 @@
 <p align="center" lang="en">Car documents with expiry dates, and the service history. For Android, also in English, no account.</p>
 
 <p align="center">
-  <a href="https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-2.5.apk"><b>Descarcă Pistonel 2.5</b></a>
+  <a href="https://github.com/BarracudaGDU/Pistonel/releases/download/v2.5/Pistonel-2.5.2.apk"><b>Descarcă Pistonel 2.5</b></a>
 </p>
 
 <p align="center">
@@ -56,11 +56,11 @@
 
 Merge pe Android 8 sau mai nou.
 
-1. Pe telefon, descarcă [Pistonel-2.5.apk](https://github.com/BarracudaGDU/Pistonel/raw/main/descarca/Pistonel-2.5.apk) (22 MB).
+1. Pe telefon, descarcă [Pistonel-2.5.2.apk](https://github.com/BarracudaGDU/Pistonel/releases/download/v2.5/Pistonel-2.5.2.apk) (22 MB).
 2. Deschide fișierul. Dacă telefonul întreabă, permite instalarea din browser.
 3. O versiune nouă se instalează peste cea veche și datele rămân. Înainte de trecerea de la 1.x la 2.x, fă o copie din Setări, „Salvează o copie”: la 1.x te poți întoarce doar dezinstalând, iar asta șterge datele. Până la 1.21 o descarci tot de aici; de la 1.22 o poți lua din aplicație, iar Android îți cere o dată voie ca Pistonel să instaleze aplicații.
 
-SHA-256 al fișierului `Pistonel-2.5.apk`:
+SHA-256 al fișierului `Pistonel-2.5.2.apk`:
 
 ```
 dc52ef306b67426b5ba96817664a219b611e52baf96bcada141c8331f5838cac
