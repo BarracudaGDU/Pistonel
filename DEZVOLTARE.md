@@ -3,6 +3,7 @@
 - `android/kotlin/` e codul: Kotlin, cu View și Canvas, fără Jetpack Compose și fără biblioteci Google.
 - `Kit.kt` are cutiile, textele și atingerile, `Look.kt` culorile (ziua și noaptea), `Face.kt` suprafețele cu lumini și umbre, `Morph.kt` deschiderea paginilor.
 - `Shell.kt` ține paginile una peste alta. `Home.kt` și `Bench.kt` sunt prima pagină, `CarPage.kt` pagina mașinii, `Pages.kt` Expirări, Service, Costuri și Documente, `Forms.kt` formularele, `Guide.kt` ghidul.
+- `Plan.kt` are cardul și pagina Planificare; programările stau la mașină, în `date.json`, cu cheia `visits`. `Gift.kt` e popup-ul de donare: numără deschiderile și așteaptă până când prima pagină e liniștită.
 - `Garage.kt` are datele și calculele, `Store.kt` fișierul `date.json`, `Backup.kt` copia zip, `Reminders.kt` notificările.
 - `Widget.kt` desenează widgetul cu aceleași cutii ca prima pagină și îl trimite ca imagine, fiindcă fereastra altei aplicații nu poate arăta cutiile noastre. Se redesenează când ieși din aplicație, la miezul nopții și la schimbarea mărimii.
 - `Sites.kt` și `assets/site/completare.js` deschid site-urile oficiale și completează formularele.
@@ -23,7 +24,7 @@
 Toate datele din teste sunt inventate. Se rulează după `android/construire.sh`, cu Robolectric.
 
 - În `ROBO/ort` stau bibliotecile Linux din `onnxruntime-1.20.0.jar`, pentru citirea talonului.
-- `teste/ruleaza.sh date`: datele, copia zip, notificările, trecerea de la 1.x, ștergerea unei mașini, citirea unui talon și a unui permis inventate, notificarea pentru o versiune nouă.
+- `teste/ruleaza.sh date`: datele, copia zip, notificările, trecerea de la 1.x, ștergerea unei mașini, citirea unui talon și a unui permis inventate, notificarea pentru o versiune nouă, programările, popup-ul de donare.
 - `teste/ruleaza.sh capturi zi 390 844`: capturi ale tuturor ecranelor, ziua sau noaptea, la lățimea și înălțimea cerute.
 - `teste/ruleaza.sh miscari`: cadre din mijlocul mișcărilor.
 - `teste/ruleaza.sh widget`: widgetul în toate mărimile și actualizarea lui.

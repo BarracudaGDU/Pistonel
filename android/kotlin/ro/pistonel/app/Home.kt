@@ -206,9 +206,13 @@ class Home(private val app: Shell) : Pile() {
     }.mark("car")
 }
 
+/** Hundreds of days are written smaller in the smallest widget. */
+private fun fit(size: Int, left: Int) = if (size < 30 && left > 99) 20 else size
+
 /** The document that runs out first: how many days are left. Also in the widget, where it takes the height it is given. */
-fun dueTile(c: Car, i: Int, least: Number = 116, big: Number = 38, shade: Boolean = true) = col {
+fun dueTile(c: Car, i: Int, least: Number = 116, size: Int = 38, shade: Boolean = true) = col {
     val left = c.docs[i].left
+    val big = fit(size, left ?: 0)
     val state = level(left)
     val tone = when (state) {
         "soon" -> Look.c("1a0a02", "45200c")
@@ -238,14 +242,26 @@ fun dueTile(c: Car, i: Int, least: Number = 116, big: Number = 38, shade: Boolea
     }), FILL, 5, top = 7)
 }
 
-/** The other documents, each with its date. */
-fun laterTile(c: Car, first: Int) = col {
+/** The other documents, each with its date; in the widget also the next appointment. */
+fun laterTile(c: Car, first: Int, visit: Visit? = null) = col {
     background = Face(23, Look.s("bg fbf9f3; line 1 fbf9f3", "bg 182c25/.5; line 1 ffffff/.12"))
     pad(14, 2)
     val rest = c.docs.indices.filter { it != first }.sortedBy { c.docs[it].left ?: Int.MAX_VALUE }
+    // The appointment stands among them, by its day.
+    val place = if (visit == null) -1 else rest.count { (c.docs[it].left ?: Int.MAX_VALUE) <= visit.left }
+    fun line() = View(context).apply { setBackgroundColor(Look.c("dce3d6", "495955")) }
+    fun booked() = row {
+        add(View(context).face(Face(4, "bg " + if (visit!!.kind == REV) Look.s("1f6f52", "8fcdaa") else if (visit.kind in DOCS) Look.s("a5781d", "ecd59d") else Look.s("1f4fa8", "a9c0f4"))), 8, 8, right = 6)
+        add(Txt(tr(visit!!.kind), Look.t(13, 500), lines = 1), 0, right = 5, share = 1f)
+        add(Txt(if (visit.left == 0) tr("azi") else Say.short(visit.date), Look.t(13, 500), lines = 1))
+    }
     rest.forEachIndexed { q, i ->
         val d = c.docs[i]
-        if (q > 0) add(View(context).apply { setBackgroundColor(Look.c("dce3d6", "495955")) }, FILL, 1)
+        if (q == place) {
+            if (q > 0) add(line(), FILL, 1)
+            add(booked(), FILL, 0, share = 1f)
+        }
+        if (q > 0 || place == 0) add(line(), FILL, 1)
         add(row {
             add(Txt(tr(DOCS[i]), Look.t(13, tone = Look.muted), lines = 1), 0, right = 5, share = 1f)
             val tone = when (level(d.left)) {
@@ -256,6 +272,27 @@ fun laterTile(c: Car, first: Int) = col {
             add(Txt(d.end?.let(Say::short) ?: "–", Look.t(13, 500, tone), lines = 1))
         }, FILL, 0, share = 1f)
     }
+    if (place == rest.size) {
+        add(line(), FILL, 1)
+        add(booked(), FILL, 0, share = 1f)
+    }
+}
+
+/** An appointment in the place of the document that runs out first, for the widget. It is not orange: nothing is wrong when it comes near. */
+fun visitTile(v: Visit, size: Int, picture: Boolean) = pile {
+    val big = fit(size, v.left)
+    val face = if (v.kind == REV) Look.s("lin 160 3b9470 22704f", "lin 160 6fa58a 4c8068") else if (v.kind in DOCS) Look.s("lin 160 a07c2e 6d5218", "lin 160 8d7a49 675833") else Look.s("lin 160 2f63c4 163a8a", "lin 160 6480ba 475f94")
+    background = Face(23, face + Look.s("; line 1 ffffff/.3; in 1.5 ffffff/.35", "; line 1 ffffff/.26"))
+    if (picture) add(if (v.kind in DOCS) paper(v.kind, 42) else part(v.kind, 42), 42, 42, top = 8, right = 9, at = Gravity.TOP or Gravity.END)
+    add(col {
+        pad(15, 13, 15, 15)
+        val tone = Look.onGreen
+        add(Txt(tr(v.kind), Look.t(13, 500, tone), lines = 1), right = if (picture) 36 else 0)
+        space()
+        if (v.left == 0) add(Txt("${tr("Azi")}, ${v.time}", Look.t(15, 600, tone), 1.2f, 1))
+        else add(Txt("", Look.t(big, 500, tone, -.05f), 1.1f, 1).say("", Say.nr(v.left) to Look.t(big, 500, tone, -.05f), " " to Look.t(20, tone = tone), Say.days(v.left) to Look.t(13, tone = tone)))
+        add(Bars(12, 3f, v.left / 30.4f, Tone.of("ffffff"), Tone.of("ffffff/.3")), FILL, 5, top = 7)
+    }, FILL, FILL)
 }
 
 /** Time as small bars, the ones still to come lit. */

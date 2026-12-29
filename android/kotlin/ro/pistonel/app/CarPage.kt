@@ -8,7 +8,7 @@ import android.view.Gravity
 import android.view.View
 import java.time.LocalDate
 
-/** The page of a car: what expires first, as a calendar open on that day, and the four ways further. */
+/** The page of a car: what expires first, as a calendar open on that day, and the five ways further. */
 class CarPage(app: Shell, private val c: Car) : Page(app) {
     override val scroll = Scroll(false)
     val films = ArrayList<Cine>()
@@ -35,7 +35,7 @@ class CarPage(app: Shell, private val c: Car) : Page(app) {
     // ---------------------------------------------------------------- the calendar
 
     private fun dial() = pile {
-        pad(0, 6, 0, 14)
+        pad(0, 6, 0, DIAL - 6)
         val i = c.nearest
         val d = c.docs[i]
         val left = d.left
@@ -44,7 +44,7 @@ class CarPage(app: Shell, private val c: Car) : Page(app) {
         val wide = Kit.wide
         add(row {
             pad(4, 0, 6, 0)
-            add(block(d.end ?: Day.today), minOf(190f, .44f * wide, .24f * tall), minOf(236f, .27f * tall))
+            add(block(d.end ?: Day.today), minOf(190f, .44f * wide, .24f * tall), dialTall)
             add(col {
                 val who = mapOf("Rovinietă" to "Rovinieta")[DOCS[i]] ?: DOCS[i]
                 if (left == null) {
@@ -79,21 +79,25 @@ class CarPage(app: Shell, private val c: Car) : Page(app) {
             space()
             add(Txt(Say.weekday(day), Look.t(13, tone = Look.faint)).centred(), bottom = 13)
         }, FILL, FILL)
-        add(row {
-            fun ring() = View(context).face(Face(4, "lin 90 6f7887 ffffff@45 8d96a4; sh 0 1 2 141a26/.4"))
-            space(.24f)
-            add(ring(), 7, 18)
-            space(.52f)
-            add(ring(), 7, 18)
-            space(.24f)
-        }, FILL, 18, top = -8)
+        add(rings(), FILL, 18, top = -8)
     }
 
     // ---------------------------------------------------------------- the cards
 
     private fun tiles(): View {
-        val tall = (.226f * Kit.tall).coerceIn(142f, 200f)
-        return grid(2, 12, 12, listOf(film("cheie", Shell.SERVICE), acts(), costs(), film("aparat", Shell.PAPERS)), tall)
+        return col {
+            add(grid(2, 12, 12, listOf(film("cheie", Shell.SERVICE), plans(), acts(), film("aparat", Shell.PAPERS)), tile))
+            add(costs(), FILL, tile, top = 12)
+        }
+    }
+
+    /** As tall as three rows of them leave the page whole; on short screens the page scrolls. */
+    private val tile get() = ((Kit.tall - app.cut / Kit.density - 64 - DIAL - dialTall - 44) / 3).coerceIn(142f, 200f)
+    private val dialTall get() = minOf(236f, .27f * Kit.tall)
+
+    private fun plans() = card(Shell.PLAN) {
+        head(Shell.PLAN)
+        add(nextThree(c, ((tile - 43 - 10 - 8) / 3).coerceAtMost(38f)), FILL, WRAP, 9, 43, 9)
     }
 
     private fun Pile.head(name: String, film: Boolean = false) = add(row {
@@ -115,7 +119,8 @@ class CarPage(app: Shell, private val c: Car) : Page(app) {
 
     private fun acts() = card(Shell.ACTS) {
         head(Shell.ACTS)
-        val tall = (.033f * Kit.tall).coerceIn(21f, 28f)
+        val gap = (.007f * Kit.tall).coerceIn(3f, 5f)
+        val tall = ((tile - 53 - 3 * gap) / 4).coerceIn(20f, 28f)
         add(col {
             val own = app.garage.licence.takeIf { it.end != null } // Only once its day is known: here is room for what is written.
             (c.docs + listOfNotNull(own)).withIndex().sortedBy { it.value.left ?: Int.MAX_VALUE }.forEachIndexed { q, (i, doc) ->
@@ -141,7 +146,7 @@ class CarPage(app: Shell, private val c: Car) : Page(app) {
                         add(Txt(tr(if (i == DOCS.size) LICENCE else DOCS[i]), Look.t(12, 500, if (on != 0) on else Look.c("3a404c", "f3f8f4")), 1f, 1), 0, right = 6, share = 1f)
                         add(Txt(value, Look.t(12, 500, if (on != 0) on else Look.ink), 1f, 1))
                     }, FILL, FILL)
-                }, FILL, tall, top = if (q > 0) (.007f * Kit.tall).coerceIn(3f, 6f) else 0)
+                }, FILL, tall, top = if (q > 0) gap else 0)
             }
         }, FILL, WRAP, 9, 0, 9, 9, at = Gravity.BOTTOM)
     }
@@ -157,6 +162,8 @@ class CarPage(app: Shell, private val c: Car) : Page(app) {
         add(Months(all), FILL, FILL, 12, 44, 12, 38)
     }
 }
+
+private const val DIAL = 20 // What stands above and under the calendar.
 
 fun <V : View> V.sized(side: Number): V = apply { layoutParams = android.widget.LinearLayout.LayoutParams(side.dp, side.dp) }
 

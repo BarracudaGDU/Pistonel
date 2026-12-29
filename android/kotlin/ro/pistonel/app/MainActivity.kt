@@ -13,6 +13,7 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.Settings
@@ -41,6 +42,7 @@ class MainActivity : Activity() {
     private var density = 0
     private var picking: ((List<Uri>) -> Unit)? = null
     private var shot: File? = null
+    private var awayFrom = 0L
     private val hide = Runnable { hideBars() }
 
     override fun onCreate(state: Bundle?) {
@@ -79,6 +81,7 @@ class MainActivity : Activity() {
             add(hint(tr("Fișierul cu datele tale e pe telefon, dar nu s-a deschis. Nu scriu nimic peste el. Închide aplicația și deschide-o din nou.")), left = 2, right = 2)
         }
         openNews()
+        if (again) again = false else shell.gift.opened()
         shell.postDelayed(shell.forms::readLicence, 1500) // Once the first page is still.
     }
 
@@ -104,7 +107,11 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (!ready || garage.example) return
+        if (!ready) return
+        // Back after a while is another opening, but not back from the camera or from choosing a file.
+        if (awayFrom > 0 && SystemClock.elapsedRealtime() - awayFrom > AWAY && picking == null) shell.gift.opened() else shell.gift.wake()
+        awayFrom = 0
+        if (garage.example) return
         shell.newDay()
         shell.shine(500)
         shell.news.opened()
@@ -120,7 +127,10 @@ class MainActivity : Activity() {
     /** The widget is seen again only now, so it is redrawn once, with whatever changed. */
     override fun onStop() {
         super.onStop()
-        if (ready) Widget.refresh(this)
+        if (!ready) return
+        awayFrom = SystemClock.elapsedRealtime()
+        shell.gift.sleep()
+        Widget.refresh(this)
     }
 
     override fun onDestroy() {
@@ -137,7 +147,10 @@ class MainActivity : Activity() {
 
     override fun onConfigurationChanged(config: Configuration) {
         super.onConfigurationChanged(config)
-        if (config.densityDpi != density) return recreate()
+        if (config.densityDpi != density) return Unit.also {
+            again = true
+            recreate()
+        }
         if (ready && theme == "tel") shell.skin(nightFor("tel"))
     }
 
@@ -380,6 +393,9 @@ class MainActivity : Activity() {
         }
     }
 
+    /** An appointment was moved or is over: what was shown about it goes. */
+    fun dropNotice(car: Car, v: Visit) = Reminders.cancel(this, "${car.id}-v${v.id}")
+
     /** Asked once, when there is a first date and it is clear what the notifications are for. */
     fun askNotify() {
         val asked = getPreferences(MODE_PRIVATE)
@@ -403,5 +419,7 @@ class MainActivity : Activity() {
         private const val EXPORT = 1
         private const val IMPORT = 2
         private const val PICK = 3
+        private const val AWAY = 300_000L
+        private var again = false // The window is only made again, for another size of the screen.
     }
 }

@@ -18,23 +18,26 @@ object Day {
  * see [fact] and [kept].
  */
 object Say {
-    private class Calendar(val short: List<String>, val long: List<String>, val days: List<String>)
+    private class Calendar(val short: List<String>, val long: List<String>, val days: List<String>, val heads: List<String>)
 
     private val calendars = mapOf(
         "ro" to Calendar(
             "ian feb mar apr mai iun iul aug sept oct nov dec".split(" "),
             "Ianuarie Februarie Martie Aprilie Mai Iunie Iulie August Septembrie Octombrie Noiembrie Decembrie".split(" "),
             "luni marți miercuri joi vineri sâmbătă duminică".split(" "),
+            "L Ma Mi J V S D".split(" "),
         ),
         "hu" to Calendar(
             "jan. febr. márc. ápr. máj. jún. júl. aug. szept. okt. nov. dec.".split(" "),
             "Január Február Március Április Május Június Július Augusztus Szeptember Október November December".split(" "),
             "hétfő kedd szerda csütörtök péntek szombat vasárnap".split(" "),
+            "H K Sze Cs P Szo V".split(" "),
         ),
         "en" to Calendar(
             "Jan Feb Mar Apr May Jun Jul Aug Sept Oct Nov Dec".split(" "),
             "January February March April May June July August September October November December".split(" "),
             "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split(" "),
+            "M T W T F S S".split(" "),
         ),
     )
     var lang = "ro"
@@ -82,6 +85,9 @@ object Say {
     /** The first letters, under a column. */
     fun monthTag(date: LocalDate): String =
         if (lang == "hu") calendar.short[date.monthValue - 1].replace(".", "") else monthInText(date).take(3)
+
+    /** The heads of the columns in a month, from Monday. */
+    val weekdays: List<String> get() = calendar.heads
 
     fun weekday(date: LocalDate): String = calendar.days[date.dayOfWeek.value - 1]
 

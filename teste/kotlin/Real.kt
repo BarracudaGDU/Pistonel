@@ -49,7 +49,7 @@ class Real {
     @Before fun start() {
         Kit.still = true
         Update.latest = "http://127.0.0.1:9/"
-        c.getSharedPreferences("aplicatie", 0).edit().putString("ghid", "gata").apply()
+        c.getSharedPreferences("aplicatie", 0).edit().putString("ghid", "gata").putBoolean("donare", false).apply()
         Lang.set(c, "ro")
     }
 
@@ -160,7 +160,7 @@ class Real {
         val got = StringBuilder(); var x = LocalDate.of(2026, 12, 27)
         while (x < LocalDate.of(2027, 3, 10)) { m.cancelAll(); Reminders.check(c, x); for (i in listOf("p", "q", "r")) title(i)?.let { got.append("$x $it; ") }; x = x.plusDays(1) }
         assertEquals("2026-12-29 RCA: expiră în 7 zile; 2027-01-04 RCA: expiră mâine; 2027-02-15 ITP: expiră în 14 zile; 2027-02-26 ITP: expiră în 3 zile; 2027-03-01 ITP: expiră azi; ", got.toString())
-        Lang.set(c, "hu"); Reminders.createChannel(c); assertEquals("Lejáratok és átvizsgálások", m.getNotificationChannel(Reminders.CHANNEL).name.toString())
+        Lang.set(c, "hu"); Reminders.createChannel(c); assertEquals("Lejáratok, átvizsgálások és időpontok", m.getNotificationChannel(Reminders.CHANNEL).name.toString())
         assertEquals("RCA: 30 nap múlva lejár", Reminders.title("hu", "RCA", false, 30)); assertEquals("Átvizsgálás: ma esedékes", Reminders.title("hu", "Átvizsgálás", true, 0))
         assertEquals("RCA: expires tomorrow", Reminders.title("en", "RCA", false, 1)); assertEquals("Service: overdue", Reminders.title("en", "Service", true, -2))
         Lang.set(c, "de"); assertEquals("ro", Lang.now(c))
@@ -248,6 +248,77 @@ class Real {
         box.setSelection(2); box.text.delete(1, 2); assertEquals("27.700", box.text.toString()); assertEquals(1, box.selectionEnd)
         box.text.insert(1, "1"); assertEquals("217.700", box.text.toString()); assertEquals(2, box.selectionEnd)
         box.setSelection(7); box.text.append("5"); assertEquals("2.177.005", box.text.toString()); assertEquals(9, box.selectionEnd); assertEquals(2177005L, h.number)
+    }
+
+    private fun views(v: View): List<View> = if (v.visibility != View.VISIBLE) emptyList() else listOf(v) + if (v is ViewGroup) (0 until v.childCount).flatMap { views(v.getChildAt(it)) } else emptyList()
+    private fun pass(ms: Long) = shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
+    private fun press(v: View, text: String) = (views(v).lastOrNull { it.isClickable && (it.contentDescription?.toString() == text || views(it).size < 6 && views(it).any { q -> q is android.widget.TextView && q.text.toString() == text }) } ?: throw AssertionError("$text lipsește: ${v.words()}")).performClick()
+    private fun prefs() = c.getSharedPreferences("aplicatie", 0)
+
+    /** At the first opening and at every second one after it; never when it is turned off, and never over something else. */
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) @Test fun giftQuestion() {
+        prefs().edit().remove("donare").apply(); Store.save(c, full)
+        fun start() = Robolectric.buildActivity(MainActivity::class.java).setup().windowFocusChanged(true)
+        fun shown() = start().let { a -> pass(4000); val r = a.get().shell.gift.isOpen; a.pause().stop().destroy(); r }
+        assertEquals(listOf(true, false, true, false, true), List(5) { shown() })
+        // Even openings: not after a short pause, but after a long one it counts as a new one.
+        var a = start(); pass(4000); val s = a.get().shell; assertFalse(s.gift.isOpen)
+        a.pause().stop(); pass(60_000); a.restart().start().resume().windowFocusChanged(true); pass(4000); assertFalse(s.gift.isOpen); assertEquals(6, prefs().getInt("porniri", 0))
+        a.pause().stop(); pass(400_000); assertFalse(s.gift.isOpen); a.restart().start().resume().windowFocusChanged(true); pass(4000); assertTrue(s.gift.isOpen); assertEquals(7, prefs().getInt("porniri", 0))
+        // Its buttons, and the back button.
+        val sa = shadowOf(a.get()); while (sa.nextStartedActivity != null) Unit
+        press(s.gift, "Donează pe Ko-fi"); pass(500); assertEquals("https://ko-fi.com/barracudagdu", sa.nextStartedActivity.dataString); assertFalse(s.gift.isOpen)
+        s.give(); pass(500); assertTrue(s.gift.isOpen); a.get().onBackPressed(); pass(500); assertFalse(s.gift.isOpen); assertFalse(a.get().isFinishing)
+        s.give(); pass(500); press(s.gift, "Poate altă dată"); pass(500); assertFalse(s.gift.isOpen); a.pause().stop().destroy()
+        // It waits while a car is open, and comes once the first page is back.
+        prefs().edit().putInt("porniri", 0).apply(); a = start(); a.get().shell.openCar(0, null); pass(5000); assertFalse(a.get().shell.gift.isOpen)
+        a.get().onBackPressed(); pass(4000); assertTrue(a.get().shell.gift.isOpen); a.pause().stop().destroy()
+        // The system asks something over the app.
+        prefs().edit().putInt("porniri", 0).apply(); a = start(); a.windowFocusChanged(false); pass(4000); assertFalse(a.get().shell.gift.isOpen); a.windowFocusChanged(true); pass(4000); assertTrue(a.get().shell.gift.isOpen); a.pause().stop().destroy()
+        // After the guide, on a phone where the app is new.
+        File(c.filesDir, "date.json").delete(); prefs().edit().clear().apply(); a = start(); pass(6000); assertFalse(a.get().shell.gift.isOpen); a.pause().stop().destroy()
+        // Turned off in the settings.
+        Store.save(c, full); prefs().edit().clear().putString("ghid", "gata").putInt("porniri", 1).apply(); a = start(); pass(3000); val t = a.get().shell
+        press(t.home, "Setări"); pass(500); press(t.top()!!, "Popup de donare"); pass(500); assertFalse(t.gift.wanted); a.pause().stop().destroy()
+        assertEquals(listOf(false, false, false), List(3) { shown() }); a = start(); pass(1000); a.get().shell.give(); pass(500); assertTrue(a.get().shell.gift.isOpen)
+    }
+
+    /** An appointment: written, kept, moved, announced, turned into a work and gone from the calendar. */
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) @Test fun appointments() {
+        Store.save(c, full); val s = app().shell; s.openCar(0, null); idle(); assertTrue("Nicio programare" in s.top()!!.words()); s.go(Shell.PLAN, null); idle()
+        val car = s.garage.cars[0]; val works = car.work.size
+        s.top()!!.findViewWithTag<View>("plan").performClick(); idle(); press(s.panel, "Frâne"); press(s.panel, "cu 3 zile înainte"); idle(); press(s.panel, "Pune în calendar"); until("programarea e salvată") { car.visits.size == 1 }; until("panoul s-a închis") { !s.panel.isOpen }
+        val v = car.visits[0]; assertEquals("Frâne", v.kind); assertEquals("09:00", v.time); assertEquals(listOf(3, 1), v.days); assertTrue(v.date.dayOfWeek.value < 6); assertTrue(v.left in 7..9)
+        fun line() = JSONObject(Store.load(c)).getJSONArray("reminders").let { a -> (0 until a.length()).map(a::getJSONObject).filter { it.optBoolean("visit") } }
+        assertEquals("${car.id}-v${v.id}", line().single().getString("id")); assertTrue(line()[0].getString("text").startsWith("ora 09:00, "))
+        val again = Garage(c); again.readBack(); again.cars[0].visits.single().let { assertEquals(v.date, it.date); assertEquals(v.days, it.days); assertEquals(v.shop, it.shop) }
+        val m = c.getSystemService(NotificationManager::class.java); val told = StringBuilder(); var d = v.date.minusDays(5); val id = "${car.id}-v${v.id}"
+        while (d < v.date.plusDays(4)) { m.cancelAll(); Reminders.check(c, d); title(id)?.let { told.append("${Day.left(d) - v.left} $it; ") }; d = d.plusDays(1) }
+        assertEquals("-3 Frâne: programare în 3 zile; -1 Frâne: programare mâine; ", told.toString())
+        for ((l, t) in listOf("ro" to "Frâne: programare azi", "hu" to "Frâne: időpont ma", "en" to "Frâne: booked today")) assertEquals(t, Reminders.visitTitle(l, "Frâne", 0))
+        assertTrue(s.top()!!.words(), "Frâne" in s.top()!!.words())
+        // The month, and the day chosen in it.
+        s.forms.month(car, v.date.withDayOfMonth(1)); idle(); assertTrue(s.panel.words(), "Frâne" in s.panel.words()); s.panel.shut(); idle()
+        // Moved.
+        v.date = Day.today.plusDays(2); s.forms.plan(car, v); idle(); press(s.panel, "Salvează"); until("mutată") { !s.panel.isOpen }; assertEquals(1, car.visits.size)
+        m.cancelAll(); c.getSharedPreferences("notificari_trimise", 0).edit().clear().apply(); Reminders.check(c, Day.today.plusDays(1)); assertEquals("Frâne: programare mâine", title(id))
+        // Gone to it: the repair is filled in, and the appointment leaves with its notification.
+        v.date = Day.today.minusDays(2); s.refresh(); idle(); assertTrue(s.top()!!.words(), "Ai fost?" in s.top()!!.words())
+        s.forms.visit(car, v); idle(); press(s.panel, "Am fost, notez lucrarea"); idle(); views(s.panel).filterIsInstance<android.widget.EditText>()[0].setText("250"); press(s.panel, "Salvează"); until("lucrarea e notată") { car.work.size == works + 1 }
+        assertTrue(car.work.any { it.date == Day.today.minusDays(2) && !it.isRev }); assertTrue(car.visits.isEmpty()); assertTrue(line().isEmpty()); assertNull(title(id))
+        // Given up.
+        until("gata") { !s.panel.isOpen }; val w = Visit("9", Day.today.plusDays(4), "08:00", "ITP"); car.visits += w; s.save(); s.forms.visit(car, w); idle(); press(s.panel, "Renunț la ea"); idle(); press(s.panel, "Apasă încă o dată ca să ștergi"); idle(); assertTrue(car.visits.isEmpty()); assertTrue(line().isEmpty())
+    }
+
+    /** The picture itself opens the photo or the PDF. */
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) @Test fun picturesOpen() {
+        Store.save(c, full); val act = app(); val s = act.shell; val car = s.garage.cars[0]; car.photos.clear()
+        val img = Files.newPhoto(c, "jpg"); File("date/permis.jpg").copyTo(img, true); val pdf = Files.newPhoto(c, "pdf").apply { writeText("%PDF") }
+        car.photos += Paper("Talon", "/poze/${img.name}"); car.photos += Paper("CIV", "/poze/${pdf.name}"); s.save(); val sa = shadowOf(act)
+        for ((cat, type) in listOf("Talon" to "image/jpeg", "CIV" to "application/pdf")) {
+            s.forms.photo(car, car.photos.first { it.cat == cat }, null); idle(); while (sa.nextStartedActivity != null) Unit
+            views(s.panel).single { it.getTag(R.id.mark) == "open file" }.performClick(); assertEquals(type, sa.nextStartedActivity.type); s.panel.shut(); idle()
+        }
     }
 
     @Test fun expiresToday() {

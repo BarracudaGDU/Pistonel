@@ -24,7 +24,7 @@ abstract class Page(val app: Shell) : Pile() {
 
 /**
  * All that is on the screen: the list of cars over the bench, the pages opened from it, one over the other, and above them the panel,
- * the official sites, the guide. It knows what is open and takes the way back, one thing at a time.
+ * the official sites, the guide, the question for a gift. It knows what is open and takes the way back, one thing at a time.
  */
 class Shell(val host: MainActivity, val garage: Garage) : Pile() {
     private class Layer(val id: String, val door: String, val make: () -> Page) {
@@ -44,6 +44,7 @@ class Shell(val host: MainActivity, val garage: Garage) : Pile() {
     val sites: SiteLayer
     val guide: Guide
     val news: News
+    val gift: Gift
     val forms = Forms(this)
     var years: Years? = null
     private var carId = ""
@@ -65,13 +66,15 @@ class Shell(val host: MainActivity, val garage: Garage) : Pile() {
         add(sites, FILL, FILL)
         guide = Guide(this)
         add(guide, FILL, FILL)
+        gift = Gift(this)
+        add(gift, FILL, FILL)
     }
 
     /** The car whose page is open. */
     val car: Car? get() = garage.cars.firstOrNull { it.id == carId }
     val view: String get() = layers.lastOrNull()?.id ?: ""
     /** Something is over the pages. */
-    val busy: Boolean get() = guide.on || sites.isOpen || years != null || panel.isOpen
+    val busy: Boolean get() = guide.on || gift.isOpen || sites.isOpen || years != null || panel.isOpen
     fun top(): Page? = layers.lastOrNull()?.page
     fun save(): Boolean {
         if (garage.persist()) return true
@@ -227,6 +230,7 @@ class Shell(val host: MainActivity, val garage: Garage) : Pile() {
                 SERVICE -> ServicePage(this, c)
                 ACTS -> ActsPage(this, c)
                 COSTS -> CostsPage(this, c)
+                PLAN -> PlanPage(this, c)
                 else -> PapersPage(this, c)
             }
         }
@@ -259,6 +263,7 @@ class Shell(val host: MainActivity, val garage: Garage) : Pile() {
     fun back(byGuide: Boolean = false): Boolean {
         when {
             moving -> Unit
+            gift.isOpen -> gift.shut()
             guide.on && !byGuide -> guide.stop()
             sites.isOpen -> sites.end()
             years != null -> years?.shut()
@@ -359,6 +364,7 @@ class Shell(val host: MainActivity, val garage: Garage) : Pile() {
         setBackgroundColor(Look.ground)
         home.bench.repaint()
         panel.repaint()
+        gift.repaint()
         redraw()
         host.bars()
         if (old == null) return
@@ -419,11 +425,7 @@ class Shell(val host: MainActivity, val garage: Garage) : Pile() {
 
     fun give() {
         Kit.buzz(this)
-        panel.show(tr("Susține Pistonel")) {
-            add(hint(tr("Pistonel e gratuit și fără reclame. Dacă ți-e de folos, poți dona cât vrei. Nu e obligatoriu și toate funcțiile rămân la fel.")), left = 2, right = 2)
-            add(mainButton(tr("Donează pe Ko-fi"), "give") { host.openGift() }, FILL, 52, top = 16)
-            add(note(tr("Se deschide ko-fi.com în browser. Plata se face acolo, nu în aplicație.")).pad(10), FILL)
-        }
+        gift.open()
     }
 
     companion object {
@@ -432,6 +434,7 @@ class Shell(val host: MainActivity, val garage: Garage) : Pile() {
         const val ACTS = "Expirări"
         const val COSTS = "Costuri"
         const val PAPERS = "Documente"
+        const val PLAN = "Planificare"
         const val YEAR = "An"
         const val SETUP = "setup"
         private val SPREAD = PathInterpolator(.4f, 0f, .2f, 1f)

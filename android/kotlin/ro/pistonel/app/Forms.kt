@@ -38,7 +38,8 @@ class Forms(private val app: Shell) {
 
     // ---------------------------------------------------------------- a periodic service, in three questions
 
-    fun service(c: Car) {
+    /** [v]: the appointment it was made at. */
+    fun service(c: Car, v: Visit? = null) {
         val last = c.lastRev
         val had = PARTS.filter { last?.note.orEmpty().lowercase().contains(it.lowercase()) }
         val step = if (c.step > 0) c.step else 10000
@@ -46,11 +47,13 @@ class Forms(private val app: Shell) {
         var at = 0
         lateinit var turn: (Int) -> Unit
         val bag = Bag()
-        val day = DayField(tr("Data"), Day.today, Look.field)
+        val went = dayOf(v)
+        val ago = (-Day.left(went)).let { if (it < 2) "$it" else "x" }
+        val day = DayField(tr("Data"), went, Look.field)
         val km = Huge(tr("Kilometri"), c.km, "km", 9, true)
         val parts = Ticks(PARTS, had.ifEmpty { PARTS.take(2) })
         val cost = Huge(tr("Cost, în lei"), 0, tr("lei"), 7, true)
-        val shop = Field(tr("Unde, dacă vrei să ții minte"), last?.shop ?: "", Look.field, most = 50)
+        val shop = Field(tr("Unde, dacă vrei să ții minte"), v?.shop?.ifEmpty { null } ?: last?.shop ?: "", Look.field, most = 50)
         val next = tip("", Look.c("1f6f52", "b9e2ca"))
         lateinit var stepPick: Picks
         fun promise() {
@@ -60,11 +63,11 @@ class Forms(private val app: Shell) {
         stepPick = Picks(steps.map { "$it" to Say.nr(it) }, "$step") { promise() }
         panel.show(tr(REV)) {
             val pace = add(Pace { turn(at - 1) }, FILL, 44, top = -4, bottom = 6)
-            val past = Fold(col { add(day, top = 12) }, false)
+            val past = Fold(col { add(day, top = 12) }, ago == "x")
             val pages = listOf(
                 col {
                     title(tr("Când ai făcut revizia?"))
-                    add(Picks(listOf("0" to tr("Azi"), "1" to tr("Ieri"), "x" to tr("Altă zi")), "0") {
+                    add(Picks(listOf("0" to tr("Azi"), "1" to tr("Ieri"), "x" to tr("Altă zi")), ago) {
                         panel.glide { past.set(it == "x", true) }
                         if (it != "x") day.day = Day.today.minusDays(it.toLong())
                     })
@@ -97,7 +100,7 @@ class Forms(private val app: Shell) {
                     return@saver turn(at + 1)
                 }
                 val w = Work(minOf(day.day, Day.today), REV, km.number, cost.number, shop.text, parts.value)
-                done(b) { keep(c, w, bag, stepPick.value.toLong()) }
+                done(b) { keep(c, w, bag, stepPick.value.toLong(), v) }
             }
             turn = { n ->
                 val by = if (n > at) 40.dpf else -40.dpf
@@ -114,7 +117,11 @@ class Forms(private val app: Shell) {
         }
     }
 
-    private fun keep(c: Car, w: Work, bag: Bag, step: Long = 0) {
+    /** The day somebody went to an appointment: its own, unless they went before it. */
+    private fun dayOf(v: Visit?) = minOf(v?.date ?: Day.today, Day.today)
+
+    private fun keep(c: Car, w: Work, bag: Bag, step: Long = 0, v: Visit? = null) {
+        over(c, v)
         c.photos += bag.papers.onEach { it.work = w }
         c.work += w
         c.work.sortByDescending { it.date }
@@ -127,18 +134,19 @@ class Forms(private val app: Shell) {
 
     // ---------------------------------------------------------------- a repair
 
-    fun repair(c: Car) {
+    fun repair(c: Car, v: Visit? = null) {
         val bag = Bag()
-        val day = DayField(tr("Data"), Day.today, Look.field)
-        val kind = KindPicks("Frâne")
+        val went = dayOf(v)
+        val day = DayField(tr("Data"), went, Look.field)
+        val kind = KindPicks(v?.kind ?: "Frâne")
         val cost = Field(tr("Cost, în lei"), "", Look.field, Keys.NUMBER, 12, true, true)
         val km = Field(tr("Kilometri"), if (c.km > 0) Say.nr(c.km) else "", Look.field, Keys.NUMBER, 9, true)
-        val shop = Field(tr("Făcut la"), "", Look.field, most = 50)
+        val shop = Field(tr("Făcut la"), v?.shop ?: "", Look.field, most = 50)
         val note = Field(tr("Piese și detalii"), "", Look.field, most = 120)
-        var now = true
+        var now = went == Day.today
         panel.show(tr("Adaugă o reparație")) {
-            val past = Fold(col { add(day, top = 14, bottom = -2) }, false)
-            add(lightSeg(listOf("now" to tr("Făcută azi"), "past" to tr("Mai demult")), "now", true) { v, _ ->
+            val past = Fold(col { add(day, top = 14, bottom = -2) }, !now)
+            add(lightSeg(listOf("now" to tr("Făcută azi"), "past" to tr("Mai demult")), if (now) "now" else "past", true) { v, _ ->
                 now = v == "now"
                 panel.glide { past.set(!now, true) }
                 if (!now && km.text == "${c.km}") km.write("") else if (now && km.text.isEmpty() && c.km > 0) km.write("${c.km}")
@@ -152,7 +160,7 @@ class Forms(private val app: Shell) {
             saver(tr("Salvează"), Look.navy(18), Look.c("ffffff", "18264a")) { b ->
                 if (bag.busy || !cost.check()) return@saver
                 val w = Work(if (now) Day.today else minOf(day.day, Day.today), kind.value, digits(km.text), money(cost.text), shop.text, note.text)
-                done(b) { keep(c, w, bag) }
+                done(b) { keep(c, w, bag, v = v) }
             }
         }
     }
@@ -201,10 +209,90 @@ class Forms(private val app: Shell) {
         }
     }
 
+    // ---------------------------------------------------------------- an appointment
+
+    fun month(c: Car, month: LocalDate) {
+        Kit.buzz(app)
+        panel.show("", tr(Shell.PLAN)) { add(MonthView(app, c, month).mark("month plan")) }
+    }
+
+    /** A new one, or [v] moved to another day. */
+    fun plan(c: Car, v: Visit? = null, day: LocalDate? = null) {
+        val week = Day.today.plusDays(7)
+        val start = v?.date ?: day ?: if (week.dayOfWeek.value > 5) week.plusDays(8L - week.dayOfWeek.value) else week
+        val tip = tip("")
+        val rings = Several(listOf(3 to tr("cu 3 zile înainte"), 1 to tr("cu o zi înainte"), 0 to tr("în ziua aceea")), v?.days ?: listOf(1))
+        lateinit var kind: PlanPicks
+        lateinit var date: DayField
+        lateinit var hour: HourField
+        fun check() {
+            // Those that would come too late, or whose day has passed.
+            val from = LocalDate.parse(Bell.from())
+            rings.close(listOf(3, 1, 0).filter { date.day.minusDays(it.toLong()) < from || it == 0 && hour.hour <= "%02d:00".format(Reminders.HOUR) }.toSet())
+            val rev = kind.value == REV
+            val end = if (rev) c.lastRev?.date?.plusDays(365) else if (kind.value in DOCS) c.docs[DOCS.indexOf(kind.value)].end else null
+            val late = end != null && date.day > end
+            tip.visibility = if (end == null) View.GONE else View.VISIBLE
+            if (end == null) return
+            tip.setTextColor(if (late) Look.c("b8400a", "f6b797") else Look.muted)
+            val text = if (rev) (if (late) "E după termenul reviziei, {0}" else "Revizia trebuie făcută până pe {0} sau la {1} km") else if (late) "E după ce expiră ITP, {0}" else "ITP expiră pe {0}"
+            tip.say(tr(text, Say.shortLong(end), Say.nr(c.next)))
+        }
+        kind = PlanPicks(v?.kind ?: REV) { panel.glide(::check) }
+        date = DayField(tr("Data"), maxOf(start, Day.today), Look.field, null, Day.today) { panel.glide(::check) }
+        hour = HourField(tr("Ora"), v?.time ?: "09:00", Look.field, ::check)
+        val shop = Field(tr("Unde"), v?.shop ?: c.work.firstOrNull { it.shop.isNotEmpty() }?.shop ?: "", Look.field, most = 50)
+        panel.show(tr("Programare")) {
+            add(Txt(tr("Ce ai de făcut"), Look.t(12, tone = Look.muted)), left = 2, bottom = 7)
+            add(kind.mark("plan kinds"), bottom = 14)
+            add(date)
+            add(tip, left = 2, top = 8, right = 2)
+            add(row {
+                add(hour, 0, right = 10, share = 1f)
+                add(shop, 0, share = 1.6f)
+            }, top = 12, bottom = 14)
+            add(Txt(tr("Te anunț, la 9 dimineața"), Look.t(12, tone = Look.muted)), left = 2, bottom = 7)
+            add(rings, bottom = 16)
+            saver(tr(if (v == null) "Pune în calendar" else "Salvează"), Look.forest(18)) { b ->
+                done(b) {
+                    val x = v ?: Visit(Garage.newId(), date.day, hour.hour, kind.value).also { c.visits += it }
+                    if (x.date != date.day) host.dropNotice(c, x)
+                    x.date = date.day
+                    x.time = hour.hour
+                    x.kind = kind.value
+                    x.shop = shop.text
+                    x.days = rings.value
+                    x.from = Bell.from()
+                    app.refresh()
+                    if (x.days.isNotEmpty()) host.askNotify()
+                }
+            }
+        }
+        check()
+    }
+
+    private fun over(c: Car, v: Visit?) {
+        if (v != null && c.visits.remove(v)) host.dropNotice(c, v)
+    }
+
+    fun visit(c: Car, v: Visit) = panel.show(tr(v.kind)) {
+        add(visitFace(v), bottom = 8)
+        add(fact(tr("Data"), Say.fullLong(v.date) + ", " + Say.weekday(v.date), false))
+        add(fact(tr("Ora"), v.time, true))
+        if (v.shop.isNotEmpty()) add(fact(tr("Unde"), v.shop, true))
+        add(mainButton(tr("Am fost, notez lucrarea"), "check") { if (v.kind == REV) service(c, v) else if (v.kind in DOCS) document(c, DOCS.indexOf(v.kind), false, v) else repair(c, v) }.mark("went"), FILL, 52, top = 10)
+        add(ghostButton(tr("Mut programarea")) { plan(c, v) }, FILL, 52, top = 10)
+        add(sureButton(tr("Renunț la ea"), tr("Apasă încă o dată ca să ștergi"), { text, tap -> ghostButton(text, bad = true, tap = tap) }) {
+            over(c, v)
+            panel.shut()
+            app.refresh()
+        }, FILL, 52, top = 10)
+    }
+
     // ---------------------------------------------------------------- a document
 
     /** Adding, renewing or correcting a document. The length only suggests the last day, which can always be changed. */
-    fun document(c: Car, i: Int, fix: Boolean) {
+    fun document(c: Car, i: Int, fix: Boolean, v: Visit? = null) {
         val d = c.docs[i]
         val left = d.left
         val name = tr(if (i == 2) "rovinieta" else DOCS[i])
@@ -213,7 +301,7 @@ class Forms(private val app: Shell) {
         val names = if (i == 0) listOf("182" to tr("6 luni"), "365" to tr("Un an"), "730" to tr("2 ani")) else listOf("30" to tr("O lună"), "182" to tr("6 luni"), "365" to tr("Un an"))
         val end = DayField(tr("Valabil până pe"), if (fix) d.end!! else from.plusDays(len.toLong()), Look.sage, null)
         val cost = Field(tr("Cost, în lei"), if (fix && d.cost > 0) Say.nr(d.cost) else "", Look.sage, Keys.NUMBER, 12, true)
-        val firm = Field(if (i == 0) tr("Stație") else tr("Firmă"), d.firm, Look.sage, small = true)
+        val firm = Field(if (i == 0) tr("Stație") else tr("Firmă"), v?.shop?.ifEmpty { null } ?: d.firm, Look.sage, small = true)
         panel.show(tr(if (fix) "Modifică {0}" else if (left == null) "Adaugă {0}" else "Reînnoiește {0}", name)) { add(col {
             mark("form")
             add(Seg(names, "$len", Face(18, "bg " + Look.s("edf1e8", "425751")), Look.main(15), Look.t(14, 600, Look.onMain), Look.t(14, 500)) { v, _ ->
@@ -224,6 +312,7 @@ class Forms(private val app: Shell) {
             two(cost, firm)
             saver(tr("Salvează"), top = 16) { b ->
                 done(b) {
+                    over(c, v)
                     val moved = d.end != end.day
                     if (moved) d.from = Bell.from()
                     val was = d.end
@@ -435,10 +524,19 @@ class Forms(private val app: Shell) {
         if (bad.isNotEmpty()) got.add(wrong(notOpened(bad)), left = 2, top = 6, right = 2)
     }
 
+    /** Opens a photo or a PDF in the phone's own viewer. */
+    private fun open(p: Paper) {
+        Kit.buzz(app)
+        host.openFile(p.file, p.name ?: tr(p.cat))
+    }
+
+    /** The picture itself opens the file. The papers of the guide's car are only drawn, so they have nothing to open. */
+    private fun <V : View> V.opens(p: Paper): V = apply { if (p.src != null) press { open(p) }.named(tr("Deschide {0}", p.name ?: tr(p.cat))).mark("open file") }
+
     private fun item(p: Paper, name: String, under: String, right: View) = row {
-        pad(12, 0, 4, 0)
+        pad(6, 0, 4, 0)
         background = Face(20, "bg " + Look.sage)
-        add(shot(p, 7, false), 40, 50, right = 15)
+        add(pile { add(shot(p, 7, false), 40, 50, at = MIDDLE) }.opens(p), 52, FILL, right = 9)
         add(col {
             add(Txt(name, Look.t(14, 550), lines = 1))
             add(Txt(under, Look.t(12, tone = Look.muted), lines = 1))
@@ -509,18 +607,24 @@ class Forms(private val app: Shell) {
         val file = Files.photo(host, p.file)
         panel.show(if (w != null) tr("Factură") else tr(p.cat)) {
             if (w != null) add(hint("${tr(w.kind)}, ${Say.full(w.date)}"), top = -10, bottom = 14, left = 2, right = 2)
-            when {
-                p.pdf -> add(PdfFace(12, 26, 32), 190, 250, at = MIDDLE)
-                file == null || Photos.small(file) == null -> add(paper(p.cat, 300), 250, 300, at = MIDDLE)
-                else -> add(android.widget.ImageView(context).apply {
-                    adjustViewBounds = true
-                    maxHeight = (.52f * Kit.tall).dp
-                    Photos.large(file, this)
-                    rounded(18)
-                }, WRAP, WRAP, at = MIDDLE)
-            }
+            add(pile {
+                when {
+                    p.pdf -> add(PdfFace(12, 26, 32), 190, 250)
+                    file == null || Photos.small(file) == null -> add(paper(p.cat, 300), 250, 300)
+                    else -> add(android.widget.ImageView(context).apply {
+                        adjustViewBounds = true
+                        maxHeight = (.52f * Kit.tall).dp
+                        Photos.large(file, this)
+                        rounded(18)
+                    }, WRAP, WRAP)
+                }
+                if (p.src != null) add(pile {
+                    background = Face(99, "bg 15171c/.82")
+                    add(Sign("open", 20, Tone.of("ffffff"), 1.8f), 20, 20, at = MIDDLE)
+                }, 44, 44, right = 10, bottom = 10, at = Gravity.BOTTOM or Gravity.END)
+            }.opens(p), WRAP, WRAP, at = MIDDLE)
             if (p.pdf) add(note("").say("", (p.name ?: "PDF") to Look.t(12, 600), (p.size?.let { "\n" + Say.size(it) } ?: "") to Look.t(12, tone = Look.note)).pad(10))
-            if (p.src != null) add(mainButton(tr("Deschide")) { host.openFile(p.file, p.name ?: tr(p.cat)) }, FILL, 52, top = 10)
+            if (p.src != null) add(mainButton(tr("Deschide")) { open(p) }, FILL, 52, top = 10)
             if (from != null) add(ghostButton(tr("Înapoi la istoric")) { History.open(app, from.first, from.second) }, FILL, 52, top = 10) else again(c, p.cat)
             add(sureButton(tr("Șterge"), tr("Apasă încă o dată ca să ștergi"), { text, tap -> ghostButton(text, bad = true, tap = tap) }) {
                 if (!garage.driver.remove(p)) c.photos.remove(p)

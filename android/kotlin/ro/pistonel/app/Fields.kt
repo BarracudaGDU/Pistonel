@@ -140,7 +140,7 @@ class Huge(name: String, value: Long, unit: String, most: Int, private val servi
 }
 
 /** A day, chosen in the phone's own calendar. */
-class DayField(name: String, value: LocalDate, ground: String, private val last: LocalDate? = Day.today, private val changed: (LocalDate) -> Unit = {}) : Stack(true) {
+class DayField(name: String, value: LocalDate, ground: String, private val last: LocalDate? = Day.today, private val first: LocalDate? = null, private val changed: (LocalDate) -> Unit = {}) : Stack(true) {
     var day = value
         set(value) {
             field = value
@@ -157,7 +157,7 @@ class DayField(name: String, value: LocalDate, ground: String, private val last:
             add(Sign("day", 20, Look.ink))
             contentDescription = "$name, ${Say.fullLong(value)}"
         }.press(.985f) {
-            pickDay(day, last) {
+            pickDay(day, last, first) {
                 day = it
                 changed(it)
             }
@@ -165,11 +165,41 @@ class DayField(name: String, value: LocalDate, ground: String, private val last:
     }
 }
 
-fun pickDay(day: LocalDate, last: LocalDate?, done: (LocalDate) -> Unit) {
-    val own = ContextThemeWrapper(Kit.context, if (Look.night) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
-    own.applyOverrideConfiguration(Configuration().apply { setLocale(Locale(Say.lang, mapOf("ro" to "RO", "hu" to "HU").getOrDefault(Say.lang, "GB"))) })
-    DatePickerDialog(own, { _, y, m, d -> done(LocalDate.of(y, m + 1, d)) }, day.year, day.monthValue - 1, day.dayOfMonth).run {
+/** An hour, chosen on the phone's own clock. */
+class HourField(name: String, value: String, ground: String, private val changed: () -> Unit) : Stack(true) {
+    var hour = value
+        private set
+    private val text = Txt(value, Look.t(16), lines = 1)
+
+    init {
+        add(Txt(name, Look.t(12, tone = Look.muted)), left = 2, bottom = 5)
+        add(row {
+            pad(15, 0, 14, 0)
+            background = Face(15, "bg $ground")
+            add(text, 0, share = 1f)
+            add(Sign("clock", 20, Look.ink))
+            contentDescription = "$name, $hour"
+        }.press(.985f) { field ->
+            val (h, m) = hour.split(":").map(String::toInt)
+            android.app.TimePickerDialog(ownDialog(), { _, a, b ->
+                hour = "%02d:%02d".format(java.util.Locale.ROOT, a, b)
+                text.say(hour)
+                field.contentDescription = "$name, $hour"
+                changed()
+            }, h, m, true).show()
+        }, FILL, 48)
+    }
+}
+
+/** The phone's own dialogs, in the theme and the language of the app. */
+private fun ownDialog() = ContextThemeWrapper(Kit.context, if (Look.night) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert).apply {
+    applyOverrideConfiguration(Configuration().apply { setLocale(Locale(Say.lang, mapOf("ro" to "RO", "hu" to "HU").getOrDefault(Say.lang, "GB"))) })
+}
+
+fun pickDay(day: LocalDate, last: LocalDate?, first: LocalDate? = null, done: (LocalDate) -> Unit) {
+    DatePickerDialog(ownDialog(), { _, y, m, d -> done(LocalDate.of(y, m + 1, d)) }, day.year, day.monthValue - 1, day.dayOfMonth).run {
         if (last != null) datePicker.maxDate = last.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() - 1
+        if (first != null) datePicker.minDate = first.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
         show()
     }
 }
@@ -270,6 +300,79 @@ class KindPicks(chosen: String) : Pile() {
         val on = KINDS[i] == value
         v.background = Face(18, if (on) Look.s("lin 145 2a5cba 12327a", "lin 170 c5d7fa 9db8ee; sh 0 6 16 080e1c/.24") else "bg ${Look.field}")
         (v.getChildAt(1) as Txt).setTextColor(if (on) Look.c("ffffff", "18264a") else Look.ink)
+        v.isSelected = on
+    }
+}
+
+/** What an appointment is for, with pictures. */
+class PlanPicks(chosen: String, private val picked: () -> Unit) : Stack(true) {
+    var value = chosen
+        private set
+    private val cells = PLANS.map(::one)
+
+    init {
+        cells.chunked(4).forEachIndexed { j, line ->
+            // The last one takes the place of two.
+            add(row { line.forEachIndexed { i, v -> add(v, 0, 86, left = if (i > 0) 8 else 0, share = if (j == 1 && i == 2) 2f else 1f) } }, top = if (j > 0) 8 else 0)
+        }
+        paint()
+    }
+
+    private fun one(name: String): Stack = col {
+        gravity = MIDDLE
+        pad(2, 6, 2, 8)
+        add(if (name in DOCS) paper(name, 48) else part(name, 48), 48, 48, bottom = 3)
+        add(Txt(tr(name), Look.t(if (tr(name).length > 10) 11 else 12, 500, gap = if (tr(name).length > 10) -.03f else 0f), lines = 1).centred())
+        contentDescription = tr(name)
+    }.press(.94f) {
+        value = name
+        Kit.buzz(it)
+        paint()
+        picked()
+    }
+
+    private fun paint() = cells.forEachIndexed { i, v ->
+        val on = PLANS[i] == value
+        v.background = Face(18, if (on) Look.s("bg ffffff; line 2 1f6f52", "bg 33423e; line 2 b9e2ca") else "bg ${Look.field}")
+        v.isSelected = on
+    }
+}
+
+/** Several answers beside each other, each on or off. */
+class Several(private val names: List<Pair<Int, String>>, on: List<Int>) : Stack(false) {
+    private val chosen = on.toMutableSet()
+    private var closed = emptySet<Int>() // Those that make no sense now.
+    private val all = names.map { (_, name) -> Txt(name, Look.t(13, 500), 1.2f, 2).centred() }
+    val value get() = names.map { it.first }.filter { it in chosen && it !in closed }
+
+    init {
+        all.forEachIndexed { i, v ->
+            v.gravity = MIDDLE
+            v.pad(6, 0)
+            v.isClickable = true
+            v.setOnClickListener {
+                val key = names[i].first
+                if (!chosen.remove(key)) chosen += key
+                Kit.buzz(this)
+                paint()
+            }
+            add(v, 0, 48, left = if (i > 0) 8 else 0, share = 1f)
+        }
+        paint()
+    }
+
+    fun close(keys: Set<Int>) {
+        closed = keys
+        paint()
+    }
+
+    private fun paint() = all.forEachIndexed { i, v ->
+        val key = names[i].first
+        val on = key in value
+        v.background = Face(18, if (!on) "bg ${Look.field}" else Look.s("bg 1f6f52", "lin 170 bde4cd 97caae"))
+        v.setTextColor(if (on) Look.onMain else Look.ink)
+        v.alpha = if (key in closed) .45f else 1f
+        v.isEnabled = key !in closed
         v.isSelected = on
     }
 }

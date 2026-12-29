@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">Pistonel</string>
     <string name="widget_name">Ce expiră primul</string>
-    <string name="widget_about">Actul mașinii care expiră primul și câte zile mai sunt</string>
+    <string name="widget_about">Actul care expiră sau programarea care urmează, cu zilele rămase</string>
 </resources>

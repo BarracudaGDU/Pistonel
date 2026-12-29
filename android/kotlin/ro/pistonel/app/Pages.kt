@@ -27,6 +27,16 @@ abstract class SubPage(app: Shell, title: String, sub: String, backName: String,
         add(scroll, FILL, FILL)
         add(bar(title, sub, backName, { app.back() }, right ?: GiveButton(false) { app.give() }.apply { tag = "give" }.sized(46)), FILL, 64, top = cut)
     }
+
+    /** The main button of the page stands at the bottom, and the cards fade out under it. */
+    protected fun foot(button: View) {
+        val ground = Look.ground
+        val tones = intArrayOf(ground and 0xffffff, (ground and 0xffffff) or (0xbd shl 24), ground, ground)
+        add(pile {
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, tones)
+            add(button, FILL, 52, 16, 26, 16, 18)
+        }.mark("foot"), FILL, WRAP, at = Gravity.BOTTOM)
+    }
 }
 
 /** A wide button on a page. */
@@ -438,16 +448,8 @@ class PapersPage(app: Shell, private val c: Car) : SubPage(app, tr(Shell.PAPERS)
             c.facts.forEach { (name, value) -> add(fact(tr(name), Say.fact(value), true, 45)) }
         }.mark("facts"), bottom = 12)
         list.add(wide(if (c.facts.isEmpty()) tr("Scrie datele mașinii") else tr("Modifică datele mașinii")) { app.forms.facts(c) }, FILL, 52)
-        add(pile {
-            background = android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Look.ground and 0xffffff, blend(Look.ground), Look.ground, Look.ground),
-            )
-            add(mainButton(tr("Fotografiază un document"), "cam") { app.forms.whichPaper(c) }.apply { tag = "shoot" }.mark("shoot"), FILL, 52, 16, 26, 16, 18)
-        }.mark("foot"), FILL, WRAP, at = Gravity.BOTTOM)
+        foot(mainButton(tr("Fotografiază un document"), "cam") { app.forms.whichPaper(c) }.apply { tag = "shoot" }.mark("shoot"))
     }
-
-    private fun blend(tone: Int) = (tone and 0xffffff) or (0xbd shl 24)
 
     /** Two in a row; the last one takes the whole row when it is alone in it. */
     private fun pairs(cells: List<View>, gap: Int, tall: Number) = col {

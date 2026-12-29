@@ -18,7 +18,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * The widget on the phone's screen: the card of the car whose document runs out first, as on the first page; when it is made taller, the next cars too.
+ * The widget on the phone's screen: the card of the car whose document runs out or whose appointment comes first, close to the one on the first page; when it is made taller, the next cars too.
  * It is drawn with the app's own views and sent as a picture, because another app's window (the launcher) can't show those views.
  */
 object Widget {
@@ -92,8 +92,8 @@ object Widget {
         cars.forEachIndexed { i, c -> add(card(c, r, w >= WIDE, each >= HEAD, if (w < 150) 28 else 34), FILL, 0, top = if (i > 0) GAP else 0, share = 1f) }
     }
 
-    /** The cars by what runs out first; those without any date come last. */
-    private fun order(garage: Garage) = garage.cars.sortedBy { c -> c.docs.mapNotNull { it.left }.minOrNull() ?: Int.MAX_VALUE }
+    /** The cars by what comes first; those without any date come last. */
+    private fun order(garage: Garage) = garage.cars.sortedBy { c -> (c.docs.mapNotNull { it.left } + listOfNotNull(c.nextVisit?.left)).minOrNull() ?: Int.MAX_VALUE }
 
     fun first(garage: Garage): Car? = order(garage).firstOrNull()
 
@@ -108,8 +108,12 @@ object Widget {
                 if (wide) add(Txt(c.plate, Look.t(12, tone = Look.onGreen, gap = .03f), lines = 1), left = 12)
             })
             add(row {
-                add(dueTile(c, c.nearest, 0, if (wide && head) 38 else small, false), 0, FILL, right = if (wide) 8 else 0, share = 1f)
-                if (wide) add(laterTile(c, c.nearest), 0, FILL, share = 1.06f)
+                // What comes first takes the large tile: an appointment or a document.
+                val visit = c.nextVisit
+                val ahead = visit != null && visit.left < (c.docs[c.nearest].left ?: Int.MAX_VALUE)
+                val big = if (wide && head) 38 else small
+                add(if (ahead) visitTile(visit!!, big, head) else dueTile(c, c.nearest, 0, big, false), 0, FILL, right = if (wide) 8 else 0, share = 1f)
+                if (wide) add(if (ahead) laterTile(c, -1) else laterTile(c, c.nearest, visit), 0, FILL, share = 1.06f)
             }, FILL, 0, share = 1f)
         }, FILL, FILL)
     }

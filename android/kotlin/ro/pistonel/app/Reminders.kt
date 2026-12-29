@@ -71,6 +71,13 @@ object Reminders {
         else -> romanian(name, service, daysLeft)
     }
 
+    /** An appointment that comes. */
+    fun visitTitle(language: String, name: String, left: Long): String = when (language) {
+        "hu" -> name + ": időpont " + if (left == 0L) "ma" else if (left == 1L) "holnap" else "$left nap múlva"
+        "en" -> name + ": booked " + if (left == 0L) "today" else if (left == 1L) "tomorrow" else "in $left days"
+        else -> name + ": programare " + if (left == 0L) "azi" else if (left == 1L) "mâine" else "în ${days(left)}"
+    }
+
     fun nextRun(now: ZonedDateTime, hour: Int = HOUR): ZonedDateTime {
         val today = now.truncatedTo(ChronoUnit.DAYS).withHour(hour)
         return if (today.isAfter(now)) today else today.plusDays(1)
@@ -134,12 +141,15 @@ object Reminders {
             val key = "$id|$date" // The date is part of the key, so a renewed document starts over.
             live.add(key)
             val left = ChronoUnit.DAYS.between(today, date)
+            val visit = item.optBoolean("visit")
+            if (visit && left < 0) continue // An appointment that has passed is not announced any more.
             val stage = stage(left, item.optJSONArray("days") ?: JSONArray("[30,7,1,0]"))
             if (stage == NO_STAGE || stage >= sent.getInt(key, NO_STAGE)) continue
             // Days that had already passed when the date or the choice was saved are not made up for.
             val from = item.optString("from")
             if (from.isNotEmpty() && date.minusDays(stage.toLong()).isBefore(LocalDate.parse(from))) continue
-            notify(context, manager, id, title(language, item.getString("name"), item.optBoolean("service"), left), item.optString("text"))
+            val name = item.getString("name")
+            notify(context, manager, id, if (visit) visitTitle(language, name, left) else title(language, name, item.optBoolean("service"), left), item.optString("text"))
             editor.putInt(key, stage)
         }
         for (key in sent.all.keys) if (key !in live) editor.remove(key)
@@ -158,10 +168,12 @@ object Reminders {
         editor.apply()
     }
 
+    fun cancel(context: Context, id: String) = context.getSystemService(NotificationManager::class.java).cancel(id, ID)
+
     fun createChannel(context: Context) {
-        val name = Lang.pick(context, "Expirări și revizii", "Lejáratok és átvizsgálások", "Expiry dates and services")
+        val name = Lang.pick(context, "Expirări, revizii și programări", "Lejáratok, átvizsgálások és időpontok", "Expiry dates, services and appointments")
         val channel = NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_HIGH)
-        channel.description = Lang.pick(context, "RCA, ITP, rovinietă și revizia", "RCA, ITP, rovinieta és az átvizsgálás", "RCA, ITP, vignette and servicing")
+        channel.description = Lang.pick(context, "RCA, ITP, rovinietă, revizia și programările la service", "RCA, ITP, rovinieta, az átvizsgálás és a szervizidőpontok", "RCA, ITP, vignette, servicing and garage appointments")
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 

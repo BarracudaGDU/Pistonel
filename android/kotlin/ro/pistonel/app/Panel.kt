@@ -54,8 +54,8 @@ class Panel(private val top: () -> Int) : Pile() {
         shade.contentDescription = tr("Închide")
     }
 
-    /** Shows a title and what is under it, in place of what the panel had. */
-    fun show(title: String, build: Stack.() -> Unit) {
+    /** Shows a title and what is under it, in place of what the panel had. [said]: its name for who can't see it, when it has no title. */
+    fun show(title: String, said: String = "", build: Stack.() -> Unit) {
         repaint()
         val was = if (isOpen) sheet.height else 0
         val now = col {
@@ -63,8 +63,8 @@ class Panel(private val top: () -> Int) : Pile() {
             isFocusableInTouchMode = true // So that no field takes the keyboard by itself.
             val handle = col {
                 add(pile { add(View(context).face(Face(3, "bg " + Look.s("e7eaef", "526c65"))), 38, 5, at = MIDDLE) }, FILL, 40)
-                add(Txt(title, Look.t(18, 600, gap = -.02f)).apply { tag = "title" }, bottom = 16)
-                accessibilityPaneTitle(title)
+                if (title.isNotEmpty()) add(Txt(title, Look.t(18, 600, gap = -.02f)).apply { tag = "title" }, bottom = 16)
+                accessibilityPaneTitle(title.ifEmpty { said })
             }
             handle.setOnTouchListener { _, e -> drag(e) }
             add(handle)

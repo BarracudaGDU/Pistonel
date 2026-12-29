@@ -62,7 +62,7 @@ class Film {
         Day.clock = { LocalDateTime.of(2026, 12, 26, 12, 0) }
         RuntimeEnvironment.setQualifiers("ro-rRO-w390dp-h844dp-${if (night) "night" else "notnight"}-xhdpi")
         val app = RuntimeEnvironment.getApplication()
-        app.getSharedPreferences("aplicatie", 0).edit().putString("ghid", "gata").apply()
+        app.getSharedPreferences("aplicatie", 0).edit().putString("ghid", "gata").putBoolean("donare", false).apply()
         File(app.filesDir, "date.json").writeText(File("date/full.json").readText())
         Update.latest = "http://127.0.0.1:9/"
         org.robolectric.shadows.ShadowChoreographer.setPaused(true); org.robolectric.shadows.ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))

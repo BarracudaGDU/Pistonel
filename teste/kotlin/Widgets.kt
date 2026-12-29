@@ -39,6 +39,8 @@ class Widgets {
         val sets = mapOf(
             "una" to listOf(a), "departe" to listOf(car("Skoda Octavia Combi Laurin & Klement", "CJ 123 ABC", 365, 207, 331)), "azi" to listOf(car("Dacia Logan", "B 000 EXE", 0, null, 12)),
             "expirat" to listOf(car("Dacia Logan", "", 200, -3, null)), "gol" to emptyList(), "nou" to listOf(car("Dacia Logan", "B 000 EXE", null, null, null)),
+            "programare" to listOf(car("Volkswagen Golf Variant", "B 123 XYZ", 143, 12, 236).apply { visits += Visit("1", Day.today.plusDays(73), "10:30", "Anvelope"); visits += Visit("2", Day.today.minusDays(2), "10:30", "Baterie") }),
+            "revizie" to listOf(car("Dacia Logan", "B 000 EXE", 143, 40, null).apply { visits += Visit("1", Day.today, "10:30", REV) }), "itp" to listOf(car("Dacia Logan", "B 000 EXE", 143, 200, 236).apply { visits += Visit("1", Day.today.plusDays(120), "10:30", "ITP") }),
             "trei" to listOf(car("Skoda", "CJ 123 ABC", 300, 200, 100), a, car("Dacia Logan", "B 000 EXE", 25, 40, 1)),
         )
         for ((name, cars) in sets) for ((w, h) in listOf(340 to 172, 158 to 172, 300 to 118, 380 to 360, 130 to 104)) for (night in listOf(false, true)) {
@@ -62,6 +64,10 @@ class Widgets {
         Day.clock = { LocalDateTime.now().plusDays(1) }; WidgetProvider().onReceive(c, Intent(WidgetProvider.DAY)); assertTrue(said(), "RCA 11 zile" in said())
         m.updateAppWidgetOptions(id, Bundle().apply { putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 160); putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 180) })
         WidgetProvider().onAppWidgetOptionsChanged(c, m, id, m.getAppWidgetOptions(id)); assertFalse(said(), "ITP" in said())
+        // An appointment takes the large tile only if it comes before the documents; one that has passed is not shown.
+        val golf = car("Golf", "B 01 AAA", 100, 12, null); fun with(days: Long) { golf.visits.clear(); golf.visits += Visit("1", LocalDate.now().plusDays(days), "09:00", "Frâne"); save(golf); Day.clock = { LocalDateTime.now() }
+            m.updateAppWidgetOptions(id, Bundle().apply { putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 340); putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 172) }); Widget.refresh(c) }
+        with(5); assertTrue(said(), said().startsWith("Golf B 01 AAA Frâne 5 zile RCA ")); with(0); assertTrue(said(), "Frâne Azi, 09:00" in said()); with(12); assertTrue(said(), said().startsWith("Golf B 01 AAA RCA 12 zile Frâne ")); with(50); assertTrue(said(), "RCA 12 zile Frâne" in said()); with(-1); assertFalse(said(), "Frâne" in said())
         // The open app: its own look stays as it was, and leaving it brings the changes to the widget.
         Day.clock = { LocalDateTime.now() }; c.getSharedPreferences("aplicatie", 0).edit().putString("ghid", "gata").putString("tema", "noapte").apply(); Update.latest = "http://127.0.0.1:9/"
         val open = Robolectric.buildActivity(MainActivity::class.java).setup(); val act = open.get(); assertTrue(Look.night)

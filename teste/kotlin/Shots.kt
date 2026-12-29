@@ -51,7 +51,7 @@ class Shots {
         return to
     }
 
-    private fun root(): View = s.years ?: if (s.sites.isOpen) s.sites else if (s.panel.isOpen) s.panel else s.top() ?: s.home
+    private fun root(): View = if (s.gift.isOpen) s.gift else s.years ?: if (s.sites.isOpen) s.sites else if (s.panel.isOpen) s.panel else s.top() ?: s.home
 
     private fun has(ok: (View) -> Boolean) = all(root(), ok).isNotEmpty()
 
@@ -79,7 +79,7 @@ class Shots {
         RuntimeEnvironment.setQualifiers("ro-rRO-w${w}dp-h${h}dp-${if (night) "night" else "notnight"}-xhdpi")
         val app = RuntimeEnvironment.getApplication()
         if (lang != "ro") Lang.set(app, lang)
-        app.getSharedPreferences("aplicatie", 0).edit().putString("ghid", if (kind == "ghid") "" else "gata").apply()
+        app.getSharedPreferences("aplicatie", 0).edit().putString("ghid", if (kind == "ghid") "" else "gata").putBoolean("donare", false).apply()
         if (kind == "talon") File(app.filesDir, "date.json").writeText(File("date/full.json").readText())
         else if (kind != "new" && kind != "ghid") File(app.filesDir, "date.json").writeText(File("date/$kind.json").readText())
         if (kind == "odd") app.getSharedPreferences("versiune", 0).edit().putString("found", "{\"version\":\"3.0\",\"size\":5400000,\"url\":\"x\",\"digest\":\"\",\"notes\":\"**Nou în 3.0**\\n- Prima noutate\\n- A doua noutate, ceva mai lungă, ca să treacă pe al doilea rând\"}").apply()
@@ -136,12 +136,44 @@ class Shots {
         shot("dupa")
     }
 
+    private fun plans(t: String) {
+        shot(t + "fara")
+        tap(mark("go:Planificare")); shot(t + "plan-gol")
+        s.garage.cars[0].visits += listOf(
+            Visit("a", LocalDate.of(2027, 1, 4), "09:00", "Frâne", "Service Auto Nord", listOf(3, 1)), Visit("b", LocalDate.of(2027, 3, 9), "10:30", "Anvelope"),
+            Visit("c", LocalDate.of(2026, 12, 22), "08:00", "Baterie", "Service Auto Nord"), Visit("d", LocalDate.of(2027, 6, 1), "08:00", "Revizie", "Service Auto Nord"),
+        )
+        s.refresh(); idle(); shot(t + "plan"); down(); shot(t + "plan-jos")
+        tap(tag("month:2027-01-01")); shot(t + "luna"); tap(said("Luna următoare")); shot(t + "luna2"); back()
+        tap(tag("plan")); shot(t + "programare"); tap({ v -> v.isClickable && v.contentDescription?.toString() == tr("ITP") }); shot(t + "programare-itp"); down(); back()
+        s.forms.plan(s.garage.cars[0], day = LocalDate.of(2027, 12, 20)); idle(); shot(t + "programare-tarziu"); back()
+        for (v in s.garage.cars[0].visits.toList()) { s.forms.visit(s.garage.cars[0], v); idle(); shot(t + "vizita-" + v.id); back() }
+        s.forms.visit(s.garage.cars[0], s.garage.cars[0].visits[2]); idle(); tap(mark("went")); shot(t + "am-fost"); back()
+        back(); s.refresh(); idle(); shot(t + "vedere2")
+        s.garage.cars[0].visits.removeAll { it.id == "c" }; s.refresh(); idle(); shot(t + "vedere3")
+        tap(mark("go:Planificare")); shot(t + "plan3"); back()
+    }
+
+    /** Real files, which open when touched. */
+    private fun files() {
+        val c = s.garage.cars[0]
+        s.openCar(0, null); idle(); s.go(Shell.PAPERS, null); idle()
+        val photo = Files.newPhoto(a, "jpg").apply { outputStream().use { android.graphics.BitmapFactory.decodeFile("date/talon.jpg").compress(Bitmap.CompressFormat.JPEG, 80, it) } }
+        val pdf = Files.newPhoto(a, "pdf").apply { writeText("%PDF") }
+        val both = listOf(Paper("Altele", "/poze/${photo.name}"), Paper("Altele", "/poze/${pdf.name}"))
+        c.photos += both; s.refresh()
+        for ((i, p) in both.withIndex()) { s.forms.photo(c, p, null); idle(); Thread.sleep(300); shot("fisier$i"); back() }
+        tap(tag("cat:Altele")); Thread.sleep(300); shot("fisiere"); back(); back(); back()
+    }
+
     private fun cars() {
+        tap(mark("give")); shot("dona"); back()
         shot("start"); down(); shot("start-jos")
         val many = s.garage.cars.size
         for (i in 0 until many) {
             val t = "m$i-"
             tap(mark("car"), i); shot(t + "vedere")
+            if (i == 0) plans(t)
             tap(mark("go:Service")); shot(t + "service"); down(); shot(t + "service-jos")
             val bell = { v: View -> v.isClickable && Bell.entries.any { b -> v.contentDescription?.toString() == tr(b.row) } }
             if (has(bell)) { tap(bell); shot(t + "clopot"); back() }
@@ -173,10 +205,14 @@ class Shots {
             tap(mark("go:Documente")); shot(t + "date"); down(); shot(t + "date-jos")
             tap(mark("shoot")); shot(t + "foto"); back()
             val cats = CATS.filter { q -> s.garage.papersOf(s.car!!).any { it.cat == q } }
-            cats.forEachIndexed { q, x -> tap(tag("cat:$x")); shot(t + "cat$q"); back() }
+            cats.forEachIndexed { q, x ->
+                tap(tag("cat:$x")); shot(t + "cat$q")
+                if (has(said("Vezi"))) { tap(said("Vezi")); shot(t + "cat$q-poza"); back() } else back()
+            }
             tap({ v -> v.isClickable && v.contentDescription?.toString() in listOf(tr("Scrie datele mașinii"), tr("Modifică datele mașinii")) }); shot(t + "edit"); back(); back()
             tap(said("Șterge mașina")); shot(t + "sterge"); back(); back()
         }
+        if (kind == "full") files()
         if (kind == "odd") { s.news.open(); shot("versiune"); back() }
         tap(mark("gear")); shot("setari")
         if (has(mark("probe"))) { tap(mark("probe")); shot("proba") }

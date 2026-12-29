@@ -14,6 +14,7 @@ val SITES = listOf("RAR", "AIDA", "CNAIR") // Who keeps the public record of eac
 val PARTS = listOf("Ulei", "Filtru ulei", "Filtru aer", "Filtru habitaclu", "Filtru combustibil", "Lichid de frână")
 val KINDS = listOf("Frâne", "Baterie", "Anvelope", "Distribuție", "Altceva")
 const val REV = "Revizie"
+val PLANS = listOf(REV, "Frâne", "Anvelope", "Baterie", "Distribuție", "ITP", "Altceva") // What an appointment may be for.
 const val LICENCE = "Permis"
 const val INVOICES = "Facturi service"
 const val VIN = "Serie șasiu"
@@ -40,6 +41,11 @@ class Work(var date: LocalDate, var kind: String, var km: Long, var cost: Long, 
     val isRev get() = kind == REV
 }
 
+/** An appointment at the service. It is announced so many [days] before; it stays until the person says that they went, or gives it up. */
+class Visit(val id: String, var date: LocalDate, var time: String, var kind: String, var shop: String = "", var days: List<Int> = listOf(1), var from: String? = null) {
+    val left: Int get() = Day.left(date)
+}
+
 /** A photo or a PDF. [src] is its address in the data, "/poze/" and the name of the file; null for the made-up car of the guide. */
 class Paper(val cat: String, val src: String?, val pdf: Boolean = false, val name: String? = null, val size: Long? = null, var work: Work? = null) {
     val file: String? get() = src?.takeIf { it.startsWith(DIR) }?.substring(DIR.length)
@@ -53,6 +59,7 @@ class Car(
     val id: String, var name: String, var plate: String, var facts: List<Pair<String, String>> = emptyList(),
     val docs: List<Doc> = DOCS.map { Doc() }, val work: MutableList<Work> = mutableListOf(), val photos: MutableList<Paper> = mutableListOf(),
     var km: Long = 0, var step: Long = 0, override var bell: Any? = null, override var from: String? = null,
+    val visits: MutableList<Visit> = mutableListOf(),
 ) : Rings {
     var next = 0L
     val lastRev: Work? get() = work.firstOrNull { it.isRev }
@@ -64,7 +71,7 @@ class Car(
     val revLeft: Int? get() = lastRev?.let { Day.left(it.date.plusDays(365)) }
 
     /** There is something to announce. */
-    val hasDates: Boolean get() = lastRev != null || docs.any { it.end != null }
+    val hasDates: Boolean get() = lastRev != null || docs.any { it.end != null } || visits.isNotEmpty()
 
     fun fact(name: String): String = facts.firstOrNull { it.first == name }?.second ?: ""
 
@@ -89,6 +96,9 @@ class Car(
 
     /** The document that runs out first. */
     val nearest: Int get() = docs.indices.minByOrNull { docs[it].left ?: Int.MAX_VALUE } ?: 0
+
+    /** The appointment that comes next. */
+    val nextVisit: Visit? get() = visits.filter { it.left >= 0 }.minByOrNull { "${it.date} ${it.time}" }
 }
 
 /** Something that announces itself before its day: a document or the periodic service. */
@@ -174,6 +184,9 @@ class Garage(private val context: Context) {
                 .put("work", array(c.work) { w ->
                     JSONObject().put("date", w.date.toString()).put("kind", w.kind).put("km", w.km).put("cost", w.cost).put("shop", w.shop).put("note", w.note)
                 })
+                .put("visits", array(c.visits) { v ->
+                    JSONObject().put("id", v.id).put("date", v.date.toString()).put("time", v.time).put("kind", v.kind).put("shop", v.shop).put("days", JSONArray(v.days)).put("from", v.from)
+                })
                 .put("photos", array(c.photos) { p -> pack(p).put("w", p.work?.let { c.work.indexOf(it) } ?: -1) })
         })
         o.put("driver", array(driver) { pack(it) })
@@ -191,7 +204,11 @@ class Garage(private val context: Context) {
     private fun remindersOf(c: Car): List<JSONObject> {
         val text = listOf(c.name, c.plate).filter { it.isNotEmpty() }.joinToString(", ")
         return c.docs.mapIndexedNotNull { i, d -> d.end?.let { line("${c.id}-$i", DOCS[i], text, it, false, d) } } +
-            listOfNotNull(c.lastRev?.let { line("${c.id}-rev", REV, text, it.date.plusDays(365), true, c) })
+            listOfNotNull(c.lastRev?.let { line("${c.id}-rev", REV, text, it.date.plusDays(365), true, c) }) +
+            c.visits.filter { it.days.isNotEmpty() }.map { v ->
+                val more = listOf(tr("ora {0}", v.time), v.shop, text).filter { it.isNotEmpty() }.joinToString(", ")
+                JSONObject().put("id", "${c.id}-v${v.id}").put("name", tr(v.kind)).put("text", more).put("date", v.date.toString()).put("visit", true).put("days", JSONArray(v.days)).put("from", v.from)
+            }
     }
 
     private fun paper(o: JSONObject, work: List<Work>): Paper {
@@ -238,6 +255,10 @@ class Garage(private val context: Context) {
             oneInsurance(o.optJSONArray("docs").list { a, i -> doc(a.getJSONObject(i)) }), work.toMutableList(),
             o.optJSONArray("photos").list { a, i -> paper(a.getJSONObject(i), work) }.toMutableList(),
             o.optLong("km"), o.optLong("step"), o.opt("bell").takeIf { it != JSONObject.NULL }, o.text("from"),
+            o.optJSONArray("visits").list { a, i ->
+                val v = a.getJSONObject(i)
+                Visit(v.getString("id"), LocalDate.parse(v.getString("date")), v.text("time") ?: "09:00", v.getString("kind"), v.text("shop") ?: "", v.optJSONArray("days").list { d, q -> d.getInt(q) }, v.text("from"))
+            }.toMutableList(),
         ).apply { plan() }
     }
 
@@ -392,8 +413,11 @@ fun sampleCar(): Car {
             Paper("Talon", null), Paper("Cartea mașinii", null), Paper("RCA", null), Paper("ITP", null),
             Paper(INVOICES, null, work = work[0]), Paper(INVOICES, null, work = work[1]),
         ),
+        visits = mutableListOf(Visit("1", workday(ago(-9)), "09:00", "Frâne", mine), Visit("2", workday(ago(-73)), "10:30", "Anvelope", "")),
     ).apply { plan() }
 }
+
+private fun workday(day: LocalDate): LocalDate = if (day.dayOfWeek.value > 5) day.plusDays(8L - day.dayOfWeek.value) else day
 
 /** Digits only: "207.700" is 207700. */
 fun digits(text: String?): Long = text.orEmpty().filter { it in '0'..'9' }.take(15).toLongOrNull() ?: 0
